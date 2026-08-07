@@ -1,0 +1,284 @@
+import type { CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
+import { IS_LIVE_DATA, VOTE_REWARDS } from '../config'
+import { formatNumber, skinBust3dUrl, skinHeadUrl } from '../lib/format'
+import type { StatRow, TeamRow, VoteRow } from '../types'
+
+function rankClass(rank: number): string {
+  return rank <= 3 ? ` rank-${rank}` : ''
+}
+
+/** "Live" when API_BASE is configured, honest "Preview" until then. */
+export function DataBadge() {
+  if (IS_LIVE_DATA) {
+    return (
+      <span className="live-tag">
+        <span className="dot" aria-hidden="true" />
+        Live
+      </span>
+    )
+  }
+  return (
+    <span className="preview-tag" title="Sample data — live sync coming with the season API">
+      <span className="dot" aria-hidden="true" />
+      Preview
+    </span>
+  )
+}
+
+export function BoardSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <div aria-hidden="true">
+      {Array.from({ length: rows }, (_, i) => (
+        <div className="skeleton-row" key={i}>
+          <div className="skeleton-bar" style={{ width: 20 }} />
+          <div className="skeleton-bar" style={{ width: `${45 + ((i * 13) % 30)}%` }} />
+          <div className="skeleton-bar" style={{ width: 52 }} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function BoardError({ message = 'Leaderboard unavailable' }: { message?: string }) {
+  return <div className="state-note">{message}</div>
+}
+
+const trendGlyph = { up: '\u25B2', down: '\u25BC', flat: '\u2014' } as const
+
+/** #1 spotlight with a bust render (head + torso) — the podium treatment for player boards. */
+function PlayerChampion({
+  name,
+  value,
+  unit,
+  badge,
+}: {
+  name: string
+  value: number
+  unit: string
+  badge?: string
+}) {
+  return (
+    <Link className="champ" to={`/players/${encodeURIComponent(name)}`}>
+      <span className="champ-num" aria-hidden="true">
+        1
+      </span>
+      <div className="champ-skin">
+        <img src={skinBust3dUrl(name, 160)} alt={`${name} skin`} width="80" height="80" loading="lazy" />
+      </div>
+      <div className="champ-id">
+        <div className="champ-eyebrow">
+          <span className="champ-medal">#1</span> Champion
+        </div>
+        <div className="champ-name">
+          {name}
+          {badge && <span className="board-badge">{badge}</span>}
+        </div>
+      </div>
+      <div className="champ-value">
+        {formatNumber(value)}
+        <span>{unit}</span>
+      </div>
+    </Link>
+  )
+}
+
+/** #1 spotlight for the team board — 3D leader head when known, tag emblem otherwise. */
+function TeamChampion({ team }: { team: TeamRow }) {
+  return (
+    <Link className="champ champ--team" to={`/teams/${encodeURIComponent(team.tag)}`}>
+      <span className="champ-num" aria-hidden="true">
+        1
+      </span>
+      <div className="champ-skin champ-skin--head">
+        {team.leader ? (
+          <img
+            src={skinBust3dUrl(team.leader, 140)}
+            alt={`${team.leader} skin`}
+            width="76"
+            height="76"
+            loading="lazy"
+          />
+        ) : (
+          <span className="champ-emblem">{team.tag.slice(0, 2)}</span>
+        )}
+      </div>
+      <div className="champ-id">
+        <div className="champ-eyebrow">
+          <span className="champ-medal">#1</span> Map Leaders
+        </div>
+        <div className="champ-name">{team.name}</div>
+        <div className="champ-sub">
+          {team.members}/{team.maxMembers} Members{team.leader ? ` \u00B7 Led by ${team.leader}` : ''}
+        </div>
+      </div>
+      <div className="champ-value">
+        {formatNumber(team.points)}
+        <span>Points</span>
+      </div>
+    </Link>
+  )
+}
+
+export function TeamBoard({
+  teams,
+  spotlight = true,
+  maxValue,
+}: {
+  teams: TeamRow[]
+  spotlight?: boolean
+  /** Value the relative bars are scaled against — pass rank #1's points when rows are pre-sliced. */
+  maxValue?: number
+}) {
+  if (teams.length === 0) return <BoardError message="No teams ranked yet" />
+  const first = teams[0]
+  const useSpotlight = spotlight && first.rank === 1
+  const rows = useSpotlight ? teams.slice(1) : teams
+  const max = maxValue ?? first.points
+  return (
+    <div>
+      {useSpotlight && <TeamChampion team={first} />}
+      {rows.map((t) => (
+        <Link
+          className={`board-row has-avatar${rankClass(t.rank)}`}
+          to={`/teams/${encodeURIComponent(t.tag)}`}
+          key={t.tag}
+          style={{ '--fill': `${Math.round((t.points / max) * 100)}%` } as CSSProperties}
+        >
+          <div className="board-rank">{t.rank}</div>
+          {t.leader ? (
+            <img
+              className="skin-head"
+              src={skinHeadUrl(t.leader)}
+              alt=""
+              width="28"
+              height="28"
+              loading="lazy"
+            />
+          ) : (
+            <span className="team-mono" aria-hidden="true">
+              {t.tag.slice(0, 2)}
+            </span>
+          )}
+          <div className="board-name">
+            {t.name}
+            <small>
+              {t.members}/{t.maxMembers} Members
+            </small>
+            {t.membersPreview && t.membersPreview.length > 0 && (
+              <span className="mini-names">
+                {t.membersPreview.map((m) => (
+                  <span
+                    key={m}
+                    className={m === t.leader ? 'lead' : undefined}
+                    title={m === t.leader ? `${m} — Leader` : m}
+                  >
+                    {m}
+                  </span>
+                ))}
+              </span>
+            )}
+          </div>
+          <div className="board-value">
+            {formatNumber(t.points)}
+            <span>Points</span>
+          </div>
+          <span className={`trend ${t.trend}`} aria-hidden="true">
+            {trendGlyph[t.trend]}
+          </span>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+export function VoteBoard({
+  votes,
+  showRewards = true,
+  spotlight = true,
+  maxValue,
+}: {
+  votes: VoteRow[]
+  showRewards?: boolean
+  spotlight?: boolean
+  maxValue?: number
+}) {
+  if (votes.length === 0) return <BoardError message="No votes recorded this month" />
+  const first = votes[0]
+  const useSpotlight = spotlight && first.rank === 1
+  const rows = useSpotlight ? votes.slice(1) : votes
+  const firstReward = showRewards ? VOTE_REWARDS.find((r) => r.rank === 1) : undefined
+  const max = maxValue ?? first.votes
+  return (
+    <div>
+      {useSpotlight && (
+        <PlayerChampion
+          name={first.name}
+          value={first.votes}
+          unit="Votes"
+          badge={firstReward ? `$${firstReward.credit} Credit` : undefined}
+        />
+      )}
+      {rows.map((v) => {
+        const reward = showRewards ? VOTE_REWARDS.find((r) => r.rank === v.rank) : undefined
+        return (
+          <Link
+            className={`board-row${rankClass(v.rank)}`}
+            to={`/players/${encodeURIComponent(v.name)}`}
+            key={v.name}
+            style={{ '--fill': `${Math.round((v.votes / max) * 100)}%` } as CSSProperties}
+          >
+            <div className="board-rank">{v.rank}</div>
+            <div className="board-name">
+              {v.name}
+              {reward && <span className="board-badge">${reward.credit} Credit</span>}
+            </div>
+            <div className="board-value">
+              {formatNumber(v.votes)}
+              <span>Votes</span>
+            </div>
+          </Link>
+        )
+      })}
+    </div>
+  )
+}
+
+export function StatBoard({
+  rows,
+  unit,
+  spotlight = true,
+  maxValue,
+}: {
+  rows: StatRow[]
+  unit: string
+  spotlight?: boolean
+  maxValue?: number
+}) {
+  if (rows.length === 0) return <BoardError message="No stats recorded yet" />
+  const first = rows[0]
+  const useSpotlight = spotlight && first.rank === 1
+  const list = useSpotlight ? rows.slice(1) : rows
+  const max = maxValue ?? first.value
+  return (
+    <div>
+      {useSpotlight && <PlayerChampion name={first.name} value={first.value} unit={unit} />}
+      {list.map((r) => (
+        <Link
+          className={`board-row has-avatar${rankClass(r.rank)}`}
+          to={`/players/${encodeURIComponent(r.name)}`}
+          key={r.name}
+          style={{ '--fill': `${Math.round((r.value / max) * 100)}%` } as CSSProperties}
+        >
+          <div className="board-rank">{r.rank}</div>
+          <img className="skin-head" src={skinHeadUrl(r.name)} alt="" width="28" height="28" loading="lazy" />
+          <div className="board-name">{r.name}</div>
+          <div className="board-value">
+            {formatNumber(r.value)}
+            <span>{unit}</span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  )
+}

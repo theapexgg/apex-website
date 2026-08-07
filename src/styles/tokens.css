@@ -1,0 +1,43 @@
+:root {
+  /* Brand */
+  --gold: #c99a3f;
+  --gold-bright: #f4cf78;
+  --gold-deep: #5e461d;
+  --gold-dim: #3d3014;
+  --red: #c23b2c;
+  --green: #5fbf6e;
+
+  /* Surfaces */
+  --bg: #020201;
+  --bg-raise: #0b0906;
+  --bg-card: linear-gradient(180deg, rgba(201, 154, 63, 0.045), rgba(0, 0, 0, 0.3));
+  --line: rgba(201, 154, 63, 0.14);
+  --line-strong: rgba(201, 154, 63, 0.32);
+
+  /* Text */
+  --text: #eae4d6;
+  --text-muted: #84806f;
+  --text-faint: #4a463c;
+
+  /* Rank metals */
+  --rank-gold: var(--gold-bright);
+  --rank-silver: #cfcac0;
+  --rank-bronze: #c68a56;
+
+  /* Type */
+  --font-display: 'Bebas Neue', 'Oswald', sans-serif;
+  --font-head: 'Oswald', sans-serif;
+  --font-body: 'General Sans', 'Oswald', sans-serif;
+
+  /* Rhythm */
+  --pad-x: clamp(1.25rem, 5vw, 3.5rem);
+  --content-max: 1300px;
+  --section-gap: clamp(4.5rem, 9vw, 7.5rem);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Cut corners (Apex CTA language) */
+  --clip-cta: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  --clip-sm: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}

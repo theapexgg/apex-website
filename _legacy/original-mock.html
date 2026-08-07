@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE APEX | play.theapex.gg</title>
+<meta name="description" content="THE APEX — Competitive KitPvP & HCF network. Free to play, Europe-hosted, Season 3 live now at play.theapex.gg">
+<meta property="og:title" content="THE APEX | play.theapex.gg">
+<meta property="og:description" content="Competitive KitPvP & HCF network. Season 3 — $1,200 Prize Pool.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#020201">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23020201'/%3E%3Ctext x='50' y='68' font-size='60' text-anchor='middle' fill='%23c99a3f' font-family='Georgia,serif' font-weight='bold'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#c99a3f; --gold-bright:#f4cf78; --gold-dim:#3d3014;
+  --red:#c23b2c; --green:#5fbf6e;
+  --bg:#020201; --line:rgba(201,154,63,0.14);
+  --text:#eae4d6; --text-muted:#84806f; --text-faint:#4a463c;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;}
+body{background:var(--bg);color:var(--text);font-family:'General Sans','Oswald',sans-serif;overflow-x:hidden;position:relative;}
+a{color:inherit;text-decoration:none;}
+img,svg{display:block;max-width:100%;}
+::selection{background:rgba(244,207,120,0.25);}
+
+canvas#embers{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+.smoke{position:fixed;top:0;bottom:0;width:38vw;max-width:520px;background:radial-gradient(ellipse at 50% 50%, rgba(140,110,55,0.06), transparent 72%);filter:blur(30px);z-index:0;opacity:0.7;animation:drift 20s ease-in-out infinite alternate;}
+.smoke.left{left:-8vw;} .smoke.right{right:-8vw;animation-delay:4s;}
+@keyframes drift{0%{transform:translateY(0) scale(1);}100%{transform:translateY(-40px) scale(1.08);}}
+.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 30%, transparent 30%, rgba(0,0,0,0.88) 100%);}
+.grid-overlay{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0.25;background-image:linear-gradient(var(--line) 1px, transparent 1px),linear-gradient(90deg, var(--line) 1px, transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 60%);}
+
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--gold);color:#0a0a08;padding:0.5rem 1rem;font-family:'Oswald',sans-serif;font-weight:600;z-index:100;}
+.skip-link:focus{left:1rem;top:1rem;}
+
+header.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:clamp(1rem,2.2vw,1.4rem) clamp(1.25rem,5vw,3.5rem);border-bottom:1px solid var(--line);background:linear-gradient(180deg, rgba(2,2,1,0.92), rgba(2,2,1,0.65));backdrop-filter:blur(8px);}
+.logo{font-family:'Oswald',sans-serif;font-weight:700;letter-spacing:0.08em;font-size:clamp(0.85rem,1.6vw,1rem);text-transform:uppercase;}
+.logo span{color:var(--gold-bright);}
+nav.top-links{display:flex;gap:clamp(1rem,2.2vw,2rem);}
+nav.top-links a{font-family:'General Sans',sans-serif;font-weight:500;font-size:0.72rem;letter-spacing:0.11em;text-transform:uppercase;color:var(--text-muted);transition:color 0.2s ease;}
+nav.top-links a:hover{color:var(--gold-bright);}
+.top-right{display:flex;align-items:center;gap:clamp(0.75rem,2vw,1.25rem);}
+.status{display:flex;align-items:center;gap:0.5rem;font-family:'General Sans',sans-serif;font-size:clamp(0.58rem,1vw,0.68rem);font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);}
+.status .dot{width:6px;height:6px;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 1.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
+.btn-copy{display:inline-flex;align-items:center;gap:0.5rem;padding:0.5rem 1rem;border:1px solid var(--gold);background:rgba(201,154,63,0.06);font-family:'Oswald',sans-serif;font-weight:600;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);transition:background 0.2s,box-shadow 0.2s;}
+.btn-copy:hover{background:rgba(201,154,63,0.12);box-shadow:0 0 20px rgba(244,207,120,0.15);}
+
+main.hero{position:relative;z-index:3;min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(6.5rem,12vw,8rem) clamp(1.25rem,5vw,3.5rem) clamp(3rem,6vw,4rem);}
+.eyebrow{font-family:'General Sans',sans-serif;font-weight:600;letter-spacing:0.32em;font-size:clamp(0.6rem,1vw,0.75rem);color:var(--gold);text-transform:uppercase;margin-bottom:clamp(1rem,2.5vw,1.5rem);opacity:0;animation:fadeUp 0.9s cubic-bezier(.16,1,.3,1) forwards 0.1s;}
+.eyebrow::before,.eyebrow::after{content:'';display:inline-block;width:22px;height:1px;background:var(--gold-dim);vertical-align:middle;margin:0 0.8em;}
+.numeral-wrap{position:relative;margin-bottom:clamp(0.1rem,0.6vw,0.3rem);opacity:0;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) forwards 0.22s;}
+.numeral{font-family:'Bebas Neue','Oswald',sans-serif;font-weight:400;font-size:clamp(7rem,20vw,14rem);line-height:0.8;background:linear-gradient(180deg,#f7e2a4 0%,var(--gold-bright) 18%,var(--gold) 46%,#5e461d 78%,#221a09 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 12px 30px rgba(0,0,0,0.75));display:inline-block;position:relative;}
+.numeral::before{content:'';position:absolute;left:50%;bottom:4%;width:58%;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);transform:translateX(-50%);opacity:0.85;}
+.season-label{font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:0.34em;font-size:clamp(0.66rem,1.4vw,0.88rem);color:var(--text);text-transform:uppercase;margin-bottom:clamp(0.75rem,2vw,1.1rem);opacity:0;animation:fadeUp 0.95s cubic-bezier(.16,1,.3,1) forwards 0.32s;}
+.stats-row{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:clamp(0.4rem,1.4vw,0.85rem);font-family:'General Sans',sans-serif;font-weight:500;font-size:clamp(0.62rem,1.05vw,0.76rem);letter-spacing:0.08em;color:var(--text-muted);text-transform:uppercase;margin-bottom:clamp(2rem,5vw,3rem);opacity:0;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) forwards 0.42s;}
+.stats-row b{color:var(--gold-bright);font-weight:600;} .stats-row .pipe{color:var(--text-faint);}
+.countdown{display:flex;align-items:stretch;gap:clamp(0.35rem,1.5vw,1rem);margin-bottom:clamp(2rem,5vw,3rem);opacity:0;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) forwards 0.55s;}
+.unit{display:flex;flex-direction:column;align-items:center;min-width:clamp(58px,8vw,92px);}
+.unit .val{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(1.5rem,3.8vw,2.5rem);color:var(--text);font-variant-numeric:tabular-nums;border:1px solid var(--line);border-top:2px solid var(--gold);background:linear-gradient(180deg,rgba(201,154,63,0.05),rgba(0,0,0,0.35));border-radius:2px;padding:clamp(0.55rem,1.4vw,0.9rem) clamp(0.25rem,1vw,0.5rem);width:100%;text-align:center;box-shadow:0 14px 30px rgba(0,0,0,0.5);}
+.unit .lbl{margin-top:0.6rem;font-size:clamp(0.55rem,1vw,0.64rem);letter-spacing:0.22em;text-transform:uppercase;color:var(--text-faint);font-weight:500;}
+.sep{align-self:center;color:var(--text-faint);font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(0.9rem,2vw,1.4rem);padding-bottom:1.7rem;}
+.launch-date{font-family:'General Sans',sans-serif;font-size:clamp(0.68rem,1.1vw,0.82rem);font-weight:500;color:var(--text-muted);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:clamp(1.6rem,4vw,2.2rem);opacity:0;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) forwards 0.68s;}
+.launch-date strong{color:var(--text);font-weight:600;border-bottom:1px solid var(--gold-dim);padding-bottom:2px;}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(0.7rem,2vw,1rem);opacity:0;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) forwards 0.8s;}
+.ip-box{display:inline-flex;align-items:center;gap:0.8rem;padding:clamp(0.65rem,1.6vw,0.9rem) clamp(1.4rem,3.5vw,2.1rem);border:1px solid var(--gold);background:rgba(201,154,63,0.06);cursor:pointer;transition:background 0.2s ease,box-shadow 0.2s ease,transform 0.15s ease;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);}
+.ip-box:hover{background:rgba(201,154,63,0.12);box-shadow:0 0 26px rgba(244,207,120,0.18);transform:translateY(-1px);}
+.ip-box .dot{width:7px;height:7px;background:var(--green);box-shadow:0 0 8px var(--green);flex-shrink:0;}
+.ip-box span.ip-text{font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:0.06em;font-size:clamp(0.8rem,1.5vw,0.95rem);color:var(--text);text-transform:uppercase;}
+.copied{font-size:0.64rem;font-weight:600;color:var(--gold-bright);margin-left:0.2rem;opacity:0;transition:opacity 0.2s ease;text-transform:uppercase;}
+.copied.show{opacity:1;}
+.btn-outline{display:inline-flex;align-items:center;gap:0.5rem;padding:clamp(0.65rem,1.6vw,0.9rem) clamp(1.4rem,3.5vw,2.1rem);border:1px solid var(--line);background:transparent;font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;font-size:clamp(0.75rem,1.4vw,0.88rem);color:var(--text-muted);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:color 0.2s ease,border-color 0.2s ease;}
+.btn-outline:hover{color:var(--text);border-color:var(--gold-dim);}
+.scroll-cue{position:absolute;bottom:clamp(1rem,2.4vw,1.6rem);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.4rem;font-family:'General Sans',sans-serif;font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-faint);opacity:0;animation:fadeUp 1s ease forwards 1s;}
+.scroll-cue .line{width:1px;height:24px;background:linear-gradient(180deg,var(--gold-dim),transparent);animation:scrollLine 1.8s ease-in-out infinite;}
+@keyframes scrollLine{0%{transform:scaleY(0.4);opacity:0.4;}50%{transform:scaleY(1);opacity:1;}100%{transform:scaleY(0.4);opacity:0.4;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+section{position:relative;z-index:3;padding:clamp(3.5rem,7vw,5.5rem) clamp(1.25rem,5vw,3.5rem);}
+.section-inner{max-width:1180px;margin:0 auto;}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:clamp(1.75rem,4vw,2.5rem);}
+.section-eyebrow{font-family:'General Sans',sans-serif;font-weight:600;letter-spacing:0.28em;font-size:0.66rem;color:var(--gold);text-transform:uppercase;margin-bottom:0.6rem;}
+.section-title{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(1.4rem,2.8vw,2.1rem);text-transform:uppercase;color:var(--text);}
+.section-sub{font-family:'General Sans',sans-serif;font-size:0.78rem;color:var(--text-muted);max-width:40ch;}
+.view-all{font-family:'Oswald',sans-serif;font-weight:600;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--gold-dim);padding-bottom:2px;transition:color 0.2s ease,border-color 0.2s ease;}
+.view-all:hover{color:var(--gold-bright);border-color:var(--gold-bright);}
+
+/* Announcements */
+.announce-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:clamp(1rem,2vw,1.25rem);}
+.announce-card{position:relative;border:1px solid var(--line);border-top:2px solid var(--gold-dim);background:linear-gradient(180deg,rgba(201,154,63,0.03),rgba(0,0,0,0.2));padding:clamp(1.5rem,2.5vw,2rem);display:flex;flex-direction:column;gap:0.75rem;transition:border-color 0.2s ease,transform 0.2s ease;}
+.announce-card:hover{border-top-color:var(--gold-bright);transform:translateY(-2px);}
+.announce-card.featured{grid-row:span 1;}
+.announce-tag{display:inline-flex;align-items:center;gap:0.4em;font-family:'General Sans',sans-serif;font-weight:600;font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-bright);}
+.announce-tag.tag-update{color:#7fb6d8;}
+.announce-tag.tag-event{color:var(--red);}
+.announce-date{font-family:'General Sans',sans-serif;font-size:0.66rem;color:var(--text-faint);letter-spacing:0.06em;text-transform:uppercase;}
+.announce-title{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(1rem,1.6vw,1.2rem);color:var(--text);line-height:1.3;}
+.announce-body{font-family:'General Sans',sans-serif;font-size:0.82rem;color:var(--text-muted);line-height:1.6;}
+
+/* Team Top 5 Live */
+.leaderboard{border:1px solid var(--line);}
+.lb-row{display:grid;grid-template-columns:48px 1fr auto auto;gap:1rem;align-items:center;padding:clamp(0.9rem,1.8vw,1.1rem) clamp(1.1rem,2.2vw,1.5rem);border-bottom:1px solid var(--line);transition:background 0.2s ease;}
+.lb-row:last-child{border-bottom:none;}
+.lb-row:hover{background:rgba(201,154,63,0.03);}
+.lb-rank{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--text-faint);text-align:center;}
+.lb-row.rank-1 .lb-rank{color:var(--gold-bright);} .lb-row.rank-2 .lb-rank{color:#cfcac0;} .lb-row.rank-3 .lb-rank{color:#c68a56;}
+.lb-team{display:flex;flex-direction:column;gap:0.15rem;}
+.lb-team-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:0.92rem;color:var(--text);letter-spacing:0.02em;}
+.lb-team-tag{font-family:'General Sans',sans-serif;font-size:0.66rem;color:var(--text-faint);letter-spacing:0.05em;text-transform:uppercase;}
+.lb-points{font-family:'Oswald',sans-serif;font-weight:600;font-size:0.88rem;color:var(--gold-bright);text-align:right;white-space:nowrap;}
+.lb-points span{display:block;font-family:'General Sans',sans-serif;font-weight:500;font-size:0.6rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.08em;margin-top:0.15rem;}
+.lb-trend{font-size:0.75rem;text-align:center;min-width:24px;}
+.lb-trend.up{color:var(--green);} .lb-trend.down{color:var(--red);} .lb-trend.flat{color:var(--text-faint);}
+.live-tag{display:inline-flex;align-items:center;gap:0.4em;font-family:'General Sans',sans-serif;font-weight:600;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--red);}
+.live-tag .dot{width:5px;height:5px;background:var(--red);border-radius:50%;box-shadow:0 0 6px var(--red);animation:pulse 1.4s ease-in-out infinite;}
+
+/* Two-col layout for board + votes */
+.two-col{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(1.5rem,3vw,2.25rem);align-items:start;}
+
+/* Vote leaderboard */
+.vote-list{border:1px solid var(--line);}
+.vote-row{display:grid;grid-template-columns:36px 1fr auto;gap:0.9rem;align-items:center;padding:clamp(0.75rem,1.5vw,0.95rem) clamp(1.1rem,2.2vw,1.4rem);border-bottom:1px solid var(--line);}
+.vote-row:last-child{border-bottom:none;}
+.vote-row.reward{background:rgba(201,154,63,0.035);}
+.vote-rank{font-family:'Oswald',sans-serif;font-weight:600;font-size:0.85rem;color:var(--text-faint);text-align:center;}
+.vote-row.reward .vote-rank{color:var(--gold-bright);}
+.vote-player{font-family:'General Sans',sans-serif;font-weight:500;font-size:0.84rem;color:var(--text);}
+.vote-count{font-family:'Oswald',sans-serif;font-weight:600;font-size:0.82rem;color:var(--text-muted);white-space:nowrap;}
+.vote-row.reward .vote-count{color:var(--gold-bright);}
+.vote-badge{font-family:'General Sans',sans-serif;font-size:0.58rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold-bright);background:rgba(201,154,63,0.1);padding:0.15rem 0.5rem;border:1px solid var(--gold-dim);margin-left:0.5rem;}
+.vote-footer{padding:0.9rem clamp(1.1rem,2.2vw,1.4rem);font-family:'General Sans',sans-serif;font-size:0.7rem;color:var(--text-muted);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;}
+
+/* Kills & Killstreaks */
+.kills-two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.25rem,2.5vw,1.75rem);}
+.kill-board{border:1px solid var(--line);}
+.kill-row{display:grid;grid-template-columns:32px 32px 1fr auto;gap:0.75rem;align-items:center;padding:clamp(0.65rem,1.4vw,0.85rem) clamp(1rem,2vw,1.3rem);border-bottom:1px solid var(--line);transition:background 0.2s ease;}
+.kill-row:last-child{border-bottom:none;}
+.kill-row:hover{background:rgba(201,154,63,0.03);}
+.kill-rank{font-family:'Oswald',sans-serif;font-weight:600;font-size:0.85rem;color:var(--text-faint);text-align:center;}
+.kill-row.rank-1 .kill-rank{color:var(--gold-bright);} .kill-row.rank-2 .kill-rank{color:#cfcac0;} .kill-row.rank-3 .kill-rank{color:#c68a56;}
+.skin-head{width:28px;height:28px;image-rendering:pixelated;border:1px solid var(--line);background:var(--gold-dim);flex-shrink:0;}
+.kill-player{font-family:'General Sans',sans-serif;font-weight:500;font-size:0.83rem;color:var(--text);}
+.kill-value{font-family:'Oswald',sans-serif;font-weight:600;font-size:0.85rem;color:var(--gold-bright);text-align:right;white-space:nowrap;}
+.kill-value span{display:block;font-family:'General Sans',sans-serif;font-weight:500;font-size:0.58rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.08em;margin-top:0.1rem;}
+.kill-subhead{display:flex;align-items:center;justify-content:space-between;padding:0.85rem clamp(1rem,2vw,1.3rem);border-bottom:1px solid var(--line);background:rgba(201,154,63,0.02);}
+.kill-subhead h3{font-family:'Oswald',sans-serif;font-weight:600;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text);}
+.kill-subhead .streak-icon{color:var(--red);font-size:0.85rem;}
+@media (max-width:900px){.kills-two{grid-template-columns:1fr;}}
+
+/* Prize / Info reuse */
+.prize-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2vw,1.5rem);}
+.prize-card{position:relative;border:1px solid var(--line);border-top:2px solid var(--gold-dim);background:linear-gradient(180deg,rgba(201,154,63,0.035),rgba(0,0,0,0.2));padding:clamp(1.5rem,2.6vw,2rem) clamp(1.1rem,2.2vw,1.5rem);text-align:center;}
+.prize-card.rank-1{border-top-color:var(--gold-bright);}
+.prize-rank{font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:0.2em;font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:0.9rem;}
+.prize-card.rank-1 .prize-rank{color:var(--gold-bright);}
+.prize-amount{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.1rem,4vw,2.9rem);line-height:1;color:var(--text);margin-bottom:0.45rem;}
+.prize-credit{font-family:'General Sans',sans-serif;font-size:0.76rem;color:var(--text-muted);letter-spacing:0.03em;}
+
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(0.7rem,1.4vw,1.1rem);}
+.info-card{border:1px solid var(--line);padding:clamp(1.1rem,2.2vw,1.4rem);background:rgba(255,255,255,0.015);text-align:left;}
+.info-label{font-family:'General Sans',sans-serif;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-faint);margin-bottom:0.55rem;}
+.info-value{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(0.95rem,1.7vw,1.15rem);color:var(--text);}
+
+footer.site-footer{position:relative;z-index:3;padding:clamp(2rem,4vw,2.75rem) clamp(1.25rem,5vw,3.5rem) clamp(1.5rem,3vw,2rem);border-top:1px solid var(--line);}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:2rem;margin-bottom:1.5rem;}
+.footer-brand .logo{margin-bottom:0.6rem;display:block;}
+.footer-brand p{font-family:'General Sans',sans-serif;font-size:0.76rem;color:var(--text-muted);max-width:32ch;line-height:1.6;}
+.footer-links{display:flex;gap:clamp(1.5rem,4vw,3rem);flex-wrap:wrap;}
+.footer-col h4{font-family:'General Sans',sans-serif;font-weight:600;font-size:0.65rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-faint);margin-bottom:0.85rem;}
+.footer-col a{display:block;font-family:'General Sans',sans-serif;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.55rem;transition:color 0.2s ease;}
+.footer-col a:hover{color:var(--gold-bright);}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;padding-top:1.25rem;border-top:1px solid var(--line);font-family:'General Sans',sans-serif;font-size:0.64rem;font-weight:500;letter-spacing:0.12em;color:var(--text-faint);text-transform:uppercase;}
+
+@media (max-width:960px){
+  .announce-grid{grid-template-columns:1fr 1fr;}
+  .two-col{grid-template-columns:1fr;}
+  .prize-grid{grid-template-columns:1fr;}
+  .info-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:640px){
+  nav.top-links{display:none;}
+  .announce-grid{grid-template-columns:1fr;}
+  .info-grid{grid-template-columns:1fr 1fr;}
+  .lb-row{grid-template-columns:36px 1fr auto;}
+  .lb-trend{display:none;}
+  .countdown{gap:0.3rem;}
+  .unit{min-width:46px;}
+  .footer-top{flex-direction:column;}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms !important;}}
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to content</a>
+<canvas id="embers"></canvas>
+<div class="smoke left"></div>
+<div class="smoke right"></div>
+<div class="vignette"></div>
+<div class="grid-overlay"></div>
+
+<header class="topbar">
+  <div class="logo">THE <span>APEX</span></div>
+  <nav class="top-links">
+    <a href="#announcements">Announcements</a>
+    <a href="#leaderboard">Team Top</a>
+    <a href="#votes">Vote Rewards</a>
+    <a href="#kills">Top Kills</a>
+    <a href="#prizes">Prizes</a>
+    <a href="#info">Map Info</a>
+  </nav>
+  <div class="top-right">
+    <div class="status"><span class="dot"></span>Online &middot; 214/500</div>
+    <div class="btn-copy" id="btnCopyTop">play.theapex.gg</div>
+  </div>
+</header>
+
+<main class="hero" id="main-content">
+  <div class="eyebrow">Competitive KitPvP</div>
+  <div class="numeral-wrap"><div class="numeral">3</div></div>
+  <div class="season-label">SEASON THREE</div>
+  <div class="stats-row">
+    <span><b>$1,200</b> PRIZE POOL</span><span class="pipe">/</span>
+    <span><b>4</b> WEEK MAP</span><span class="pipe">/</span>
+    <span><b>8</b> MAN TEAMS</span>
+  </div>
+  <div class="countdown" id="countdown">
+    <div class="unit"><div class="val" id="days">00</div><div class="lbl">Days</div></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="val" id="hours">00</div><div class="lbl">Hrs</div></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="val" id="minutes">00</div><div class="lbl">Min</div></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="val" id="seconds">00</div><div class="lbl">Sec</div></div>
+  </div>
+  <div class="launch-date">SOTW LAUNCH — <strong>FRI AUG 7, 2026 · 20:00 CEST</strong></div>
+  <div class="cta-row">
+    <div class="ip-box" id="ipBox">
+      <div class="dot"></div>
+      <span class="ip-text">play.theapex.gg</span>
+      <span class="copied" id="copiedTag">Copied</span>
+    </div>
+    <a class="btn-outline" href="#announcements">Latest News</a>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><span class="line"></span></div>
+</main>
+
+<section id="announcements">
+  <div class="section-inner">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Latest News</div>
+        <div class="section-title">Announcements</div>
+      </div>
+      <a class="view-all" href="#">View All &rarr;</a>
+    </div>
+    <div class="announce-grid">
+      <div class="announce-card featured">
+        <span class="announce-tag tag-event">Launch</span>
+        <span class="announce-date">Jul 30, 2026</span>
+        <div class="announce-title">Season 3 Launches Friday, August 7</div>
+        <div class="announce-body">SOTW goes live at 20:00 CEST with a $1,200 prize pool, 8-man Teams, weekly sprints, and the biggest map yet. Pre-register your roster now in #help for launch bundles.</div>
+      </div>
+      <div class="announce-card">
+        <span class="announce-tag tag-update">Update</span>
+        <span class="announce-date">Jul 30, 2026</span>
+        <div class="announce-title">Clans Renamed to Teams</div>
+        <div class="announce-body">All systems, commands, and GUIs now use "Teams" instead of "Clans" for a cleaner, more competitive identity.</div>
+      </div>
+      <div class="announce-card">
+        <span class="announce-tag">Economy</span>
+        <span class="announce-date">Jul 26, 2026</span>
+        <div class="announce-title">Individual Kill Payouts Removed</div>
+        <div class="announce-body">To prevent stat-boosting, cash prizes now flow entirely through Team Top rankings — rewarding real map performance.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="leaderboard">
+  <div class="section-inner">
+    <div class="two-col">
+      <div>
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">Team Top 5</div>
+            <div class="section-title">Live Leaderboard</div>
+          </div>
+          <div class="live-tag"><span class="dot"></span>Live</div>
+        </div>
+        <div class="leaderboard" id="teamBoard">
+          <div class="lb-row rank-1"><div class="lb-rank">1</div><div class="lb-team"><div class="lb-team-name">NOVA</div><div class="lb-team-tag">8/8 Members</div></div><div class="lb-points">12,480<span>Points</span></div><div class="lb-trend up">&#9650;</div></div>
+          <div class="lb-row rank-2"><div class="lb-rank">2</div><div class="lb-team"><div class="lb-team-name">RELIC</div><div class="lb-team-tag">8/8 Members</div></div><div class="lb-points">11,920<span>Points</span></div><div class="lb-trend up">&#9650;</div></div>
+          <div class="lb-row rank-3"><div class="lb-rank">3</div><div class="lb-team"><div class="lb-team-name">ZENITH</div><div class="lb-team-tag">7/8 Members</div></div><div class="lb-points">10,655<span>Points</span></div><div class="lb-trend down">&#9660;</div></div>
+          <div class="lb-row"><div class="lb-rank">4</div><div class="lb-team"><div class="lb-team-name">OMEN</div><div class="lb-team-tag">8/8 Members</div></div><div class="lb-points">9,310<span>Points</span></div><div class="lb-trend flat">&#8212;</div></div>
+          <div class="lb-row"><div class="lb-rank">5</div><div class="lb-team"><div class="lb-team-name">FERAL</div><div class="lb-team-tag">6/8 Members</div></div><div class="lb-points">8,775<span>Points</span></div><div class="lb-trend up">&#9650;</div></div>
+        </div>
+      </div>
+
+      <div id="votes">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">This Month</div>
+            <div class="section-title">Top 10 Voters</div>
+          </div>
+        </div>
+        <div class="vote-list" id="voteBoard">
+          <div class="vote-row reward"><div class="vote-rank">1</div><div class="vote-player">ashez</div><div class="vote-count">142<span class="vote-badge">$50 Credit</span></div></div>
+          <div class="vote-row reward"><div class="vote-rank">2</div><div class="vote-player">Kobrazz</div><div class="vote-count">128<span class="vote-badge">$30 Credit</span></div></div>
+          <div class="vote-row reward"><div class="vote-rank">3</div><div class="vote-player">xVendetta</div><div class="vote-count">119<span class="vote-badge">$20 Credit</span></div></div>
+          <div class="vote-row"><div class="vote-rank">4</div><div class="vote-player">Draqo</div><div class="vote-count">104</div></div>
+          <div class="vote-row"><div class="vote-rank">5</div><div class="vote-player">Solvent</div><div class="vote-count">97</div></div>
+          <div class="vote-row"><div class="vote-rank">6</div><div class="vote-player">Nytrix</div><div class="vote-count">88</div></div>
+          <div class="vote-row"><div class="vote-rank">7</div><div class="vote-player">Halvard</div><div class="vote-count">81</div></div>
+          <div class="vote-row"><div class="vote-rank">8</div><div class="vote-player">ZeroTrust</div><div class="vote-count">76</div></div>
+          <div class="vote-row"><div class="vote-rank">9</div><div class="vote-player">Faust</div><div class="vote-count">69</div></div>
+          <div class="vote-row"><div class="vote-rank">10</div><div class="vote-player">Ridge</div><div class="vote-count">61</div></div>
+        </div>
+        <div class="vote-footer">
+          <span>Resets on the 1st of every month</span>
+          <a class="view-all" href="#">Vote Now &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="kills">
+  <div class="section-inner">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Season 3 Combat</div>
+        <div class="section-title">Top Kills & Killstreaks</div>
+      </div>
+    </div>
+    <div class="kills-two">
+      <div class="kill-board">
+        <div class="kill-subhead"><h3>Top 10 Kills</h3><span class="live-tag"><span class="dot"></span>Live</span></div>
+        <div class="kill-row rank-1"><div class="kill-rank">1</div><img class="skin-head" src="https://mc-heads.net/avatar/ashez/28" alt="ashez skin" width="28" height="28" loading="lazy"><div class="kill-player">ashez</div><div class="kill-value">842<span>Kills</span></div></div>
+        <div class="kill-row rank-2"><div class="kill-rank">2</div><img class="skin-head" src="https://mc-heads.net/avatar/Kobrazz/28" alt="Kobrazz skin" width="28" height="28" loading="lazy"><div class="kill-player">Kobrazz</div><div class="kill-value">791<span>Kills</span></div></div>
+        <div class="kill-row rank-3"><div class="kill-rank">3</div><img class="skin-head" src="https://mc-heads.net/avatar/xVendetta/28" alt="xVendetta skin" width="28" height="28" loading="lazy"><div class="kill-player">xVendetta</div><div class="kill-value">764<span>Kills</span></div></div>
+        <div class="kill-row"><div class="kill-rank">4</div><img class="skin-head" src="https://mc-heads.net/avatar/Draqo/28" alt="Draqo skin" width="28" height="28" loading="lazy"><div class="kill-player">Draqo</div><div class="kill-value">701<span>Kills</span></div></div>
+        <div class="kill-row"><div class="kill-rank">5</div><img class="skin-head" src="https://mc-heads.net/avatar/Solvent/28" alt="Solvent skin" width="28" height="28" loading="lazy"><div class="kill-player">Solvent</div><div class="kill-value">688<span>Kills</span></div></div>
+        <div class="kill-row"><div class="kill-rank">6</div><img class="skin-head" src="https://mc-heads.net/avatar/Nytrix/28" alt="Nytrix skin" width="28" height="28" loading="lazy"><div class="kill-player">Nytrix</div><div class="kill-value">653<span>Kills</span></div></div>
+        <div class="kill-row"><div class="kill-rank">7</div><img class="skin-head" src="https://mc-heads.net/avatar/Halvard/28" alt="Halvard skin" width="28" height="28" loading="lazy"><div class="kill-player">Halvard</div><div class="kill-value">617<span>Kills</span></div></div>
+        <div class="kill-row"><div class="kill-rank">8</div><img class="skin-head" src="https://mc-heads.net/avatar/ZeroTrust/28" alt="ZeroTrust skin" width="28" height="28" loading="lazy"><div class="kill-player">ZeroTrust</div><div class="kill-value">594<span>Kills</span></div></div>
+        <div class="kill-row"><div class="kill-rank">9</div><img class="skin-head" src="https://mc-heads.net/avatar/Faust/28" alt="Faust skin" width="28" height="28" loading="lazy"><div class="kill-player">Faust</div><div class="kill-value">571<span>Kills</span></div></div>
+        <div class="kill-row"><div class="kill-rank">10</div><img class="skin-head" src="https://mc-heads.net/avatar/Ridge/28" alt="Ridge skin" width="28" height="28" loading="lazy"><div class="kill-player">Ridge</div><div class="kill-value">548<span>Kills</span></div></div>
+      </div>
+      <div class="kill-board">
+        <div class="kill-subhead"><h3>Top 10 Killstreaks</h3><span class="streak-icon">&#9889;</span></div>
+        <div class="kill-row rank-1"><div class="kill-rank">1</div><img class="skin-head" src="https://mc-heads.net/avatar/Halvard/28" alt="Halvard skin" width="28" height="28" loading="lazy"><div class="kill-player">Halvard</div><div class="kill-value">47<span>Best Streak</span></div></div>
+        <div class="kill-row rank-2"><div class="kill-rank">2</div><img class="skin-head" src="https://mc-heads.net/avatar/xVendetta/28" alt="xVendetta skin" width="28" height="28" loading="lazy"><div class="kill-player">xVendetta</div><div class="kill-value">41<span>Best Streak</span></div></div>
+        <div class="kill-row rank-3"><div class="kill-rank">3</div><img class="skin-head" src="https://mc-heads.net/avatar/Faust/28" alt="Faust skin" width="28" height="28" loading="lazy"><div class="kill-player">Faust</div><div class="kill-value">38<span>Best Streak</span></div></div>
+        <div class="kill-row"><div class="kill-rank">4</div><img class="skin-head" src="https://mc-heads.net/avatar/ashez/28" alt="ashez skin" width="28" height="28" loading="lazy"><div class="kill-player">ashez</div><div class="kill-value">35<span>Best Streak</span></div></div>
+        <div class="kill-row"><div class="kill-rank">5</div><img class="skin-head" src="https://mc-heads.net/avatar/Nytrix/28" alt="Nytrix skin" width="28" height="28" loading="lazy"><div class="kill-player">Nytrix</div><div class="kill-value">33<span>Best Streak</span></div></div>
+        <div class="kill-row"><div class="kill-rank">6</div><img class="skin-head" src="https://mc-heads.net/avatar/Draqo/28" alt="Draqo skin" width="28" height="28" loading="lazy"><div class="kill-player">Draqo</div><div class="kill-value">29<span>Best Streak</span></div></div>
+        <div class="kill-row"><div class="kill-rank">7</div><img class="skin-head" src="https://mc-heads.net/avatar/Ridge/28" alt="Ridge skin" width="28" height="28" loading="lazy"><div class="kill-player">Ridge</div><div class="kill-value">27<span>Best Streak</span></div></div>
+        <div class="kill-row"><div class="kill-rank">8</div><img class="skin-head" src="https://mc-heads.net/avatar/ZeroTrust/28" alt="ZeroTrust skin" width="28" height="28" loading="lazy"><div class="kill-player">ZeroTrust</div><div class="kill-value">24<span>Best Streak</span></div></div>
+        <div class="kill-row"><div class="kill-rank">9</div><img class="skin-head" src="https://mc-heads.net/avatar/Solvent/28" alt="Solvent skin" width="28" height="28" loading="lazy"><div class="kill-player">Solvent</div><div class="kill-value">22<span>Best Streak</span></div></div>
+        <div class="kill-row"><div class="kill-rank">10</div><img class="skin-head" src="https://mc-heads.net/avatar/Kobrazz/28" alt="Kobrazz skin" width="28" height="28" loading="lazy"><div class="kill-player">Kobrazz</div><div class="kill-value">19<span>Best Streak</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prizes">
+  <div class="section-inner">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Team Top &middot; End of Map</div>
+        <div class="section-title">$1,200 Prize Pool</div>
+      </div>
+    </div>
+    <div class="prize-grid">
+      <div class="prize-card rank-1"><div class="prize-rank">Team Top 1</div><div class="prize-amount">$200</div><div class="prize-credit">+ $150 Store Credit</div></div>
+      <div class="prize-card"><div class="prize-rank">Team Top 2</div><div class="prize-amount">$75</div><div class="prize-credit">+ $100 Store Credit</div></div>
+      <div class="prize-card"><div class="prize-rank">Team Top 3</div><div class="prize-amount">$25</div><div class="prize-credit">+ $50 Store Credit</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="info">
+  <div class="section-inner">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Ruleset</div>
+        <div class="section-title">Map Information</div>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-label">Duration</div><div class="info-value">4 Weeks</div></div>
+      <div class="info-card"><div class="info-label">Region</div><div class="info-value">Europe</div></div>
+      <div class="info-card"><div class="info-label">Team Size</div><div class="info-value">8 Man</div></div>
+      <div class="info-card"><div class="info-label">Points / Kill</div><div class="info-value">4 Points</div></div>
+      <div class="info-card"><div class="info-label">Combat Tag</div><div class="info-value">15 Seconds</div></div>
+      <div class="info-card"><div class="info-label">Bow Boosting</div><div class="info-value">Enabled</div></div>
+      <div class="info-card"><div class="info-label">Outposts</div><div class="info-value">4 Total</div></div>
+      <div class="info-card"><div class="info-label">KoTH</div><div class="info-value">4 Daily</div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo">THE <span>APEX</span></div>
+      <p>Competitive KitPvP & HCF network built for skilled, organized Teams. Free to play, low-P2W, Europe-hosted.</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Server</h4>
+        <a href="#announcements">Announcements</a>
+        <a href="#leaderboard">Team Top</a>
+        <a href="#prizes">Prizes</a>
+        <a href="#info">Map Info</a>
+      </div>
+      <div class="footer-col">
+        <h4>Community</h4>
+        <a href="#">Discord</a>
+        <a href="#">Store</a>
+        <a href="#">Vote Links</a>
+        <a href="#">Rules</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 The Apex Network</span>
+    <span>play.theapex.gg</span>
+  </div>
+</footer>
+
+<script>
+const target = new Date("2026-08-07T18:00:00Z").getTime();
+function pad(n){return n.toString().padStart(2,'0');}
+function updateCountdown(){
+  const diff = Math.max(0, target - Date.now());
+  document.getElementById('days').textContent = pad(Math.floor(diff/(1000*60*60*24)));
+  document.getElementById('hours').textContent = pad(Math.floor((diff/(1000*60*60))%24));
+  document.getElementById('minutes').textContent = pad(Math.floor((diff/(1000*60))%60));
+  document.getElementById('seconds').textContent = pad(Math.floor((diff/1000)%60));
+}
+updateCountdown(); setInterval(updateCountdown,1000);
+
+function copyIP(showEl){
+  const text = "play.theapex.gg";
+  if(navigator.clipboard){ navigator.clipboard.writeText(text).catch(()=>{}); }
+  if(showEl){ showEl.classList.add('show'); setTimeout(()=>showEl.classList.remove('show'),1200); }
+}
+document.getElementById('ipBox').addEventListener('click', ()=>copyIP(document.getElementById('copiedTag')));
+document.getElementById('btnCopyTop').addEventListener('click', ()=>{
+  copyIP(null);
+  const el = document.getElementById('btnCopyTop');
+  const old = el.textContent; el.textContent = 'Copied!';
+  setTimeout(()=>el.textContent = old, 1200);
+});
+
+const canvas = document.getElementById('embers');
+const ctx = canvas.getContext('2d');
+let particles = [];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+function createParticle(){
+  return { x: Math.random()*canvas.width, y: canvas.height + Math.random()*100, r: Math.random()*1.6+0.4,
+    speed: Math.random()*0.55+0.15, drift:(Math.random()-0.5)*0.35, alpha: Math.random()*0.45+0.25,
+    flicker: Math.random()*0.02+0.01, red: Math.random()<0.2 };
+}
+const count = reduceMotion?0:50;
+for(let i=0;i<count;i++){ particles.push(createParticle()); }
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.y-=p.speed; p.x+=p.drift; p.alpha-=p.flicker*0.03;
+    if(p.y<-10||p.alpha<=0){ Object.assign(p, createParticle()); p.y = canvas.height+Math.random()*50; }
+    const grad = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
+    if(p.red){ grad.addColorStop(0,`rgba(200,60,45,${p.alpha})`); grad.addColorStop(1,'rgba(200,60,45,0)'); }
+    else { grad.addColorStop(0,`rgba(240,180,90,${p.alpha})`); grad.addColorStop(1,'rgba(240,180,90,0)'); }
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*4,0,Math.PI*2); ctx.fill();
+  });
+  if(!reduceMotion) requestAnimationFrame(draw);
+}
+draw();
+
+const obs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.style.opacity=1; e.target.style.transform='translateY(0)'; } });
+}, {threshold:0.1});
+document.querySelectorAll('section .section-inner').forEach(el=>{
+  el.style.opacity=0; el.style.transform='translateY(24px)';
+  el.style.transition='opacity 0.8s cubic-bezier(.16,1,.3,1), transform 0.8s cubic-bezier(.16,1,.3,1)';
+  obs.observe(el);
+});
+
+setInterval(()=>{
+  document.querySelectorAll('#teamBoard .lb-points').forEach(el=>{
+    const num = parseInt(el.textContent.replace(/,/g,''));
+    const bump = Math.floor(Math.random()*15);
+    const newNum = num + bump;
+    el.childNodes[0].textContent = newNum.toLocaleString();
+  });
+}, 8000);
+</script>
+</body>
+</html>

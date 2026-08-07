@@ -1,0 +1,271 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { BoardError, BoardSkeleton, DataBadge, StatBoard, TeamBoard, VoteBoard } from '../components/Boards'
+import { IpBox } from '../components/CopyIp'
+import { LaunchLine } from '../components/Countdown'
+import { Reveal } from '../components/Reveal'
+import { usePageMeta } from '../components/Seo'
+import { DISCORD_URL, isSeasonLive, PRIZES, REALMS, SEASON, WEEKLY_PRIZES } from '../config'
+import { getLeaderboards, getNews } from '../lib/api'
+import { formatDate, formatNumber } from '../lib/format'
+import { useAsync } from '../lib/useAsync'
+
+export default function Home() {
+  usePageMeta(
+    'THE APEX | play.theapex.gg',
+    'Competitive KitPvP network. Season 3 — $1,200 prize pool, 8-man Teams, Europe-hosted. play.theapex.gg',
+  )
+
+  const boards = useAsync(getLeaderboards, 'home-boards')
+  const news = useAsync(getNews, 'home-news')
+
+  // Flips the hero from countdown to "live" the second SOTW hits, without a reload.
+  const [live, setLive] = useState(isSeasonLive)
+  useEffect(() => {
+    if (live) return
+    const id = window.setInterval(() => {
+      if (isSeasonLive()) {
+        setLive(true)
+        window.clearInterval(id)
+      }
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [live])
+
+  const weeklyTotal = WEEKLY_PRIZES.weeks * (WEEKLY_PRIZES.perWeek.first + WEEKLY_PRIZES.perWeek.second)
+  const finalCash = PRIZES.reduce((s, p) => s + p.cash, 0)
+  const finalCredit = PRIZES.reduce((s, p) => s + p.credit, 0)
+
+  return (
+    <>
+      {/* ── Hero (compact — countdown, IP, Discord; announcements sit right below) ── */}
+      <main className="hero hero--compact">
+        <img className="hero-emblem" src="/logo.png" alt="THE APEX" width="104" height="104" />
+        {live ? (
+          <>
+            <div className="live-banner">
+              <span className="dot" aria-hidden="true" />
+              Season {SEASON.number} — Live Now
+            </div>
+            <div className="launch-date">
+              The map is open — <strong>join and claim your points</strong>
+            </div>
+          </>
+        ) : (
+          <>
+            <LaunchLine target={SEASON.sotw} label="Pantheon Release" />
+            <div className="launch-date">
+              SOTW Launch — <strong>{SEASON.sotwLabel}</strong>
+            </div>
+          </>
+        )}
+        <div className="cta-row">
+          <IpBox />
+          <a className="btn btn-solid" href={DISCORD_URL} target="_blank" rel="noreferrer">
+            Join Discord
+          </a>
+          <Link className="btn btn-outline" to="/news">
+            Latest News
+          </Link>
+        </div>
+      </main>
+
+      {/* ── Announcements ── */}
+      <section className="block" id="announcements">
+        <Reveal className="section-inner">
+          <div className="section-head">
+            <div>
+              <div className="section-eyebrow">Latest News</div>
+              <div className="section-title">Announcements</div>
+            </div>
+            <Link className="view-all" to="/news">
+              View All &rarr;
+            </Link>
+          </div>
+          <div className="announce-grid">
+            {(news.data ?? []).slice(0, 3).map((post, i) => (
+              <Link className={`announce-card${i === 0 ? ' featured' : ''}`} to={`/news/${post.slug}`} key={post.slug}>
+                <div className="announce-meta">
+                  <span className={`announce-tag tag-${post.tag.toLowerCase()}`}>{post.tag}</span>
+                  <span className="announce-date">{formatDate(post.date)}</span>
+                </div>
+                <div className="announce-title">{post.title}</div>
+                <div className="announce-body">{post.excerpt}</div>
+              </Link>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ── Team Top / Voters ── */}
+      <section className="block" id="leaderboard">
+        <Reveal className="section-inner">
+          <div className="two-col">
+            <div>
+              <div className="section-head">
+                <div>
+                  <div className="section-eyebrow">Team Top 5</div>
+                  <div className="section-title">Leaderboard</div>
+                </div>
+                <DataBadge />
+              </div>
+              <div className="panel">
+                {boards.loading && <BoardSkeleton rows={5} />}
+                {boards.error && <BoardError />}
+                {boards.data && <TeamBoard teams={boards.data.teams.slice(0, 5)} />}
+              </div>
+            </div>
+            <div>
+              <div className="section-head">
+                <div>
+                  <div className="section-eyebrow">This Month</div>
+                  <div className="section-title">Top 10 Voters</div>
+                </div>
+                <Link className="view-all" to="/vote">
+                  Vote Now &rarr;
+                </Link>
+              </div>
+              <div className="panel">
+                {boards.loading && <BoardSkeleton rows={10} />}
+                {boards.error && <BoardError />}
+                {boards.data && <VoteBoard votes={boards.data.votes} />}
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ── Kills / Streaks ── */}
+      <section className="block" id="kills">
+        <Reveal className="section-inner">
+          <div className="section-head">
+            <div>
+              <div className="section-eyebrow">Season {SEASON.number} Combat</div>
+              <div className="section-title">Top Kills &amp; Killstreaks</div>
+            </div>
+            <Link className="view-all" to="/leaderboards">
+              Full Boards &rarr;
+            </Link>
+          </div>
+          <div className="boards-two">
+            <div className="panel">
+              <div className="panel-head">
+                <h3>Top 10 Kills</h3>
+                <DataBadge />
+              </div>
+              {boards.loading && <BoardSkeleton rows={10} />}
+              {boards.error && <BoardError />}
+              {boards.data && <StatBoard rows={boards.data.kills} unit="Kills" />}
+            </div>
+            <div className="panel">
+              <div className="panel-head">
+                <h3>Top 10 Killstreaks</h3>
+                <DataBadge />
+              </div>
+              {boards.loading && <BoardSkeleton rows={10} />}
+              {boards.error && <BoardError />}
+              {boards.data && <StatBoard rows={boards.data.killstreaks} unit="Best Streak" />}
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ── Prize pool ── */}
+      <section className="block" id="prizes">
+        <Reveal className="section-inner">
+          <div className="section-head">
+            <div>
+              <div className="section-eyebrow">Season {SEASON.number} Payouts</div>
+              <div className="section-title">${formatNumber(SEASON.prizePool)} Prize Pool</div>
+              <p className="section-sub">Every dollar goes to teams — there are two ways to win it.</p>
+            </div>
+          </div>
+          <div className="prize-split">
+            <div className="prize-bucket">
+              <div className="bucket-head">
+                <div>
+                  <div className="bucket-label">End of Map</div>
+                  <div className="bucket-desc">Where your team finishes on Team Top after {SEASON.mapWeeks} weeks</div>
+                </div>
+                <div className="bucket-total">${formatNumber(finalCash + finalCredit)}</div>
+              </div>
+              {PRIZES.map((p, i) => (
+                <div className={`bucket-row r${i + 1}`} key={p.place}>
+                  <span className="bucket-rank">#{i + 1}</span>
+                  <span className="bucket-place">{['1st', '2nd', '3rd'][i]} Place</span>
+                  <span className="bucket-cash">${p.cash}</span>
+                  <span className="bucket-credit">+ ${p.credit} credit</span>
+                </div>
+              ))}
+            </div>
+            <div className="prize-bucket">
+              <div className="bucket-head">
+                <div>
+                  <div className="bucket-label">Weekly Sprints</div>
+                  <div className="bucket-desc">Most points that week — fresh race every week</div>
+                </div>
+                <div className="bucket-total">${formatNumber(weeklyTotal)}</div>
+              </div>
+              <div className="bucket-row r1">
+                <span className="bucket-rank">#1</span>
+                <span className="bucket-place">Sprint Winner</span>
+                <span className="bucket-cash">${WEEKLY_PRIZES.perWeek.first}</span>
+                <span className="bucket-credit">every week</span>
+              </div>
+              <div className="bucket-row r2">
+                <span className="bucket-rank">#2</span>
+                <span className="bucket-place">Runner-Up</span>
+                <span className="bucket-cash">${WEEKLY_PRIZES.perWeek.second}</span>
+                <span className="bucket-credit">every week</span>
+              </div>
+              <div className="bucket-note">
+                {WEEKLY_PRIZES.weeks} weeks &times; ${WEEKLY_PRIZES.perWeek.first + WEEKLY_PRIZES.perWeek.second} = $
+                {formatNumber(weeklyTotal)} paid out during the map
+              </div>
+            </div>
+          </div>
+          <p className="prize-footnote">
+            No individual kill payouts — you win by making your <strong>team</strong> win.
+          </p>
+        </Reveal>
+      </section>
+
+      {/* ── Realms ── */}
+      <section className="block" id="realms">
+        <Reveal className="section-inner">
+          <div className="section-head">
+            <div>
+              <div className="section-eyebrow">The Network</div>
+              <div className="section-title">Two Realms. One Apex.</div>
+            </div>
+            <Link className="view-all" to="/map">
+              Map Details &rarr;
+            </Link>
+          </div>
+          <div className="realms-grid">
+            {REALMS.map((realm) => (
+              <div className="realm-card" key={realm.name}>
+                <div className="realm-tagline">{realm.tagline}</div>
+                <div className="realm-name">{realm.name}</div>
+                <p className="realm-desc">{realm.description}</p>
+                <div className="realm-facts">
+                  {realm.facts.map((f) => (
+                    <span className="chip" key={f}>
+                      {f}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="cta-row" style={{ marginTop: 'clamp(1.75rem, 4vw, 2.5rem)', opacity: 1, animation: 'none' }}>
+            <IpBox />
+            <a className="btn btn-gold" href={DISCORD_URL} target="_blank" rel="noreferrer">
+              Join The Discord
+            </a>
+          </div>
+        </Reveal>
+      </section>
+    </>
+  )
+}

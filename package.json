@@ -1,0 +1,26 @@
+{
+  "name": "apex-website",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "play.theapex.gg — competitive KitPvP network website",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.7.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.6.0",
+    "sharp": "^0.35.3",
+    "typescript": "~5.8.3",
+    "vite": "^7.0.0"
+  }
+}
