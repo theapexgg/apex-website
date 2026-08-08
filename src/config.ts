@@ -14,7 +14,9 @@ export const STORE_URL = 'https://store.theapex.gg/'
  * Set to e.g. 'https://api.theapex.gg' once apex-api is deployed — boards and
  * profiles switch to live data automatically.
  */
-export const API_BASE = ''
+const runtimeEnv = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env
+
+export const API_BASE = (runtimeEnv?.VITE_API_BASE ?? '').trim().replace(/\/$/, '')
 
 export const IS_LIVE_DATA = API_BASE.length > 0
 

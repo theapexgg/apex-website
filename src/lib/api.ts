@@ -1,10 +1,3 @@
-/**
- * Data access layer. While API_BASE is empty every function resolves from the
- * bundled mock data (with a tiny delay so loading skeletons are exercised).
- * Once apex-api is live, set API_BASE in src/config.ts and these become real
- * HTTP calls — response shapes are identical by design.
- */
-
 import { API_BASE } from '../config'
 import type {
   Leaderboards,
@@ -19,21 +12,13 @@ import type {
 import { PLAYERS, PLAYER_AWARDS } from '../data/players'
 import { TEAMS, TEAM_AWARDS } from '../data/teams'
 import { NEWS } from '../data/news'
-import { STAFF } from '../data/staff'
+import { ApiError, apiClient } from './http'
 
 const MOCK_DELAY_MS = 250
 
 function delay<T>(value: T): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), MOCK_DELAY_MS))
 }
-
-async function fetchJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`)
-  if (!res.ok) throw new Error(`API ${res.status} for ${path}`)
-  return res.json() as Promise<T>
-}
-
-// ── Leaderboards ────────────────────────────────────────────────────────────
 
 function mockLeaderboards(): Leaderboards {
   const teams: TeamRow[] = TEAMS.slice()
@@ -55,125 +40,116 @@ function mockLeaderboards(): Leaderboards {
       }
     })
 
-  const byVotes = PLAYERS.slice().sort((a, b) => b.monthlyVotes - a.monthlyVotes)
-  const votes: VoteRow[] = byVotes.slice(0, 10).map((p, i) => ({
-    rank: i + 1,
-    name: p.name,
-    votes: p.monthlyVotes,
-  }))
+  const votes: VoteRow[] = PLAYERS.slice()
+    .sort((a, b) => b.monthlyVotes - a.monthlyVotes)
+    .slice(0, 10)
+    .map((p, i) => ({ rank: i + 1, name: p.name, votes: p.monthlyVotes }))
 
-  const byKills = PLAYERS.slice().sort((a, b) => b.kills - a.kills)
-  const kills: StatRow[] = byKills.slice(0, 10).map((p, i) => ({
-    rank: i + 1,
-    name: p.name,
-    value: p.kills,
-  }))
+  const kills: StatRow[] = PLAYERS.slice()
+    .sort((a, b) => b.kills - a.kills)
+    .slice(0, 10)
+    .map((p, i) => ({ rank: i + 1, name: p.name, value: p.kills }))
 
-  const byStreak = PLAYERS.slice().sort((a, b) => b.bestStreak - a.bestStreak)
-  const killstreaks: StatRow[] = byStreak.slice(0, 10).map((p, i) => ({
-    rank: i + 1,
-    name: p.name,
-    value: p.bestStreak,
-  }))
+  const killstreaks: StatRow[] = PLAYERS.slice()
+    .sort((a, b) => b.bestStreak - a.bestStreak)
+    .slice(0, 10)
+    .map((p, i) => ({ rank: i + 1, name: p.name, value: p.bestStreak }))
 
   return { updatedAt: Date.now(), teams, votes, kills, killstreaks }
 }
 
 export function getLeaderboards(): Promise<Leaderboards> {
-  if (API_BASE) return fetchJson<Leaderboards>('/api/leaderboards')
+  if (API_BASE) return apiClient.get<Leaderboards>('/api/leaderboards')
   return delay(mockLeaderboards())
 }
 
-// ── Players ─────────────────────────────────────────────────────────────────
-
 export function searchPlayers(query: string, limit = 8): Promise<PlayerSummary[]> {
   if (API_BASE) {
-    return fetchJson<{ results: PlayerSummary[] }>(
-      `/api/players/search?q=${encodeURIComponent(query)}&limit=${limit}`,
-    ).then((r) => r.results)
+    return apiClient
+      .get<{ results: PlayerSummary[] }>(`/api/players/search?q=${encodeURIComponent(query)}&limit=${limit}`)
+      .then((result) => result.results)
   }
   const q = query.trim().toLowerCase()
   if (!q) return Promise.resolve([])
-  const results = PLAYERS.filter((p) => p.name.toLowerCase().includes(q))
-    .slice(0, limit)
-    .map((p) => ({ name: p.name }))
-  return delay(results)
+  return delay(
+    PLAYERS.filter((player) => player.name.toLowerCase().includes(q))
+      .slice(0, limit)
+      .map((player) => ({ name: player.name })),
+  )
 }
 
 export function getPlayer(name: string): Promise<PlayerProfile | null> {
   if (API_BASE) {
-    return fetchJson<PlayerProfile>(`/api/players/${encodeURIComponent(name)}`).catch(() => null)
+    return apiClient.get<PlayerProfile>(`/api/players/${encodeURIComponent(name)}`).catch((error) => {
+      if (error instanceof ApiError && error.status === 404) return null
+      throw error
+    })
   }
-  const p = PLAYERS.find((x) => x.name.toLowerCase() === name.toLowerCase())
-  if (!p) return delay(null)
-
-  const rankIn = (sorted: typeof PLAYERS) =>
-    sorted.findIndex((x) => x.name === p.name) + 1 || undefined
-
-  const team = p.team ? TEAMS.find((t) => t.tag === p.team) ?? null : null
-  const profile: PlayerProfile = {
-    name: p.name,
-    kills: p.kills,
-    deaths: p.deaths,
-    kdr: p.deaths === 0 ? p.kills : p.kills / p.deaths,
-    streak: p.streak,
-    bestStreak: p.bestStreak,
-    targetKills: p.targetKills,
-    playtimeSeconds: p.playtimeSeconds,
-    clan: team ? { name: team.name, tag: team.tag, role: p.role } : null,
-    monthlyVotes: p.monthlyVotes,
+  const player = PLAYERS.find((entry) => entry.name.toLowerCase() === name.toLowerCase())
+  if (!player) return delay(null)
+  const rankIn = (sorted: typeof PLAYERS) => sorted.findIndex((entry) => entry.name === player.name) + 1 || undefined
+  const team = player.team ? TEAMS.find((entry) => entry.tag === player.team) ?? null : null
+  return delay({
+    name: player.name,
+    kills: player.kills,
+    deaths: player.deaths,
+    assists: 0,
+    kdr: player.deaths === 0 ? player.kills : player.kills / player.deaths,
+    streak: player.streak,
+    bestStreak: player.bestStreak,
+    targetKills: player.targetKills,
+    playtimeSeconds: player.playtimeSeconds,
+    clan: team ? { name: team.name, tag: team.tag, role: player.role } : null,
+    monthlyVotes: player.monthlyVotes,
     ranks: {
       kills: rankIn(PLAYERS.slice().sort((a, b) => b.kills - a.kills)),
       killstreaks: rankIn(PLAYERS.slice().sort((a, b) => b.bestStreak - a.bestStreak)),
       votes: rankIn(PLAYERS.slice().sort((a, b) => b.monthlyVotes - a.monthlyVotes)),
     },
-    firstJoin: p.firstJoin,
-    staffRole: STAFF.find((s) => s.name.toLowerCase() === p.name.toLowerCase())?.role,
-    awards: PLAYER_AWARDS[p.name] ?? [],
-  }
-  return delay(profile)
+    firstJoin: player.firstJoin,
+    profile: { xp: 0 },
+    duels: { wins: 0, losses: 0, winRate: 0 },
+    bounties: { current: 0, totalEarned: 0, claimed: 0 },
+    modeStats: {},
+    awards: PLAYER_AWARDS[player.name] ?? [],
+  })
 }
-
-// ── Teams ───────────────────────────────────────────────────────────────────
 
 export function getTeam(tag: string): Promise<TeamProfile | null> {
   if (API_BASE) {
-    return fetchJson<TeamProfile>(`/api/teams/${encodeURIComponent(tag)}`).catch(() => null)
+    return apiClient.get<TeamProfile>(`/api/teams/${encodeURIComponent(tag)}`).catch((error) => {
+      if (error instanceof ApiError && error.status === 404) return null
+      throw error
+    })
   }
   const sorted = TEAMS.slice().sort((a, b) => b.points - a.points)
-  const t = sorted.find((x) => x.tag.toLowerCase() === tag.toLowerCase())
-  if (!t) return delay(null)
-
-  const roleOrder = { LEADER: 0, CAPTAIN: 1, MEMBER: 2 } as const
-  const members = PLAYERS.filter((p) => p.team === t.tag)
+  const team = sorted.find((entry) => entry.tag.toLowerCase() === tag.toLowerCase())
+  if (!team) return delay(null)
+  const roleOrder = { LEADER: 0, CAPTAIN: 1, MEMBER: 2, RECRUIT: 3 } as const
+  const members = PLAYERS.filter((player) => player.team === team.tag)
     .sort((a, b) => roleOrder[a.role] - roleOrder[b.role] || b.kills - a.kills)
-    .map((p) => ({ name: p.name, role: p.role }))
-
-  const profile: TeamProfile = {
-    name: t.name,
-    tag: t.tag,
-    points: t.points,
-    kills: t.kills,
-    deaths: t.deaths,
-    kothWins: t.kothWins,
-    maxMembers: t.maxMembers,
+    .map((player) => ({ name: player.name, role: player.role }))
+  return delay({
+    name: team.name,
+    tag: team.tag,
+    points: team.points,
+    kills: team.kills,
+    deaths: team.deaths,
+    kothWins: team.kothWins,
+    maxMembers: team.maxMembers,
     members,
-    rank: sorted.indexOf(t) + 1,
-    founded: t.founded,
-    awards: TEAM_AWARDS[t.tag] ?? [],
-  }
-  return delay(profile)
+    rank: sorted.indexOf(team) + 1,
+    founded: team.founded,
+    awards: TEAM_AWARDS[team.tag] ?? [],
+  })
 }
 
-// ── News ────────────────────────────────────────────────────────────────────
-
 export function getNews(): Promise<NewsPost[]> {
-  // Newest first; equal dates keep authored order (featured post stays first).
-  const indexed = NEWS.map((post, i) => ({ post, i }))
-  indexed.sort((a, b) => (a.post.date === b.post.date ? a.i - b.i : a.post.date < b.post.date ? 1 : -1))
-  return Promise.resolve(indexed.map((x) => x.post))
+  const indexed = NEWS.map((post, index) => ({ post, index }))
+  indexed.sort((a, b) => (a.post.date === b.post.date ? a.index - b.index : a.post.date < b.post.date ? 1 : -1))
+  return Promise.resolve(indexed.map((entry) => entry.post))
 }
 
 export function getNewsPost(slug: string): Promise<NewsPost | null> {
-  return Promise.resolve(NEWS.find((n) => n.slug === slug) ?? null)
+  return Promise.resolve(NEWS.find((post) => post.slug === slug) ?? null)
 }

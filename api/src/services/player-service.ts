@@ -1,0 +1,156 @@
+import { config } from '../config.js'
+import type { PlayerComparisonResponse, PlayerProfileResponse, PlayerSummaryResponse } from '../contracts.js'
+import { AsyncCache } from '../core/cache.js'
+import type { PlayerRepository } from '../repositories/player-repository.js'
+import type { PublicPlayerDocument } from '../types.js'
+
+function numberValue(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0
+}
+
+function intValue(value: unknown): number {
+  return Math.max(0, Math.trunc(numberValue(value)))
+}
+
+function iso(value: unknown): string | undefined {
+  const ms = numberValue(value)
+  if (ms <= 0) return undefined
+  const date = new Date(ms)
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
+}
+
+function publicModeStats(stats: Record<string, unknown> | undefined): Record<string, number> {
+  if (!stats) return {}
+  const output: Record<string, number> = {}
+  for (const [key, raw] of Object.entries(stats)) {
+    const value = intValue(raw)
+    if (value > 0 && key.length <= 48) output[key] = value
+  }
+  return output
+}
+
+function voteRank(uuid: string, votes: number, players: Record<string, { count?: number }> | undefined): number | undefined {
+  if (!players || votes <= 0) return undefined
+  let ahead = 0
+  for (const [id, entry] of Object.entries(players)) {
+    if (id === uuid) continue
+    if (intValue(entry.count) > votes) ahead += 1
+  }
+  return ahead + 1
+}
+
+export class PlayerService {
+  private readonly cache = new AsyncCache<unknown>(config.cacheMaxEntries)
+
+  constructor(private readonly repository: PlayerRepository) {}
+
+  async search(query: string, limit: number): Promise<PlayerSummaryResponse[]> {
+    const key = `search:${query.toLowerCase()}:${limit}`
+    return this.cache.get(key, config.searchCacheMs, async () => {
+      const docs = await this.repository.search(query, limit)
+      return docs.filter((doc) => doc.name).map((doc) => ({ name: doc.name as string, uuid: doc._id }))
+    }) as Promise<PlayerSummaryResponse[]>
+  }
+
+  async profile(name: string): Promise<PlayerProfileResponse | null> {
+    return this.cache.get(`player:${name.toLowerCase()}`, config.playerCacheMs, async () => {
+      const player = await this.repository.findByName(name)
+      if (!player || !player.name) return null
+      return this.buildProfile(player)
+    }) as Promise<PlayerProfileResponse | null>
+  }
+
+  async compare(left: string, right: string): Promise<PlayerComparisonResponse | null> {
+    const [a, b] = await Promise.all([this.profile(left), this.profile(right)])
+    if (!a || !b) return null
+    return { players: [a, b], generatedAt: Date.now() }
+  }
+
+  cacheSize(): number {
+    return this.cache.size()
+  }
+
+  private async buildProfile(player: PublicPlayerDocument): Promise<PlayerProfileResponse> {
+    const kills = intValue(player.kills)
+    const deaths = intValue(player.deaths)
+    const assists = intValue(player.assists)
+    const streak = intValue(player.streak)
+    const bestStreak = intValue(player.bestStreak)
+    const targetKills = intValue(player.targetKills)
+    const playtimeSeconds = intValue(player.playtimeSeconds)
+    const profileXp = intValue(player.profileXp)
+    const duelWins = intValue(player.duelWins)
+    const duelLosses = intValue(player.duelLosses)
+    const voteDocPromise = this.repository.monthlyVotes()
+    const clanPromise = this.repository.findClanForPlayer(player._id)
+    const ranksPromise = Promise.all([
+      this.repository.rankBy('kills', kills),
+      this.repository.rankBy('bestStreak', bestStreak),
+      this.repository.rankBy('assists', assists),
+      this.repository.rankBy('playtimeSeconds', playtimeSeconds),
+      this.repository.rankBy('duelWins', duelWins),
+    ])
+    const [voteDoc, clan, [killsRank, streakRank, assistsRank, playtimeRank, duelRank]] = await Promise.all([
+      voteDocPromise,
+      clanPromise,
+      ranksPromise,
+    ])
+    const voteEntry = voteDoc?.players?.[player._id]
+    const monthlyVotes = intValue(voteEntry?.count)
+    const role = clan?.members?.[player._id]
+    const totalDuels = duelWins + duelLosses
+    const profileLevel = intValue(player.profileLevel)
+    const xpIntoLevel = intValue(player.profileXpIntoLevel)
+    const xpForNextLevel = intValue(player.profileXpForNextLevel)
+    const firstJoin = iso(player.firstJoinAt)
+    const lastJoin = iso(player.lastJoinAt)
+    const lastSeen = iso(player.lastSeenAt)
+    const ranks: PlayerProfileResponse['ranks'] = {}
+    if (killsRank !== undefined) ranks.kills = killsRank
+    if (streakRank !== undefined) ranks.killstreaks = streakRank
+    const monthlyVoteRank = voteRank(player._id, monthlyVotes, voteDoc?.players)
+    if (monthlyVoteRank !== undefined) ranks.votes = monthlyVoteRank
+    if (assistsRank !== undefined) ranks.assists = assistsRank
+    if (playtimeRank !== undefined) ranks.playtime = playtimeRank
+    if (duelRank !== undefined) ranks.duels = duelRank
+    const profile: PlayerProfileResponse['profile'] = { xp: profileXp }
+    if (profileLevel > 0) profile.level = profileLevel
+    if (xpForNextLevel > 0) {
+      profile.xpIntoLevel = xpIntoLevel
+      profile.xpForNextLevel = xpForNextLevel
+    }
+    const updatedAt = intValue(player.publicUpdatedAt)
+    return {
+      name: player.name || player._id,
+      uuid: player._id,
+      kills,
+      deaths,
+      assists,
+      kdr: deaths === 0 ? kills : kills / deaths,
+      streak,
+      bestStreak,
+      targetKills,
+      playtimeSeconds,
+      clan: clan?.name && clan.tag ? { name: clan.name, tag: clan.tag, role: role || 'MEMBER' } : null,
+      monthlyVotes,
+      ranks,
+      ...(firstJoin ? { firstJoin } : {}),
+      ...(lastJoin ? { lastJoin } : {}),
+      ...(lastSeen ? { lastSeen } : {}),
+      profile,
+      duels: {
+        wins: duelWins,
+        losses: duelLosses,
+        winRate: totalDuels === 0 ? 0 : (duelWins / totalDuels) * 100,
+      },
+      bounties: {
+        current: Math.max(0, numberValue(player.bounty)),
+        totalEarned: Math.max(0, numberValue(player.totalBountyEarned)),
+        claimed: intValue(player.bountiesClaimedCount),
+      },
+      modeStats: publicModeStats(player.stats),
+      awards: [],
+      ...(updatedAt > 0 ? { updatedAt } : {}),
+    }
+  }
+}

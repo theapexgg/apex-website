@@ -25,6 +25,18 @@ export default function TeamProfilePage() {
     )
   }
 
+  if (team.error) {
+    return (
+      <div className="notfound">
+        <div className="code">API</div>
+        <p>The live team database could not be reached.</p>
+        <Link className="btn btn-gold" to="/leaderboards">
+          View Leaderboards
+        </Link>
+      </div>
+    )
+  }
+
   if (!team.data) {
     return (
       <div className="notfound">

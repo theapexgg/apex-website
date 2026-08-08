@@ -36,12 +36,19 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
     }
     let cancelled = false
     const id = window.setTimeout(() => {
-      searchPlayers(q).then((r) => {
-        if (cancelled) return
-        setResults(r)
-        setSearched(true)
-        setActive(-1)
-      })
+      searchPlayers(q)
+        .then((r) => {
+          if (cancelled) return
+          setResults(r)
+          setSearched(true)
+          setActive(-1)
+        })
+        .catch(() => {
+          if (cancelled) return
+          setResults([])
+          setSearched(true)
+          setActive(-1)
+        })
     }, 180)
     return () => {
       cancelled = true

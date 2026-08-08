@@ -15,7 +15,7 @@ export interface MockPlayer {
   playtimeSeconds: number
   monthlyVotes: number
   team: string | null // team tag
-  role: 'LEADER' | 'CAPTAIN' | 'MEMBER'
+  role: 'LEADER' | 'CAPTAIN' | 'MEMBER' | 'RECRUIT'
   firstJoin: string // ISO yyyy-mm-dd
 }
 

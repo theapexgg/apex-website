@@ -5,7 +5,12 @@ import { Reveal } from '../components/Reveal'
 import { usePageMeta } from '../components/Seo'
 import { getPlayer } from '../lib/api'
 import { formatKdr, formatMonthYear, formatNumber, formatPlaytime, skinBodyUrl } from '../lib/format'
+import { playerStatLabel } from '../lib/player-stats'
 import { useAsync } from '../lib/useAsync'
+
+function formatPercent(value: number): string {
+  return `${value.toFixed(value >= 10 ? 1 : 2)}%`
+}
 
 export default function PlayerProfilePage() {
   const { name = '' } = useParams()
@@ -24,6 +29,16 @@ export default function PlayerProfilePage() {
         <div className="section-eyebrow">Player Profile</div>
         <h1>{name}</h1>
         <p className="page-sub">Loading profile…</p>
+      </div>
+    )
+  }
+
+  if (profile.error) {
+    return (
+      <div className="page-hero">
+        <div className="section-eyebrow">Player Profile</div>
+        <h1>Stats Unavailable</h1>
+        <p className="page-sub">The live player database could not be reached. Try again shortly.</p>
       </div>
     )
   }
@@ -47,6 +62,18 @@ export default function PlayerProfilePage() {
   }
 
   const p = profile.data
+  const modeStats = Object.entries(p.modeStats)
+    .filter(([, value]) => value > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 12)
+  const hasExtendedStats =
+    p.assists > 0 ||
+    p.duels.wins > 0 ||
+    p.duels.losses > 0 ||
+    p.profile.xp > 0 ||
+    p.bounties.current > 0 ||
+    p.bounties.totalEarned > 0 ||
+    p.bounties.claimed > 0
 
   return (
     <>
@@ -64,7 +91,6 @@ export default function PlayerProfilePage() {
             <div className="section-eyebrow">Season 3 Profile</div>
             <div className="profile-name">{p.name}</div>
             <div className="profile-tags">
-              {p.staffRole && <span className="chip staff">Staff · {p.staffRole}</span>}
               {p.clan ? (
                 <Link className="chip gold" to={`/teams/${encodeURIComponent(p.clan.tag)}`}>
                   {p.clan.name} · {p.clan.role}
@@ -118,6 +144,10 @@ export default function PlayerProfilePage() {
               <div className="stat-value">{formatNumber(p.deaths)}</div>
             </div>
             <div className="stat-card">
+              <div className="stat-label">Assists</div>
+              <div className="stat-value">{formatNumber(p.assists)}</div>
+            </div>
+            <div className="stat-card">
               <div className="stat-label">KDR</div>
               <div className="stat-value">{formatKdr(p.kdr)}</div>
             </div>
@@ -145,6 +175,74 @@ export default function PlayerProfilePage() {
           </div>
         </Reveal>
       </section>
+
+      {hasExtendedStats && (
+        <section className="block">
+          <Reveal className="section-inner">
+            <div className="section-head">
+              <div>
+                <div className="section-eyebrow">Player Data</div>
+                <div className="section-title">Progression & Duels</div>
+              </div>
+            </div>
+            <div className="stat-grid">
+              <div className="stat-card">
+                <div className="stat-label">Duel Wins</div>
+                <div className="stat-value">{formatNumber(p.duels.wins)}</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-label">Duel Losses</div>
+                <div className="stat-value">{formatNumber(p.duels.losses)}</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-label">Duel Win Rate</div>
+                <div className="stat-value">{formatPercent(p.duels.winRate)}</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-label">Profile Level</div>
+                <div className="stat-value">{p.profile.level ?? '—'}</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-label">Profile XP</div>
+                <div className="stat-value">{formatNumber(p.profile.xp)}</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-label">Current Bounty</div>
+                <div className="stat-value">{formatNumber(Math.round(p.bounties.current))}</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-label">Bounty Earned</div>
+                <div className="stat-value">{formatNumber(Math.round(p.bounties.totalEarned))}</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-label">Bounties Claimed</div>
+                <div className="stat-value">{formatNumber(p.bounties.claimed)}</div>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+      )}
+
+      {modeStats.length > 0 && (
+        <section className="block">
+          <Reveal className="section-inner">
+            <div className="section-head">
+              <div>
+                <div className="section-eyebrow">Game Modes</div>
+                <div className="section-title">Recorded Stats</div>
+              </div>
+            </div>
+            <div className="stat-grid">
+              {modeStats.map(([key, value]) => (
+                <div className="stat-card" key={key}>
+                  <div className="stat-label">{playerStatLabel(key)}</div>
+                  <div className="stat-value">{formatNumber(value)}</div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </section>
+      )}
 
       <section className="block">
         <Reveal className="section-inner">
