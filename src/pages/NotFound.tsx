@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { usePageMeta } from '../components/Seo'
 
 export default function NotFound() {
-  usePageMeta('Not Found | THE APEX')
+  usePageMeta('Not Found | APEX Network', undefined, { robots: 'noindex, follow' })
 
   return (
     <div className="notfound">

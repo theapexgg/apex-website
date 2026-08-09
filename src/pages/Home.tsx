@@ -12,7 +12,7 @@ import {
   PRIZES,
   REALMS,
   SEASON,
-  SERVER_IP,
+  SPRINT_SCHEDULE,
   WEEKLY_PRIZES,
 } from '../config'
 import { getLeaderboards, getNews } from '../lib/api'
@@ -20,7 +20,7 @@ import { formatDate, formatNumber } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
 export default function Home() {
-  usePageMeta(`THE APEX | ${SERVER_IP}`, DEFAULT_PAGE_DESCRIPTION)
+  usePageMeta('APEX Network', DEFAULT_PAGE_DESCRIPTION)
 
   const boards = useAsync(getLeaderboards, 'home-boards')
   const news = useAsync(getNews, 'home-news')
@@ -191,7 +191,9 @@ export default function Home() {
               <div className="bucket-head">
                 <div>
                   <div className="bucket-label">End of Map</div>
-                  <div className="bucket-desc">Where your team finishes on Team Top after {SEASON.mapWeeks} weeks</div>
+                  <div className="bucket-desc">
+                    Team Top after {SEASON.mapWeeks} weeks — paid {NEXT_SEASON.eotwShort}
+                  </div>
                 </div>
                 <div className="bucket-total">${formatNumber(finalCash + finalCredit)}</div>
               </div>
@@ -203,12 +205,13 @@ export default function Home() {
                   <span className="bucket-credit">+ ${p.credit} credit</span>
                 </div>
               ))}
+              <div className="bucket-note">Cashout {NEXT_SEASON.eotwLabel}</div>
             </div>
             <div className="prize-bucket">
               <div className="bucket-head">
                 <div>
                   <div className="bucket-label">Weekly Sprints</div>
-                  <div className="bucket-desc">Most points that week — fresh race every week</div>
+                  <div className="bucket-desc">Most points that week — resets Monday 00:00 CEST</div>
                 </div>
                 <div className="bucket-total">${formatNumber(weeklyTotal)}</div>
               </div>
@@ -225,11 +228,62 @@ export default function Home() {
                 <span className="bucket-credit">every week</span>
               </div>
               <div className="bucket-note">
-                {WEEKLY_PRIZES.weeks} weeks &times; ${WEEKLY_PRIZES.perWeek.first + WEEKLY_PRIZES.perWeek.second} = $
-                {formatNumber(weeklyTotal)} paid out during the map
+                ${WEEKLY_PRIZES.perWeek.first + WEEKLY_PRIZES.perWeek.second} every Monday &times;{' '}
+                {WEEKLY_PRIZES.weeks} = ${formatNumber(weeklyTotal)}
               </div>
             </div>
           </div>
+
+          <div className="prize-calendar">
+            <div className="prize-calendar-head">
+              <div>
+                <div className="prize-calendar-label">Sprint Payout Calendar</div>
+                <div className="prize-calendar-sub">
+                  ${WEEKLY_PRIZES.perWeek.first} / ${WEEKLY_PRIZES.perWeek.second} every Monday · Team Top
+                  cashout with Week 4
+                </div>
+              </div>
+              <div className="prize-calendar-total">
+                <span className="prize-calendar-total-label">Weekly pool</span>
+                <span className="prize-calendar-total-value">${formatNumber(weeklyTotal)}</span>
+              </div>
+            </div>
+            <ol className="sprint-timeline">
+              <li className="sprint-node sprint-node--sotw">
+                <div className="sprint-rail" aria-hidden="true">
+                  <span className="sprint-dot" />
+                </div>
+                <div className="sprint-body">
+                  <span className="sprint-week">Start</span>
+                  <span className="sprint-date">{NEXT_SEASON.sotwShort}</span>
+                  <span className="sprint-meta">Friday · 20:00 CEST</span>
+                  <span className="sprint-tag">SOTW</span>
+                </div>
+              </li>
+              {SPRINT_SCHEDULE.map((s) => (
+                <li
+                  className={`sprint-node${s.final ? ' sprint-node--final' : ''}`}
+                  key={s.week}
+                >
+                  <div className="sprint-rail" aria-hidden="true">
+                    <span className="sprint-dot" />
+                  </div>
+                  <div className="sprint-body">
+                    <span className="sprint-week">{s.final ? 'Finale' : `Week ${s.week}`}</span>
+                    <span className="sprint-date">{s.date}</span>
+                    <span className="sprint-meta">
+                      {s.weekday} · race {s.range}
+                    </span>
+                    <span className="sprint-purse">
+                      ${WEEKLY_PRIZES.perWeek.first + WEEKLY_PRIZES.perWeek.second}
+                      {s.final ? <em>+ Team Top</em> : null}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
           <p className="prize-footnote">
             No individual kill payouts — you win by making your <strong>team</strong> win.
           </p>

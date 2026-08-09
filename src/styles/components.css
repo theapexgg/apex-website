@@ -647,9 +647,269 @@ a.champ:hover .champ-skin img {
   font-weight: 600;
 }
 
+/* ── Sprint payout calendar ────────────────────────────────────────────── */
+
+.prize-calendar {
+  margin-top: clamp(1.25rem, 2.8vw, 1.85rem);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 70% 80% at 100% 0%, rgba(201, 154, 63, 0.06), transparent 50%),
+    var(--bg-card);
+  overflow: hidden;
+}
+.prize-calendar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem 1.5rem;
+  padding: clamp(1.05rem, 2.2vw, 1.4rem) clamp(1.15rem, 2.4vw, 1.6rem);
+  border-bottom: 1px solid var(--line);
+}
+.prize-calendar-label {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+.prize-calendar-sub {
+  margin-top: 0.4rem;
+  max-width: 34rem;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.prize-calendar-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+}
+.prize-calendar-total-label {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.prize-calendar-total-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3vw, 1.95rem);
+  line-height: 1;
+  background: linear-gradient(180deg, #f7e2a4 0%, var(--gold-bright) 40%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sprint-timeline {
+  list-style: none;
+  margin: 0;
+  padding: clamp(1.35rem, 2.8vw, 1.85rem) clamp(0.85rem, 1.8vw, 1.15rem)
+    clamp(1.25rem, 2.5vw, 1.65rem);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  position: relative;
+}
+.sprint-timeline::before {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: calc(clamp(1.35rem, 2.8vw, 1.85rem) + 7px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(207, 202, 192, 0.28) 8%,
+    rgba(201, 154, 63, 0.55) 50%,
+    rgba(244, 207, 120, 0.75) 92%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.sprint-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  padding: 0 0.35rem;
+}
+.sprint-rail {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 16px;
+  margin-bottom: 0.85rem;
+}
+.sprint-dot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0a0907;
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 4px rgba(201, 154, 63, 0.1);
+}
+.sprint-node--sotw .sprint-dot {
+  border-color: rgba(207, 202, 192, 0.7);
+  box-shadow: 0 0 0 4px rgba(207, 202, 192, 0.08);
+}
+.sprint-node--final .sprint-dot {
+  width: 14px;
+  height: 14px;
+  margin-top: -1px;
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  border-color: #f7e2a4;
+  box-shadow:
+    0 0 0 4px rgba(244, 207, 120, 0.14),
+    0 0 14px rgba(244, 207, 120, 0.35);
+}
+
+.sprint-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  width: 100%;
+}
+.sprint-week {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sprint-node--final .sprint-week {
+  color: var(--gold-bright);
+}
+.sprint-date {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+.sprint-node--final .sprint-date {
+  background: linear-gradient(180deg, #f7e2a4 0%, var(--gold-bright) 50%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sprint-meta {
+  max-width: 11rem;
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.sprint-tag,
+.sprint-purse {
+  margin-top: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--line);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.sprint-tag {
+  color: var(--rank-silver);
+  border-color: rgba(207, 202, 192, 0.28);
+  background: rgba(207, 202, 192, 0.04);
+}
+.sprint-purse {
+  color: var(--gold-bright);
+  border-color: rgba(201, 154, 63, 0.35);
+  background: rgba(201, 154, 63, 0.07);
+}
+.sprint-purse em {
+  font-style: normal;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+.sprint-node--final .sprint-purse {
+  border-color: rgba(244, 207, 120, 0.45);
+  background: rgba(201, 154, 63, 0.12);
+  box-shadow: 0 0 18px rgba(201, 154, 63, 0.08);
+}
+.sprint-node--final .sprint-purse em {
+  color: var(--gold-bright);
+}
+
 @media (max-width: 760px) {
   .prize-split {
     grid-template-columns: 1fr;
+  }
+
+  .prize-calendar-total {
+    align-items: flex-start;
+  }
+
+  .sprint-timeline {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0.35rem clamp(1rem, 3.5vw, 1.35rem) 0.85rem;
+  }
+  .sprint-timeline::before {
+    left: calc(clamp(1rem, 3.5vw, 1.35rem) + 11px);
+    right: auto;
+    top: 1.1rem;
+    bottom: 1.1rem;
+    width: 1px;
+    height: auto;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(207, 202, 192, 0.28) 8%,
+      rgba(201, 154, 63, 0.55) 50%,
+      rgba(244, 207, 120, 0.75) 92%,
+      transparent 100%
+    );
+  }
+  .sprint-node {
+    align-items: stretch;
+    text-align: left;
+    flex-direction: row;
+    gap: 0.95rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sprint-node:last-child {
+    border-bottom: none;
+  }
+  .sprint-rail {
+    flex: none;
+    width: 24px;
+    height: auto;
+    margin: 0;
+    align-items: flex-start;
+    padding-top: 0.35rem;
+  }
+  .sprint-body {
+    align-items: flex-start;
+  }
+  .sprint-meta {
+    max-width: none;
+  }
+  .sprint-node--final .sprint-dot {
+    margin-top: 0;
   }
 }
 

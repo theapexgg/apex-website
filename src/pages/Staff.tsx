@@ -5,7 +5,7 @@ import { STAFF } from '../data/staff'
 import { skinBust3dUrl } from '../lib/format'
 
 export default function Staff() {
-  usePageMeta('Staff | THE APEX', 'The team behind THE APEX, plus how to reach support, report players, and appeal punishments.')
+  usePageMeta('Staff | APEX Network', 'The team behind THE APEX, plus how to reach support, report players, and appeal punishments.')
 
   const groups = ['Management', 'Staff'] as const
 

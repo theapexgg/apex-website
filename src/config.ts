@@ -55,6 +55,13 @@ export const NEXT_SEASON = {
   sotwLabel: 'Friday, August 21 — 20:00 CEST',
   /** Compact label for the top announcement bar. */
   sotwShort: 'Aug 21',
+  /**
+   * End of map — last sprint Monday + Team Top cashout.
+   * 4 weeks from SOTW (Fri Aug 21) lands on Mon Sep 21.
+   */
+  eotw: new Date('2026-09-21T00:00:00+02:00'),
+  eotwLabel: 'Monday, September 21',
+  eotwShort: 'Sep 21',
 }
 
 /** True once Season 3 SOTW has passed. */
@@ -141,6 +148,46 @@ export const WEEKLY_PRIZES = {
   weeks: 4,
   perWeek: { first: 110, second: 40 },
 }
+
+/**
+ * Season 3 sprint windows. Points reset Monday 00:00 CEST.
+ * Soft-start from SOTW Friday — first crown is the following Monday after a full race week.
+ * Each row’s `payout` is when that week’s $110 / $40 is paid.
+ */
+export const SPRINT_SCHEDULE = [
+  {
+    week: 1,
+    weekday: 'Monday',
+    date: 'Aug 31',
+    range: 'Aug 21 – Aug 30',
+    payoutIso: '2026-08-31',
+    final: false,
+  },
+  {
+    week: 2,
+    weekday: 'Monday',
+    date: 'Sep 7',
+    range: 'Aug 31 – Sep 6',
+    payoutIso: '2026-09-07',
+    final: false,
+  },
+  {
+    week: 3,
+    weekday: 'Monday',
+    date: 'Sep 14',
+    range: 'Sep 7 – Sep 13',
+    payoutIso: '2026-09-14',
+    final: false,
+  },
+  {
+    week: 4,
+    weekday: 'Monday',
+    date: 'Sep 21',
+    range: 'Sep 14 – Sep 20',
+    payoutIso: '2026-09-21',
+    final: true,
+  },
+] as const
 
 export interface Realm {
   name: string

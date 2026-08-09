@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { BoardError, BoardSkeleton, DataBadge, RefreshBadge, StatBoard, TeamBoard, VoteBoard } from '../components/Boards'
+import {
+  BoardError,
+  BoardSkeleton,
+  DataBadge,
+  nextGlobalRefreshAt,
+  RefreshBadge,
+  StatBoard,
+  TeamBoard,
+  VoteBoard,
+} from '../components/Boards'
 import { Reveal } from '../components/Reveal'
 import { SeasonSwitcher } from '../components/SeasonSwitcher'
 import { usePageMeta } from '../components/Seo'
-import { LEADERBOARD_REFRESH_MS, SEASON } from '../config'
+import { SEASON } from '../config'
 import { getLeaderboards, getSeasons } from '../lib/api'
 import { formatNumber, skinBust3dUrl } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -61,7 +70,6 @@ function TeamPodium({ teams, seasonQs }: { teams: TeamRow[]; seasonQs: string })
 export default function LeaderboardsPage() {
   const [params, setParams] = useSearchParams()
   const [refreshTick, setRefreshTick] = useState(0)
-  const [nextAt, setNextAt] = useState(() => Date.now() + LEADERBOARD_REFRESH_MS)
   const seasons = useAsync(getSeasons, 'seasons')
   const currentSeason = seasons.data?.current ?? SEASON.number
   const parsed = Number.parseInt(params.get('season') || '', 10)
@@ -69,24 +77,22 @@ export default function LeaderboardsPage() {
   const isLive = season === currentSeason
   const seasonQs = !isLive ? `?season=${season}` : ''
 
-  usePageMeta('Leaderboards | THE APEX', `Season ${season} rankings — Team Top, kills, killstreaks, and monthly votes.`)
+  usePageMeta('Leaderboards | APEX Network', `Season ${season} rankings — Team Top, kills, killstreaks, and monthly votes.`)
 
   const raw = params.get('board') ?? 'kills'
   const side: SideKey = (SIDE_TABS.some((t) => t.key === raw) ? raw : 'kills') as SideKey
   const boards = useAsync(() => getLeaderboards(season), `full-boards-${season}-${refreshTick}`)
 
   useEffect(() => {
-    if (boards.loading) return
-    setNextAt(Date.now() + LEADERBOARD_REFRESH_MS)
-  }, [boards.loading, boards.data, season, refreshTick])
-
-  useEffect(() => {
     if (!isLive) return
+    let target = nextGlobalRefreshAt()
     const id = window.setInterval(() => {
-      if (Date.now() >= nextAt) setRefreshTick((n) => n + 1)
+      if (Date.now() < target) return
+      setRefreshTick((n) => n + 1)
+      target = nextGlobalRefreshAt()
     }, 1000)
     return () => window.clearInterval(id)
-  }, [nextAt, isLive])
+  }, [isLive])
 
   function setBoardTab(key: SideKey) {
     const next = new URLSearchParams(params)
@@ -116,7 +122,7 @@ export default function LeaderboardsPage() {
                   <div className="section-eyebrow">$1,200 Prize Pool</div>
                   <div className="section-title">Team Top</div>
                 </div>
-                {isLive ? <RefreshBadge nextAt={nextAt} loading={boards.loading} /> : <DataBadge />}
+                {isLive ? <RefreshBadge loading={boards.loading} /> : <DataBadge />}
               </div>
               {boards.loading && (
                 <div className="panel">

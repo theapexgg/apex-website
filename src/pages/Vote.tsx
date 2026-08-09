@@ -7,7 +7,7 @@ import { useAsync } from '../lib/useAsync'
 
 export default function Vote() {
   usePageMeta(
-    'Vote | THE APEX',
+    'Vote | APEX Network',
     'Vote daily for THE APEX, earn keys in-game and climb the monthly voter board for store credit.',
   )
 

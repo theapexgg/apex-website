@@ -1,11 +1,16 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { IS_LIVE_DATA, VOTE_REWARDS } from '../config'
+import { IS_LIVE_DATA, LEADERBOARD_REFRESH_MS, VOTE_REWARDS } from '../config'
 import { formatNumber, skinBust3dUrl, skinHeadUrl } from '../lib/format'
 import type { StatRow, TeamRow, VoteRow } from '../types'
 
 function rankClass(rank: number): string {
   return rank <= 3 ? ` rank-${rank}` : ''
+}
+
+/** Next shared refresh boundary (same for every visitor / page load). */
+export function nextGlobalRefreshAt(now = Date.now(), intervalMs = LEADERBOARD_REFRESH_MS): number {
+  return Math.ceil((now + 1) / intervalMs) * intervalMs
 }
 
 /** "Live" when API_BASE is configured, honest "Preview" until then. */
@@ -34,14 +39,8 @@ function formatRefreshLeft(ms: number): string {
   return `Updating in ${mins}m`
 }
 
-/** Countdown until the next leaderboard refresh. */
-export function RefreshBadge({
-  nextAt,
-  loading,
-}: {
-  nextAt: number
-  loading?: boolean
-}) {
+/** Wall-clock countdown to the next global leaderboard refresh slot. */
+export function RefreshBadge({ loading }: { loading?: boolean }) {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -49,10 +48,10 @@ export function RefreshBadge({
     return () => window.clearInterval(id)
   }, [])
 
-  const label = loading ? 'Updating…' : formatRefreshLeft(nextAt - now)
+  const label = loading ? 'Updating…' : formatRefreshLeft(nextGlobalRefreshAt(now) - now)
 
   return (
-    <span className="refresh-tag" title="Leaderboards refresh on a short cycle">
+    <span className="refresh-tag" title="Shared refresh window for all visitors">
       <span className="dot" aria-hidden="true" />
       {label}
     </span>

@@ -1,6 +1,8 @@
 import { Reveal } from '../components/Reveal'
 import { usePageMeta } from '../components/Seo'
-import { MAP_FACTS, NEXT_SEASON, SEASON } from '../config'
+import { MAP_FACTS, NEXT_SEASON, SEASON, SPRINT_SCHEDULE, WEEKLY_PRIZES } from '../config'
+
+const sprintDates = SPRINT_SCHEDULE.map((s) => `${s.weekday.slice(0, 3)} ${s.date}`).join(' · ')
 
 const EVENTS = [
   {
@@ -13,7 +15,7 @@ const EVENTS = [
   },
   {
     title: 'Weekly Sprints',
-    body: 'Sprint points reset every Monday 00:00 CEST. The top two teams of each weekly sprint win cash ($110/$40) without affecting overall Team Top standings — every week is its own race.',
+    body: `Sprint points reset every Monday 00:00 CEST. Top two teams take $${WEEKLY_PRIZES.perWeek.first} / $${WEEKLY_PRIZES.perWeek.second} — payouts ${sprintDates}. Sprint standings never touch Team Top; every week is its own race.`,
   },
   {
     title: 'Bounty Targets',
@@ -23,7 +25,7 @@ const EVENTS = [
 
 export default function MapInfo() {
   usePageMeta(
-    'Map Info | THE APEX',
+    'Map Info | APEX Network',
     `Season ${NEXT_SEASON.number} map — duration, region, ruleset, KoTH schedule, outposts, and event details.`,
   )
 

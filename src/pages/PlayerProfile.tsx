@@ -251,7 +251,7 @@ export default function PlayerProfilePage() {
   const profile = useAsync(() => getPlayer(name, season), `player-${name}-${season}`)
 
   usePageMeta(
-    profile.data ? `${profile.data.name} | THE APEX` : `${name} | THE APEX`,
+    profile.data ? `${profile.data.name} | APEX Network` : `${name} | APEX Network`,
     profile.data
       ? `${profile.data.name} — ${formatNumber(profile.data.kills)} kills, ${formatKdr(profile.data.kdr)} KDR on THE APEX.`
       : undefined,

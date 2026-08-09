@@ -53,7 +53,7 @@ const PRIVACY = {
 
 export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
   const doc = kind === 'terms' ? TERMS : PRIVACY
-  usePageMeta(`${doc.title} | THE APEX`)
+  usePageMeta(`${doc.title} | APEX Network`)
 
   return (
     <>

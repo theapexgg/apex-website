@@ -390,7 +390,7 @@ export default function TeamProfilePage() {
   const team = useAsync(() => getTeam(tag, season), `team-${tag}-${season}`)
 
   usePageMeta(
-    team.data ? `Team ${team.data.name} | THE APEX` : `Team ${tag} | THE APEX`,
+    team.data ? `Team ${team.data.name} | APEX Network` : `Team ${tag} | APEX Network`,
     team.data
       ? `Team ${team.data.name} — rank #${team.data.rank}, ${formatNumber(team.data.points)} points on THE APEX.`
       : undefined,

@@ -7,7 +7,7 @@ import { getLeaderboards } from '../lib/api'
 import { useAsync } from '../lib/useAsync'
 
 export default function Players() {
-  usePageMeta('Players | THE APEX', 'Look up any player on THE APEX — combat stats, team, ranks, and votes.')
+  usePageMeta('Players | APEX Network', 'Look up any player on THE APEX — combat stats, team, ranks, and votes.')
 
   const boards = useAsync(getLeaderboards, 'players-boards')
 

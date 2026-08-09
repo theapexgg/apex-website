@@ -50,8 +50,9 @@ export const NEWS: NewsPost[] = [
       'Each of the four map weeks pays out $110 to the top sprint team and $40 to second — $600 of the pool is weekly.',
     body: [
       'Half of the Season 3 prize pool is decided week by week. Every Monday at 00:00 CEST the sprint counter resets; the team with the most sprint points by Sunday night takes $110, second place takes $40.',
+      'Season 3 payout Mondays: Aug 31, Sep 7, Sep 14, and Sep 21 — $150 each week ($110 / $40). Soft start from SOTW Friday, August 21; the first crown lands Aug 31.',
       'Sprint points mirror map points (4 per kill, objective bonuses), but only count within the sprint window. A rough week never knocks you out of the race — there is always another sprint.',
-      'Weekly winners are announced in Discord and on the website. The remaining $600 of the pool is paid on final Team Top standings at the end of the map.',
+      'Weekly winners are announced in Discord and on the website. The remaining $600 of the pool is paid on final Team Top standings at map end (Sep 21) alongside the last sprint.',
     ],
   },
 ]

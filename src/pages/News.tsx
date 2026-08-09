@@ -6,7 +6,7 @@ import { formatDate } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
 export default function News() {
-  usePageMeta('News | THE APEX', 'Announcements, updates, and events from THE APEX network.')
+  usePageMeta('News | APEX Network', 'Announcements, updates, and events from THE APEX network.')
 
   const news = useAsync(getNews, 'news-list')
 

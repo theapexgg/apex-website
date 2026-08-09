@@ -73,7 +73,7 @@ const SECTIONS: RuleSection[] = [
 ]
 
 export default function Rules() {
-  usePageMeta('Rules | THE APEX', 'Competitive ruleset for THE APEX — cheating, teaming, combat conduct, chat, economy, and appeals.')
+  usePageMeta('Rules | APEX Network', 'Competitive ruleset for THE APEX — cheating, teaming, combat conduct, chat, economy, and appeals.')
 
   return (
     <>
