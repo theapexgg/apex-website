@@ -11,6 +11,9 @@ export const SERVER_IP = 'play.theapex.gg'
 
 export const DISCORD_URL = 'https://discord.gg/theapex'
 
+/** Discord guild id — used for live presence count in the header widget. */
+export const DISCORD_GUILD_ID = '1448021667967271077'
+
 export const STORE_URL = 'https://store.theapex.gg/'
 
 /**
@@ -23,6 +26,9 @@ const runtimeEnv = (import.meta as ImportMeta & { env?: Record<string, string | 
 export const API_BASE = (runtimeEnv?.VITE_API_BASE ?? '').trim().replace(/\/$/, '')
 
 export const IS_LIVE_DATA = API_BASE.length > 0
+
+/** How often the leaderboards page re-fetches and shows “Updating in …”. */
+export const LEADERBOARD_REFRESH_MS = 5 * 60 * 1000
 
 /**
  * Live competitive season (current map data).
@@ -45,7 +51,10 @@ export const NEXT_SEASON = {
   label: 'Season Three',
   /** Friday 21 Aug 2026, 20:00 CEST (= 18:00 UTC). */
   sotw: new Date('2026-08-21T18:00:00Z'),
+  /** Full label for countdown / news. */
   sotwLabel: 'Friday, August 21 — 20:00 CEST',
+  /** Compact label for the top announcement bar. */
+  sotwShort: 'Aug 21',
 }
 
 /** True once Season 3 SOTW has passed. */

@@ -60,6 +60,10 @@ canvas.embers {
   z-index: 1;
   pointer-events: none;
 }
+/* Logo-cluster canvas lives inside the header, not the viewport */
+canvas.embers.embers--logo {
+  position: absolute;
+}
 
 .smoke {
   position: fixed;
@@ -240,12 +244,63 @@ section.block:last-of-type {
   border-color: var(--gold-dim);
 }
 
+.btn-ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  clip-path: none;
+  padding-left: 0.85rem;
+  padding-right: 0.85rem;
+}
+.btn-ghost:hover {
+  color: var(--gold-bright);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .btn[aria-disabled='true'] {
   opacity: 0.45;
   pointer-events: none;
 }
 
 /* ── Motion / reveal ───────────────────────────────────────────────────── */
+
+.site-shell {
+  opacity: 0;
+  transition: opacity 0.55s var(--ease-out);
+}
+.site-shell.is-ready {
+  opacity: 1;
+}
+
+.page-enter {
+  animation: pageEnter 0.5s var(--ease-out) both;
+}
+
+.page-fallback {
+  min-height: 55vh;
+  animation: pageEnter 0.45s var(--ease-out) 0.08s both;
+}
+
+.site-hdr-bar {
+  animation: fadeUp 0.55s var(--ease-out) both;
+}
+.site-hdr-hero {
+  animation: fadeUp 0.6s var(--ease-out) 0.08s both;
+}
+.site-hdr-nav {
+  animation: fadeUp 0.55s var(--ease-out) 0.16s both;
+}
 
 .reveal {
   opacity: 0;
@@ -262,6 +317,11 @@ section.block:last-of-type {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
@@ -270,6 +330,20 @@ section.block:last-of-type {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .smoke { animation: none; }
+  .site-shell,
+  .site-shell.is-ready {
+    opacity: 1;
+    transition: none;
+  }
+  .page-enter,
+  .page-fallback,
+  .site-hdr-bar,
+  .site-hdr-hero,
+  .site-hdr-nav {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
   .reveal {
     opacity: 1;
     transform: none;

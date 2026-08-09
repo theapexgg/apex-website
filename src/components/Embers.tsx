@@ -11,9 +11,22 @@ interface Particle {
   red: boolean
 }
 
-/** Full-viewport ember particle canvas. Honors prefers-reduced-motion and pauses when the tab is hidden. */
-export function Embers() {
+type EmbersVariant = 'page' | 'logo'
+
+/**
+ * Ember particle canvas.
+ * - page: full-viewport atmosphere
+ * - logo: clustered rise behind the header emblem (store parity)
+ */
+export function Embers({
+  variant = 'page',
+  className,
+}: {
+  variant?: EmbersVariant
+  className?: string
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const isLogo = variant === 'logo'
 
   useEffect(() => {
     const canvas = ref.current
@@ -28,35 +41,57 @@ export function Embers() {
     let running = true
 
     const resize = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
+      const parent = canvas.parentElement
+      const w = isLogo
+        ? parent?.clientWidth || canvas.clientWidth || window.innerWidth
+        : window.innerWidth
+      const h = isLogo
+        ? parent?.clientHeight || canvas.clientHeight || window.innerHeight
+        : window.innerHeight
+      canvas.width = Math.max(1, Math.floor(w))
+      canvas.height = Math.max(1, Math.floor(h))
     }
     resize()
     window.addEventListener('resize', resize)
 
-    const create = (): Particle => ({
-      x: Math.random() * canvas.width,
-      y: canvas.height + Math.random() * 100,
-      r: Math.random() * 1.6 + 0.4,
-      speed: Math.random() * 0.55 + 0.15,
-      drift: (Math.random() - 0.5) * 0.35,
-      alpha: Math.random() * 0.45 + 0.25,
-      flicker: Math.random() * 0.02 + 0.01,
-      red: Math.random() < 0.2,
-    })
+    const create = (): Particle => {
+      const x = isLogo
+        ? canvas.width * (0.5 + (Math.random() - 0.5) * 0.55)
+        : Math.random() * canvas.width
+      return {
+        x,
+        y: canvas.height + Math.random() * (isLogo ? 40 : 100),
+        r: Math.random() * (isLogo ? 1.9 : 1.6) + (isLogo ? 0.55 : 0.4),
+        speed: Math.random() * (isLogo ? 0.7 : 0.55) + (isLogo ? 0.22 : 0.15),
+        drift: (Math.random() - 0.5) * (isLogo ? 0.45 : 0.35),
+        alpha: Math.random() * (isLogo ? 0.55 : 0.45) + (isLogo ? 0.35 : 0.25),
+        flicker: Math.random() * 0.02 + 0.01,
+        red: Math.random() < (isLogo ? 0.28 : 0.2),
+      }
+    }
 
-    const particles: Particle[] = Array.from({ length: 50 }, create)
+    const count = isLogo
+      ? window.innerWidth < 800
+        ? 22
+        : 38
+      : window.innerWidth < 800
+        ? 24
+        : 46
+    const particles: Particle[] = Array.from({ length: count }, create)
 
     const draw = () => {
       if (!running) return
       ctx.clearRect(0, 0, canvas.width, canvas.height)
-      for (const p of particles) {
+      for (let i = 0; i < particles.length; i++) {
+        let p = particles[i]
         p.y -= p.speed
         p.x += p.drift
         p.alpha -= p.flicker * 0.03
         if (p.y < -10 || p.alpha <= 0) {
-          Object.assign(p, create())
-          p.y = canvas.height + Math.random() * 50
+          const n = create()
+          n.y = canvas.height + Math.random() * (isLogo ? 30 : 50)
+          particles[i] = n
+          p = n
         }
         const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4)
         if (p.red) {
@@ -92,7 +127,13 @@ export function Embers() {
       window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [])
+  }, [isLogo])
 
-  return <canvas ref={ref} className="embers" aria-hidden="true" />
+  return (
+    <canvas
+      ref={ref}
+      className={['embers', isLogo ? 'embers--logo' : null, className].filter(Boolean).join(' ')}
+      aria-hidden="true"
+    />
+  )
 }

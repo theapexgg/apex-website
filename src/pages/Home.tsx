@@ -46,33 +46,33 @@ export default function Home() {
     <>
       {/* ── Hero (compact — countdown, IP, Discord; announcements sit right below) ── */}
       <main className="hero hero--compact">
-        <img className="hero-emblem" src="/logo.png" alt="THE APEX" width="104" height="104" />
-        {live ? (
-          <>
-            <div className="live-banner">
-              <span className="dot" aria-hidden="true" />
-              Season {NEXT_SEASON.number} — Live Now
-            </div>
-            <div className="launch-date">
-              The map is open — <strong>join and claim your points</strong>
-            </div>
-          </>
-        ) : (
-          <>
-            <LaunchLine target={NEXT_SEASON.sotw} label={`Season ${NEXT_SEASON.number} Release`} />
-            <div className="launch-date">
-              SOTW Launch — <strong>{NEXT_SEASON.sotwLabel}</strong>
-            </div>
-          </>
-        )}
-        <div className="cta-row">
-          <IpBox />
-          <a className="btn btn-solid" href={DISCORD_URL} target="_blank" rel="noreferrer">
-            Join Discord
-          </a>
-          <Link className="btn btn-outline" to="/news">
-            Latest News
-          </Link>
+        <div className="hero-stage">
+          {live ? (
+            <>
+              <p className="launch-kicker">Season {NEXT_SEASON.number}</p>
+              <h1 className="launch-live-title">
+                <span className="dot" aria-hidden="true" />
+                Live Now
+              </h1>
+              <p className="launch-date">The map is open — join and claim your points</p>
+            </>
+          ) : (
+            <>
+              <LaunchLine target={NEXT_SEASON.sotw} label={`Season ${NEXT_SEASON.number}`} />
+              <p className="launch-date">
+                SOTW · <strong>{NEXT_SEASON.sotwLabel}</strong>
+              </p>
+            </>
+          )}
+          <div className="cta-row">
+            <IpBox />
+            <a className="btn btn-solid" href={DISCORD_URL} target="_blank" rel="noreferrer">
+              Join Discord
+            </a>
+            <Link className="btn btn-ghost" to="/news">
+              Latest News
+            </Link>
+          </div>
         </div>
       </main>
 

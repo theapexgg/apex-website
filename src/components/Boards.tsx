@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { IS_LIVE_DATA, VOTE_REWARDS } from '../config'
 import { formatNumber, skinBust3dUrl, skinHeadUrl } from '../lib/format'
@@ -22,6 +22,39 @@ export function DataBadge() {
     <span className="preview-tag" title="Sample data — live sync coming with the season API">
       <span className="dot" aria-hidden="true" />
       Preview
+    </span>
+  )
+}
+
+function formatRefreshLeft(ms: number): string {
+  if (ms <= 0) return 'Updating…'
+  const totalSec = Math.ceil(ms / 1000)
+  if (totalSec < 60) return `Updating in ${totalSec}s`
+  const mins = Math.ceil(totalSec / 60)
+  return `Updating in ${mins}m`
+}
+
+/** Countdown until the next leaderboard refresh. */
+export function RefreshBadge({
+  nextAt,
+  loading,
+}: {
+  nextAt: number
+  loading?: boolean
+}) {
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const label = loading ? 'Updating…' : formatRefreshLeft(nextAt - now)
+
+  return (
+    <span className="refresh-tag" title="Leaderboards refresh on a short cycle">
+      <span className="dot" aria-hidden="true" />
+      {label}
     </span>
   )
 }

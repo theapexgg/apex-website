@@ -25,7 +25,7 @@ export default function App() {
         <Route
           path="*"
           element={
-            <Suspense fallback={<div style={{ minHeight: '70vh' }} />}>
+            <Suspense fallback={<div className="page-fallback" aria-hidden="true" />}>
               <Routes>
                 <Route path="vote" element={<Vote />} />
                 <Route path="rules" element={<Rules />} />
