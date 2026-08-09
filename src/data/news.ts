@@ -12,7 +12,7 @@ export const NEWS: NewsPost[] = [
       'Season 3 of THE APEX launches Friday, August 21 at 20:00 CEST. Start-of-the-world kicks off a 4-week map with a $1,200 prize pool in cash and store credit, paid through Team Top and weekly sprints.',
       'Teams are capped at 8 members. Every kill earns 4 points for your team, KoTH captures and outpost control add objective pressure, and weekly sprint payouts keep every week worth fighting for — not just the final standings.',
       'Get your roster ready in Discord and be online at SOTW. Rosters stay open — join, leave, or rebuild whenever you need.',
-      'Europe-hosted, free to play, and built to reward organized teams over wallet warriors. See you on the map.',
+      'Hosted in Europe. Free to play. See you on the map.',
     ],
   },
   {

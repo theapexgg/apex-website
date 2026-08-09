@@ -102,9 +102,9 @@ export const LISTING_COPY = {
   tags: ['KitPvP', 'PvP', 'Competitive', 'Teams', 'Europe'],
   /** Full description — Season 3, Teams (not Clans). */
   description: [
-    'THE APEX — Competitive KitPvP. Europe.',
+    'THE APEX — Competitive KitPvP.',
     '',
-    'Season 3 launches Friday, August 21 at 20:00 CEST.',
+    'Season 3 opens Friday, August 21 at 20:00 CEST.',
     '',
     'MAP',
     '• Duration: 4 weeks',
@@ -126,7 +126,7 @@ export const LISTING_COPY = {
   ].join('\n'),
   /** Shorter blurb for sites with tight character limits. */
   shortDescription:
-    'THE APEX — Competitive KitPvP. Europe. Season 3 — Aug 21: 4-week map, 8-man Teams, KoTHs & outposts. $1,200 prize pool via Team Top + weekly sprints. play.theapex.gg · www.theapex.gg',
+    'THE APEX — Competitive KitPvP. Season 3 — Aug 21. 8-man Teams, $1,200 prize pool. play.theapex.gg',
 }
 
 /** Monthly voter rewards, rank 1 → 3. */

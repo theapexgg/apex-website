@@ -15,6 +15,7 @@ const TeamProfilePage = lazy(() => import('./pages/TeamProfile'))
 const MapInfo = lazy(() => import('./pages/MapInfo'))
 const Staff = lazy(() => import('./pages/Staff'))
 const Legal = lazy(() => import('./pages/Legal'))
+const Lab = lazy(() => import('./pages/Lab'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
                 <Route path="staff" element={<Staff />} />
                 <Route path="legal/terms" element={<Legal kind="terms" />} />
                 <Route path="legal/privacy" element={<Legal kind="privacy" />} />
+                <Route path="lab" element={<Lab />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

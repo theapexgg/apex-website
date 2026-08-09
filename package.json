@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "THE APEX \u2014 Competitive KitPvP. Europe.",
+  "description": "THE APEX \u2014 Competitive KitPvP.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

@@ -1,7 +1,7 @@
 {
   "name": "APEX Network",
   "short_name": "APEX",
-  "description": "Competitive KitPvP. Europe.",
+  "description": "Competitive KitPvP.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

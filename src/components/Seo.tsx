@@ -89,7 +89,7 @@ export function usePageMeta(title: string, description?: string, options?: PageM
 }
 
 /** Short social-card copy (Discord/X). Keep aligned with index.html og/twitter description. */
-export const DEFAULT_SHARE_DESCRIPTION = 'Competitive KitPvP. Europe.'
+export const DEFAULT_SHARE_DESCRIPTION = 'Competitive KitPvP.'
 
 /** Home document description — keep aligned with index.html name=description. */
-export const DEFAULT_PAGE_DESCRIPTION = 'APEX Network — competitive KitPvP. Europe.'
+export const DEFAULT_PAGE_DESCRIPTION = 'THE APEX — Competitive KitPvP.'

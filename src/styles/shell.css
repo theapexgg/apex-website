@@ -183,10 +183,10 @@
   margin: 0;
   padding: 0;
   font-family: var(--font-head);
-  font-size: 1.05rem;
+  font-size: 1.22rem;
   font-weight: 600;
   font-style: normal;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   line-height: 1.1;
   color: var(--gold-bright);
@@ -194,12 +194,12 @@
 }
 /* Hostname reads cleaner without aggressive tracking */
 .site-hdr-server .site-hdr-ext-title {
-  letter-spacing: 0.04em;
-  font-size: 1.02rem;
+  letter-spacing: 0.03em;
+  font-size: 1.18rem;
 }
 .site-hdr-discord .site-hdr-ext-title {
   color: var(--gold);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
 .site-hdr-ext:hover .site-hdr-ext-title {
   text-shadow: 0 0 18px rgba(244, 207, 120, 0.35);
@@ -207,11 +207,11 @@
 .site-hdr-ext-sub {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 400;
+  font-size: 0.92rem;
+  font-weight: 500;
   color: var(--text-muted);
-  letter-spacing: 0.02em;
-  line-height: 1.35;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
   text-transform: none;
   transition: color 0.2s ease;
 }
@@ -219,14 +219,14 @@
   display: inline-block;
   font-style: normal;
   font-family: var(--font-head);
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text);
   background: rgba(201, 154, 63, 0.08);
   border: 1px solid var(--line);
   clip-path: var(--clip-sm);
-  padding: 0.12rem 0.42rem;
+  padding: 0.14rem 0.48rem;
   line-height: 1.2;
   vertical-align: baseline;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -588,22 +588,25 @@
   position: relative;
 }
 .hdr-search input {
-  width: clamp(120px, 14vw, 180px);
-  padding: 0.48rem 0.75rem 0.48rem 1.9rem;
+  width: clamp(150px, 16vw, 210px);
+  padding: 0.55rem 0.85rem 0.55rem 2.15rem;
   background: rgba(201, 154, 63, 0.05);
   border: 1px solid var(--line);
   color: var(--text);
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  font-family: var(--font-head);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   clip-path: var(--clip-sm);
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 .hdr-search input::placeholder {
-  color: var(--text-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 0.62rem;
+  color: var(--text-muted);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-family: var(--font-head);
+  font-size: 0.84rem;
+  font-weight: 500;
 }
 .hdr-search input:focus {
   outline: none;
@@ -612,10 +615,10 @@
 }
 .hdr-search .search-icon {
   position: absolute;
-  left: 0.6rem;
+  left: 0.7rem;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-faint);
+  color: var(--text-muted);
   pointer-events: none;
   display: flex;
 }
@@ -685,12 +688,12 @@
   margin-bottom: 0.5rem;
 }
 .drawer-brand {
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: 0.82rem;
-  letter-spacing: 0.18em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-bright);
 }
 .drawer-close {
   font-family: var(--font-head);
@@ -839,10 +842,10 @@ footer.site-footer::before {
   gap: 0.85rem;
 }
 .footer-name {
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: 1.05rem;
-  letter-spacing: 0.14em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.45rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text);
   line-height: 1;
