@@ -8,6 +8,7 @@ import { TeamRepository } from './repositories/team-repository.js'
 import { Router } from './router.js'
 import { LeaderboardService } from './services/leaderboard-service.js'
 import { PlayerService } from './services/player-service.js'
+import { SeasonService } from './services/season-service.js'
 import { TeamService } from './services/team-service.js'
 
 const mongo = new MongoDatabase()
@@ -18,7 +19,8 @@ const teamRepository = new TeamRepository(mongo)
 const playerService = new PlayerService(playerRepository)
 const teamService = new TeamService(teamRepository, playerRepository)
 const leaderboardService = new LeaderboardService(playerRepository, teamRepository, teamService)
-const router = new Router(mongo, playerService, teamService, leaderboardService)
+const seasonService = new SeasonService(mongo)
+const router = new Router(mongo, playerService, teamService, leaderboardService, seasonService)
 const limiter = new RateLimiter(config.rateLimit, 60000)
 
 const server = createServer(async (req, res) => {

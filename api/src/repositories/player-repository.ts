@@ -1,4 +1,4 @@
-import type { Collection, Document, Filter, Sort } from 'mongodb'
+import type { Collection, Filter, Sort } from 'mongodb'
 import type { MongoDatabase } from '../database/mongo.js'
 import type { MonthlyVotesDocument, PublicClanDocument, PublicPlayerDocument } from '../types.js'
 
@@ -30,6 +30,29 @@ const playerProjection = {
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** Dashed + compact UUID forms ApexCore may use as map keys. */
+function uuidVariants(uuid: string): string[] {
+  const raw = uuid.trim()
+  if (!raw) return []
+  const compact = raw.replace(/-/g, '').toLowerCase()
+  const out = new Set<string>([raw, raw.toLowerCase(), compact])
+  if (compact.length === 32) {
+    out.add(
+      `${compact.slice(0, 8)}-${compact.slice(8, 12)}-${compact.slice(12, 16)}-${compact.slice(16, 20)}-${compact.slice(20)}`,
+    )
+  }
+  return [...out]
+}
+
+function memberRole(members: Record<string, string> | undefined, keys: string[]): string | undefined {
+  if (!members) return undefined
+  for (const key of keys) {
+    const role = members[key]
+    if (typeof role === 'string' && role) return role
+  }
+  return undefined
 }
 
 export class PlayerRepository {
@@ -66,11 +89,55 @@ export class PlayerRepository {
       .toArray()
   }
 
-  async findClanForPlayer(uuid: string): Promise<PublicClanDocument | null> {
-    return this.clans().findOne(
-      { [`members.${uuid}`]: { $exists: true } } as Filter<PublicClanDocument>,
-      { projection: { _id: 1, name: 1, tag: 1, members: 1 } },
-    )
+  /**
+   * Resolve a player's clan. Members may be keyed by dashed UUID, compact UUID,
+   * or (legacy) player name — team pages already tolerate name keys via fallback.
+   */
+  async findClanForPlayer(uuid: string, name?: string): Promise<PublicClanDocument | null> {
+    const keys = uuidVariants(uuid)
+    if (name?.trim()) {
+      keys.push(name.trim(), name.trim().toLowerCase())
+    }
+
+    const or: Filter<PublicClanDocument>[] = []
+    for (const key of keys) {
+      or.push({ [`members.${key}`]: { $exists: true } } as Filter<PublicClanDocument>)
+      or.push({ leader: key } as Filter<PublicClanDocument>)
+    }
+
+    if (or.length > 0) {
+      const direct = await this.clans().findOne(
+        { $or: or },
+        { projection: { _id: 1, name: 1, tag: 1, members: 1, leader: 1 } },
+      )
+      if (direct) return direct
+    }
+
+    // Last resort: scan member keys (handles odd casing / legacy shapes).
+    const needle = new Set(keys.map((k) => k.toLowerCase()))
+    const clans = await this.clans()
+      .find({}, { projection: { _id: 1, name: 1, tag: 1, members: 1, leader: 1 } })
+      .limit(2000)
+      .toArray()
+    for (const clan of clans) {
+      const leader = typeof clan.leader === 'string' ? clan.leader.toLowerCase() : ''
+      if (leader && needle.has(leader)) return clan
+      for (const key of Object.keys(clan.members || {})) {
+        if (needle.has(key.toLowerCase())) return clan
+      }
+    }
+    return null
+  }
+
+  /** Role for a player inside a clan document (uuid / name key variants). */
+  clanRoleForPlayer(clan: PublicClanDocument, uuid: string, name?: string): string {
+    const keys = uuidVariants(uuid)
+    if (name?.trim()) keys.push(name.trim(), name.trim().toLowerCase())
+    const fromMembers = memberRole(clan.members, keys)
+    if (fromMembers) return fromMembers
+    const leader = clan.leader?.trim()
+    if (leader && keys.some((k) => k.toLowerCase() === leader.toLowerCase())) return 'LEADER'
+    return 'MEMBER'
   }
 
   async rankBy(field: keyof PublicPlayerDocument, value: number): Promise<number | undefined> {
@@ -85,10 +152,26 @@ export class PlayerRepository {
 
   async namesByUuid(uuids: string[]): Promise<Map<string, string>> {
     if (uuids.length === 0) return new Map()
+    const expanded = new Set<string>()
+    for (const uuid of uuids) {
+      for (const variant of uuidVariants(uuid)) expanded.add(variant)
+    }
     const docs = await this.players()
-      .find({ _id: { $in: uuids } }, { projection: { _id: 1, name: 1 } })
+      .find({ _id: { $in: [...expanded] } }, { projection: { _id: 1, name: 1 } })
       .toArray()
-    return new Map(docs.map((doc) => [doc._id, doc.name || doc._id]))
+    const byId = new Map(docs.map((doc) => [doc._id, doc.name || doc._id]))
+    // Also index compact ↔ dashed so callers with either form resolve.
+    const out = new Map<string, string>()
+    for (const uuid of uuids) {
+      for (const variant of uuidVariants(uuid)) {
+        const name = byId.get(variant)
+        if (name) {
+          out.set(uuid, name)
+          break
+        }
+      }
+    }
+    return out
   }
 
   async topBy(field: keyof PublicPlayerDocument, limit: number): Promise<PublicPlayerDocument[]> {

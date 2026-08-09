@@ -2,6 +2,7 @@ import { BoardError, BoardSkeleton, DataBadge, StatBoard } from '../components/B
 import { PlayerSearch } from '../components/PlayerSearch'
 import { Reveal } from '../components/Reveal'
 import { usePageMeta } from '../components/Seo'
+import { SEASON } from '../config'
 import { getLeaderboards } from '../lib/api'
 import { useAsync } from '../lib/useAsync'
 
@@ -16,7 +17,7 @@ export default function Players() {
         <div className="section-eyebrow">Stats Lookup</div>
         <h1>Players</h1>
         <p className="page-sub">
-          Search any player by name for their full Season 3 profile — kills, KDR, best streak, team, and
+          Search any player by name for their full Season {SEASON.number} profile — kills, KDR, best streak, team, and
           leaderboard positions.
         </p>
         <PlayerSearch variant="hero" placeholder="Search player name…" autoFocus />

@@ -20,12 +20,14 @@ class ApiClient {
 
   private async request<T>(path: string): Promise<T> {
     const controller = new AbortController()
-    const timeout = window.setTimeout(() => controller.abort(), 7000)
+    const timeout = window.setTimeout(() => controller.abort(), 12000)
     try {
       const response = await fetch(`${API_BASE}${path}`, {
         method: 'GET',
         headers: { Accept: 'application/json' },
         signal: controller.signal,
+        mode: 'cors',
+        credentials: 'omit',
       })
       if (!response.ok) throw new ApiError(response.status, path)
       return (await response.json()) as T

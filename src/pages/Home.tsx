@@ -4,17 +4,23 @@ import { BoardError, BoardSkeleton, DataBadge, StatBoard, TeamBoard, VoteBoard }
 import { IpBox } from '../components/CopyIp'
 import { LaunchLine } from '../components/Countdown'
 import { Reveal } from '../components/Reveal'
-import { usePageMeta } from '../components/Seo'
-import { DISCORD_URL, isSeasonLive, PRIZES, REALMS, SEASON, WEEKLY_PRIZES } from '../config'
+import { DEFAULT_PAGE_DESCRIPTION, usePageMeta } from '../components/Seo'
+import {
+  DISCORD_URL,
+  isSeasonLive,
+  NEXT_SEASON,
+  PRIZES,
+  REALMS,
+  SEASON,
+  SERVER_IP,
+  WEEKLY_PRIZES,
+} from '../config'
 import { getLeaderboards, getNews } from '../lib/api'
 import { formatDate, formatNumber } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
 export default function Home() {
-  usePageMeta(
-    'THE APEX | play.theapex.gg',
-    'Competitive KitPvP network. Season 3 — $1,200 prize pool, 8-man Teams, Europe-hosted. play.theapex.gg',
-  )
+  usePageMeta(`THE APEX | ${SERVER_IP}`, DEFAULT_PAGE_DESCRIPTION)
 
   const boards = useAsync(getLeaderboards, 'home-boards')
   const news = useAsync(getNews, 'home-news')
@@ -45,7 +51,7 @@ export default function Home() {
           <>
             <div className="live-banner">
               <span className="dot" aria-hidden="true" />
-              Season {SEASON.number} — Live Now
+              Season {NEXT_SEASON.number} — Live Now
             </div>
             <div className="launch-date">
               The map is open — <strong>join and claim your points</strong>
@@ -53,9 +59,9 @@ export default function Home() {
           </>
         ) : (
           <>
-            <LaunchLine target={SEASON.sotw} label="Pantheon Release" />
+            <LaunchLine target={NEXT_SEASON.sotw} label={`Season ${NEXT_SEASON.number} Release`} />
             <div className="launch-date">
-              SOTW Launch — <strong>{SEASON.sotwLabel}</strong>
+              SOTW Launch — <strong>{NEXT_SEASON.sotwLabel}</strong>
             </div>
           </>
         )}
@@ -140,7 +146,7 @@ export default function Home() {
         <Reveal className="section-inner">
           <div className="section-head">
             <div>
-              <div className="section-eyebrow">Season {SEASON.number} Combat</div>
+              <div className="section-eyebrow">Season {NEXT_SEASON.number} Combat</div>
               <div className="section-title">Top Kills &amp; Killstreaks</div>
             </div>
             <Link className="view-all" to="/leaderboards">
@@ -175,7 +181,7 @@ export default function Home() {
         <Reveal className="section-inner">
           <div className="section-head">
             <div>
-              <div className="section-eyebrow">Season {SEASON.number} Payouts</div>
+              <div className="section-eyebrow">Season {NEXT_SEASON.number} Payouts</div>
               <div className="section-title">${formatNumber(SEASON.prizePool)} Prize Pool</div>
               <p className="section-sub">Every dollar goes to teams — there are two ways to win it.</p>
             </div>

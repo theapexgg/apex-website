@@ -15,7 +15,7 @@ export default function Staff() {
         <div className="section-eyebrow">The Team</div>
         <h1>Staff &amp; Support</h1>
         <p className="page-sub">
-          Reports, punishment appeals, store issues, and roster pre-registration all run through Discord
+          Reports, punishment appeals, store issues, and team support all run through Discord
           tickets — that keeps everything logged and reviewable.
         </p>
         <div className="cta-row" style={{ justifyContent: 'flex-start', marginTop: '1.75rem', opacity: 1, animation: 'none' }}>

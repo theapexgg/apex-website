@@ -20,18 +20,44 @@ function iso(value: unknown): string | undefined {
   return new Date(value).toISOString()
 }
 
+/**
+ * Rank movement for Team Top arrows.
+ * Freezes a baseline snapshot for `windowMs` (default 10m), then compares live
+ * ranks against that snapshot so ▲/▼ stay visible while the race is on —
+ * instead of resetting every leaderboard cache rebuild.
+ */
 export class TeamTrendTracker {
-  private previous = new Map<string, number>()
+  private baseline = new Map<string, number>()
+  private baselineAt = 0
+
+  constructor(private readonly windowMs: number) {}
 
   apply(rows: Array<{ tag: string; rank: number }>): Map<string, Trend> {
-    const next = new Map<string, number>()
-    const trends = new Map<string, Trend>()
-    for (const row of rows) {
-      const before = this.previous.get(row.tag.toLowerCase())
-      trends.set(row.tag, before === undefined ? 'flat' : row.rank < before ? 'up' : row.rank > before ? 'down' : 'flat')
-      next.set(row.tag.toLowerCase(), row.rank)
+    const now = Date.now()
+    const normalized = rows
+      .map((row) => ({
+        key: row.tag.trim().toLowerCase(),
+        rank: row.rank,
+      }))
+      .filter((row) => row.key.length > 0)
+
+    const seedBaseline = () => {
+      this.baseline = new Map(normalized.map((row) => [row.key, row.rank]))
+      this.baselineAt = now
     }
-    this.previous = next
+
+    if (this.baseline.size === 0 || now - this.baselineAt >= this.windowMs) {
+      seedBaseline()
+      return new Map(normalized.map((row) => [row.key, 'flat' as Trend]))
+    }
+
+    const trends = new Map<string, Trend>()
+    for (const row of normalized) {
+      const before = this.baseline.get(row.key)
+      const trend: Trend =
+        before === undefined ? 'flat' : row.rank < before ? 'up' : row.rank > before ? 'down' : 'flat'
+      trends.set(row.key, trend)
+    }
     return trends
   }
 }
@@ -44,7 +70,9 @@ export class TeamService {
   async profile(tag: string): Promise<TeamProfileResponse | null> {
     return this.cache.get(`team:${tag.toLowerCase()}`, config.teamCacheMs, async () => {
       const team = await this.teams.findByTag(tag)
-      if (!team || !team.name || !team.tag) return null
+      const name = team?.name?.trim()
+      if (!team || !name) return null
+      const resolvedTag = (team.tag?.trim() || name).trim()
       const membersMap = team.members || {}
       const names = await this.players.namesByUuid(Object.keys(membersMap))
       const members = Object.entries(membersMap)
@@ -53,14 +81,14 @@ export class TeamService {
       const founded = iso(team.createdAt)
       const updatedAt = intValue(team.publicUpdatedAt)
       const response: TeamProfileResponse = {
-        name: team.name,
-        tag: team.tag,
-        points: numberValue(team.points),
+        name,
+        tag: resolvedTag,
+        points: Math.round(numberValue(team.points)),
         kills: intValue(team.kills),
         deaths: intValue(team.deaths),
         kothWins: intValue(team.kothWins),
         maxMembers: intValue(team.maxMembers) || 8,
-        members: members.map(({ name, role }) => ({ name, role })),
+        members: members.map(({ name: memberName, role }) => ({ name: memberName, role })),
         rank: await this.teams.rank(numberValue(team.points)),
         awards: [],
         ...(founded ? { founded } : {}),
@@ -71,7 +99,9 @@ export class TeamService {
   }
 
   async row(team: PublicClanDocument, rank: number, trend: Trend): Promise<TeamRowResponse | null> {
-    if (!team.name || !team.tag) return null
+    const name = team.name?.trim()
+    if (!name) return null
+    const tag = (team.tag?.trim() || name).trim()
     const membersMap = team.members || {}
     const uuids = Object.keys(membersMap)
     const names = await this.players.namesByUuid(uuids)
@@ -83,11 +113,11 @@ export class TeamService {
       .slice(0, 4)
     return {
       rank,
-      name: team.name,
-      tag: team.tag,
+      name,
+      tag,
       members: uuids.length,
       maxMembers: intValue(team.maxMembers) || 8,
-      points: numberValue(team.points),
+      points: Math.round(numberValue(team.points)),
       trend,
       ...(leader ? { leader } : {}),
       membersPreview,

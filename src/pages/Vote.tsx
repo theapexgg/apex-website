@@ -48,7 +48,7 @@ export default function Vote() {
                     <div className="vote-site" key={site.name}>
                       <span className="vs-num">{i + 1}</span>
                       <span className="vs-name">{site.name}</span>
-                      <span className="vs-soon">Link Coming At Launch</span>
+                      <span className="vs-soon">Link Soon</span>
                     </div>
                   ),
                 )}

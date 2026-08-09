@@ -81,8 +81,9 @@ export class PlayerService {
     const profileXp = intValue(player.profileXp)
     const duelWins = intValue(player.duelWins)
     const duelLosses = intValue(player.duelLosses)
+    const playerName = player.name || player._id
     const voteDocPromise = this.repository.monthlyVotes()
-    const clanPromise = this.repository.findClanForPlayer(player._id)
+    const clanPromise = this.repository.findClanForPlayer(player._id, playerName)
     const ranksPromise = Promise.all([
       this.repository.rankBy('kills', kills),
       this.repository.rankBy('bestStreak', bestStreak),
@@ -97,7 +98,7 @@ export class PlayerService {
     ])
     const voteEntry = voteDoc?.players?.[player._id]
     const monthlyVotes = intValue(voteEntry?.count)
-    const role = clan?.members?.[player._id]
+    const role = clan ? this.repository.clanRoleForPlayer(clan, player._id, playerName) : undefined
     const totalDuels = duelWins + duelLosses
     const profileLevel = intValue(player.profileLevel)
     const xpIntoLevel = intValue(player.profileXpIntoLevel)
@@ -131,7 +132,12 @@ export class PlayerService {
       bestStreak,
       targetKills,
       playtimeSeconds,
-      clan: clan?.name && clan.tag ? { name: clan.name, tag: clan.tag, role: role || 'MEMBER' } : null,
+      clan: (() => {
+        const clanName = clan?.name?.trim()
+        const clanTag = clan?.tag?.trim() || clanName
+        if (!clanName || !clanTag) return null
+        return { name: clanName, tag: clanTag, role: role || 'MEMBER' }
+      })(),
       monthlyVotes,
       ranks,
       ...(firstJoin ? { firstJoin } : {}),

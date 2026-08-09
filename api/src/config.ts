@@ -34,4 +34,6 @@ export const config = {
   searchCacheMs: intEnv('SEARCH_CACHE_MS', 15000, 1000, 120000),
   leaderboardCacheMs: intEnv('LEADERBOARD_CACHE_MS', 15000, 1000, 120000),
   teamCacheMs: intEnv('TEAM_CACHE_MS', 15000, 1000, 120000),
+  /** How long Team Top up/down arrows compare against a frozen rank snapshot. */
+  trendWindowMs: intEnv('TREND_WINDOW_MS', 600_000, 60_000, 3_600_000),
 }

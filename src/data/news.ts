@@ -3,15 +3,15 @@ import type { NewsPost } from '../types'
 export const NEWS: NewsPost[] = [
   {
     slug: 'season-3-launch',
-    title: 'Season 3 Launches Friday, August 7',
+    title: 'Season 3 Launches Friday, August 21',
     tag: 'Launch',
-    date: '2026-07-30',
+    date: '2026-08-09',
     excerpt:
-      'SOTW goes live at 20:00 CEST with a $1,200 prize pool, 8-man Teams, weekly sprints, and the biggest map yet.',
+      'SOTW goes live Friday, August 21 at 20:00 CEST — $1,200 prize pool, 8-man Teams, weekly sprints.',
     body: [
-      'Season 3 of THE APEX launches Friday, August 7 at 20:00 CEST. Start-of-the-world kicks off a 4-week map with the largest prize pool we have ever run: $1,200 in cash and store credit, paid entirely through Team Top placement.',
-      'Teams are capped at 8 members. Every kill earns 4 points for your team, KoTH captures and outpost control add objective pressure, and weekly sprint payouts keep every single week worth fighting for — not just the final standings.',
-      'Pre-register your roster in the Discord #help channel to receive launch bundles at SOTW. Rosters lock 24 hours before launch, so get your team sorted early.',
+      'Season 3 of THE APEX launches Friday, August 21 at 20:00 CEST. Start-of-the-world kicks off a 4-week map with a $1,200 prize pool in cash and store credit, paid through Team Top and weekly sprints.',
+      'Teams are capped at 8 members. Every kill earns 4 points for your team, KoTH captures and outpost control add objective pressure, and weekly sprint payouts keep every week worth fighting for — not just the final standings.',
+      'Get your roster ready in Discord and be online at SOTW. Rosters stay open — join, leave, or rebuild whenever you need.',
       'Europe-hosted, free to play, and built to reward organized teams over wallet warriors. See you on the map.',
     ],
   },
@@ -47,9 +47,9 @@ export const NEWS: NewsPost[] = [
     tag: 'Event',
     date: '2026-07-22',
     excerpt:
-      'Each of the four map weeks pays out $100 to the top sprint team and $50 to second — $600 of the pool is weekly.',
+      'Each of the four map weeks pays out $110 to the top sprint team and $40 to second — $600 of the pool is weekly.',
     body: [
-      'Half of the Season 3 prize pool is decided week by week. Every Monday at 00:00 CEST the sprint counter resets; the team with the most sprint points by Sunday night takes $100, second place takes $50.',
+      'Half of the Season 3 prize pool is decided week by week. Every Monday at 00:00 CEST the sprint counter resets; the team with the most sprint points by Sunday night takes $110, second place takes $40.',
       'Sprint points mirror map points (4 per kill, objective bonuses), but only count within the sprint window. A rough week never knocks you out of the race — there is always another sprint.',
       'Weekly winners are announced in Discord and on the website. The remaining $600 of the pool is paid on final Team Top standings at the end of the map.',
     ],

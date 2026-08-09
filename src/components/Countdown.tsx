@@ -11,7 +11,7 @@ function remaining(target: Date): string {
   return `${minutes}m ${seconds}s`
 }
 
-/** Subtle one-line countdown — "Pantheon Release — 23h 41m 12s". */
+/** Subtle one-line countdown — "Season 3 Release — 23h 41m 12s". */
 export function LaunchLine({ target, label }: { target: Date; label: string }) {
   const [left, setLeft] = useState(() => remaining(target))
 

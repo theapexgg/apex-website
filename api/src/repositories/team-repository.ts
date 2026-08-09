@@ -31,8 +31,16 @@ export class TeamRepository {
 
   async findByTag(tag: string): Promise<PublicClanDocument | null> {
     const exact = `^${escapeRegex(tag)}$`
+    const lower = tag.toLowerCase()
     return this.collection().findOne(
-      { $or: [{ tagLower: tag.toLowerCase() } as Filter<PublicClanDocument>, { tag: { $regex: exact, $options: 'i' } }] },
+      {
+        $or: [
+          { tagLower: lower } as Filter<PublicClanDocument>,
+          { nameLower: lower } as Filter<PublicClanDocument>,
+          { tag: { $regex: exact, $options: 'i' } },
+          { name: { $regex: exact, $options: 'i' } },
+        ],
+      },
       { projection },
     )
   }
@@ -40,7 +48,7 @@ export class TeamRepository {
   async top(limit: number): Promise<PublicClanDocument[]> {
     return this.collection()
       .find({ points: { $gt: 0 } }, { projection })
-      .sort({ points: -1, nameLower: 1 } as Sort)
+      .sort({ points: -1, name: 1 } as Sort)
       .limit(limit)
       .toArray()
   }

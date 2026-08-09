@@ -1,6 +1,6 @@
 import { Reveal } from '../components/Reveal'
 import { usePageMeta } from '../components/Seo'
-import { MAP_FACTS, SEASON } from '../config'
+import { MAP_FACTS, NEXT_SEASON, SEASON } from '../config'
 
 const EVENTS = [
   {
@@ -13,7 +13,7 @@ const EVENTS = [
   },
   {
     title: 'Weekly Sprints',
-    body: 'Sprint points reset every Monday 00:00 CEST. The top two teams of each weekly sprint win cash ($100/$50) without affecting overall Team Top standings — every week is its own race.',
+    body: 'Sprint points reset every Monday 00:00 CEST. The top two teams of each weekly sprint win cash ($110/$40) without affecting overall Team Top standings — every week is its own race.',
   },
   {
     title: 'Bounty Targets',
@@ -22,16 +22,19 @@ const EVENTS = [
 ]
 
 export default function MapInfo() {
-  usePageMeta('Map Info | THE APEX', 'Season 3 map — duration, region, ruleset, KoTH schedule, outposts, and event details.')
+  usePageMeta(
+    'Map Info | THE APEX',
+    `Season ${NEXT_SEASON.number} map — duration, region, ruleset, KoTH schedule, outposts, and event details.`,
+  )
 
   return (
     <>
       <div className="page-hero">
-        <div className="section-eyebrow">Season {SEASON.number}</div>
+        <div className="section-eyebrow">Season {NEXT_SEASON.number}</div>
         <h1>Map Information</h1>
         <p className="page-sub">
           A {SEASON.mapWeeks}-week competitive map for {SEASON.teamSize}-man teams, hosted in {SEASON.region}.
-          Every kill is worth 4 team points; objectives multiply them. SOTW: {SEASON.sotwLabel}.
+          Every kill is worth 4 team points; objectives multiply them. SOTW: {NEXT_SEASON.sotwLabel}.
         </p>
       </div>
 

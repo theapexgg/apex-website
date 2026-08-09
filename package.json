@@ -3,11 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "play.theapex.gg \u2014 competitive KitPvP network website",
+  "description": "THE APEX \u2014 Competitive KitPvP. Europe.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "generate:og": "node scripts/generate-og.mjs",
     "api:dev": "npm --prefix api run dev",
     "api:build": "npm --prefix api run build",
     "build:all": "npm run build && npm run api:build"

@@ -17,7 +17,7 @@ export function clientIp(req: IncomingMessage): string {
 
 export function applyHeaders(req: IncomingMessage, res: ServerResponse, id: string): void {
   const origin = typeof req.headers.origin === 'string' ? req.headers.origin : ''
-  if (origin && config.corsOrigins.has(origin)) {
+  if (origin && isAllowedOrigin(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin)
     res.setHeader('Vary', 'Origin')
   }
@@ -29,6 +29,19 @@ export function applyHeaders(req: IncomingMessage, res: ServerResponse, id: stri
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
   res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
   res.setHeader('X-Request-Id', id)
+}
+
+/** Allow configured origins plus any https://*.theapex.gg site host. */
+function isAllowedOrigin(origin: string): boolean {
+  if (config.corsOrigins.has(origin)) return true
+  try {
+    const url = new URL(origin)
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return false
+    const host = url.hostname.toLowerCase()
+    return host === 'theapex.gg' || host.endsWith('.theapex.gg') || host === 'localhost' || host === '127.0.0.1'
+  } catch {
+    return false
+  }
 }
 
 export function sendJson(req: IncomingMessage, res: ServerResponse, status: number, payload: unknown): void {

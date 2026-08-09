@@ -1,4 +1,4 @@
-import { API_BASE } from '../config'
+import { API_BASE, SEASON } from '../config'
 import type {
   Leaderboards,
   NewsPost,
@@ -14,10 +14,20 @@ import { TEAMS, TEAM_AWARDS } from '../data/teams'
 import { NEWS } from '../data/news'
 import { ApiError, apiClient } from './http'
 
+export interface SeasonsInfo {
+  current: number
+  available: number[]
+  archived: number[]
+}
+
 const MOCK_DELAY_MS = 250
 
 function delay<T>(value: T): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), MOCK_DELAY_MS))
+}
+
+function seasonQuery(season?: number): string {
+  return season != null && season > 0 ? `?season=${season}` : ''
 }
 
 function mockLeaderboards(): Leaderboards {
@@ -58,8 +68,21 @@ function mockLeaderboards(): Leaderboards {
   return { updatedAt: Date.now(), teams, votes, kills, killstreaks }
 }
 
-export function getLeaderboards(): Promise<Leaderboards> {
-  if (API_BASE) return apiClient.get<Leaderboards>('/api/leaderboards')
+function fallbackSeasons(): SeasonsInfo {
+  return {
+    current: SEASON.number,
+    available: [SEASON.number],
+    archived: [],
+  }
+}
+
+export function getSeasons(): Promise<SeasonsInfo> {
+  if (!API_BASE) return delay(fallbackSeasons())
+  return apiClient.get<SeasonsInfo>('/api/seasons').catch(() => fallbackSeasons())
+}
+
+export function getLeaderboards(season?: number): Promise<Leaderboards> {
+  if (API_BASE) return apiClient.get<Leaderboards>(`/api/leaderboards${seasonQuery(season)}`)
   return delay(mockLeaderboards())
 }
 
@@ -78,12 +101,14 @@ export function searchPlayers(query: string, limit = 8): Promise<PlayerSummary[]
   )
 }
 
-export function getPlayer(name: string): Promise<PlayerProfile | null> {
+export function getPlayer(name: string, season?: number): Promise<PlayerProfile | null> {
   if (API_BASE) {
-    return apiClient.get<PlayerProfile>(`/api/players/${encodeURIComponent(name)}`).catch((error) => {
-      if (error instanceof ApiError && error.status === 404) return null
-      throw error
-    })
+    return apiClient
+      .get<PlayerProfile>(`/api/players/${encodeURIComponent(name)}${seasonQuery(season)}`)
+      .catch((error) => {
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      })
   }
   const player = PLAYERS.find((entry) => entry.name.toLowerCase() === name.toLowerCase())
   if (!player) return delay(null)
@@ -115,12 +140,14 @@ export function getPlayer(name: string): Promise<PlayerProfile | null> {
   })
 }
 
-export function getTeam(tag: string): Promise<TeamProfile | null> {
+export function getTeam(tag: string, season?: number): Promise<TeamProfile | null> {
   if (API_BASE) {
-    return apiClient.get<TeamProfile>(`/api/teams/${encodeURIComponent(tag)}`).catch((error) => {
-      if (error instanceof ApiError && error.status === 404) return null
-      throw error
-    })
+    return apiClient
+      .get<TeamProfile>(`/api/teams/${encodeURIComponent(tag)}${seasonQuery(season)}`)
+      .catch((error) => {
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      })
   }
   const sorted = TEAMS.slice().sort((a, b) => b.points - a.points)
   const team = sorted.find((entry) => entry.tag.toLowerCase() === tag.toLowerCase())

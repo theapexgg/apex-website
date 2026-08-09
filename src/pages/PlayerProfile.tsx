@@ -1,73 +1,85 @@
-import { Link, useParams } from 'react-router-dom'
+import type { CSSProperties } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AwardGrid } from '../components/Awards'
-import { PlayerSearch } from '../components/PlayerSearch'
+import { PlayerCombatChart, PlayerCombatChartSkeleton } from '../components/PlayerCombatChart'
 import { Reveal } from '../components/Reveal'
+import { SeasonSwitcher } from '../components/SeasonSwitcher'
 import { usePageMeta } from '../components/Seo'
-import { getPlayer } from '../lib/api'
+import { SEASON } from '../config'
+import { findStaff } from '../data/staff'
+import { getPlayer, getSeasons } from '../lib/api'
 import { formatKdr, formatMonthYear, formatNumber, formatPlaytime, skinBodyUrl } from '../lib/format'
-import { playerStatLabel } from '../lib/player-stats'
+import { buildModeBreakdown, type ModeBreakdown } from '../lib/player-stats'
 import { useAsync } from '../lib/useAsync'
+import type { PlayerProfile } from '../types'
 
 function formatPercent(value: number): string {
   return `${value.toFixed(value >= 10 ? 1 : 2)}%`
 }
 
-export default function PlayerProfilePage() {
-  const { name = '' } = useParams()
-  const profile = useAsync(() => getPlayer(name), `player-${name}`)
-
-  usePageMeta(
-    profile.data ? `${profile.data.name} | THE APEX` : `${name} | THE APEX`,
-    profile.data
-      ? `${profile.data.name} — ${formatNumber(profile.data.kills)} kills, ${formatKdr(profile.data.kdr)} KDR, best streak ${profile.data.bestStreak} on THE APEX.`
-      : undefined,
-  )
-
-  if (profile.loading) {
-    return (
-      <div className="page-hero">
-        <div className="section-eyebrow">Player Profile</div>
-        <h1>{name}</h1>
-        <p className="page-sub">Loading profile…</p>
-      </div>
-    )
-  }
-
-  if (profile.error) {
-    return (
-      <div className="page-hero">
-        <div className="section-eyebrow">Player Profile</div>
-        <h1>Stats Unavailable</h1>
-        <p className="page-sub">The live player database could not be reached. Try again shortly.</p>
-      </div>
-    )
-  }
-
-  if (!profile.data) {
-    return (
-      <>
-        <div className="page-hero">
-          <div className="section-eyebrow">Player Profile</div>
-          <h1>Not Found</h1>
-          <p className="page-sub">
-            No player named “{name}” has stats on THE APEX this season. Names are exact — try searching:
-          </p>
-          <PlayerSearch variant="hero" placeholder="Search player name…" autoFocus />
+function ProfileLoading({ name }: { name: string }) {
+  return (
+    <div className="pp">
+      <div className="pp-preview pp-preview-loading">
+        <div className="pp-preview-main">
+          <div className="profile-skin-stage pp-skin-skel" />
+          <div className="pp-identity">
+            <div className="section-eyebrow">Season Profile</div>
+            <div className="profile-name pp-name-skel">{name || '…'}</div>
+            <p className="pp-loading-copy">Loading combat preview…</p>
+          </div>
         </div>
-        <section className="block">
-          <div className="section-inner" />
-        </section>
-      </>
-    )
-  }
+        <PlayerCombatChartSkeleton />
+      </div>
+    </div>
+  )
+}
 
-  const p = profile.data
-  const modeStats = Object.entries(p.modeStats)
-    .filter(([, value]) => value > 0)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 12)
-  const hasExtendedStats =
-    p.assists > 0 ||
+function MetricRail({
+  label,
+  value,
+  note,
+  accent,
+}: {
+  label: string
+  value: string
+  note?: string
+  accent?: boolean
+}) {
+  return (
+    <div className={`pp-rail${accent ? ' accent' : ''}`}>
+      <div className="pp-rail-label">{label}</div>
+      <div className="pp-rail-value">{value}</div>
+      {note ? <div className="pp-rail-note">{note}</div> : null}
+    </div>
+  )
+}
+
+function ModeBars({ modes }: { modes: ModeBreakdown[] }) {
+  const max = Math.max(...modes.map((m) => m.score), 1)
+  return (
+    <ul className="pp-mode-list">
+      {modes.map((mode, i) => (
+        <li key={mode.id} className="pp-mode-row" style={{ '--i': i } as CSSProperties}>
+          <div className="pp-mode-meta">
+            <span>{mode.label}</span>
+            <b>{mode.detail}</b>
+          </div>
+          <div className="pp-mode-track" aria-hidden="true">
+            <span className="pp-mode-fill" style={{ width: `${Math.max(6, (mode.score / max) * 100)}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; isLive: boolean }) {
+  const modes = buildModeBreakdown(p.modeStats)
+  const seasonQs = !isLive ? `?season=${season}` : ''
+  const staff = findStaff(p.name)
+
+  const hasExtended =
     p.duels.wins > 0 ||
     p.duels.losses > 0 ||
     p.profile.xp > 0 ||
@@ -75,24 +87,39 @@ export default function PlayerProfilePage() {
     p.bounties.totalEarned > 0 ||
     p.bounties.claimed > 0
 
+  const ranks = (
+    [
+      p.ranks.kills && { n: p.ranks.kills, label: 'Kills' },
+      p.ranks.killstreaks && { n: p.ranks.killstreaks, label: 'Streaks' },
+      p.ranks.votes && { n: p.ranks.votes, label: 'Votes' },
+      p.ranks.assists && { n: p.ranks.assists, label: 'Assists' },
+      p.ranks.duels && { n: p.ranks.duels, label: 'Duels' },
+    ] as const
+  ).filter(Boolean) as { n: number; label: string }[]
+
   return (
-    <>
-      <div className="page-hero">
-        <div className="profile-head">
-          <img
-            className="profile-skin"
-            src={skinBodyUrl(p.name)}
-            alt={`${p.name} skin`}
-            width="150"
-            height="360"
-            loading="eager"
-          />
-          <div className="profile-id">
-            <div className="section-eyebrow">Season 3 Profile</div>
-            <div className="profile-name">{p.name}</div>
+    <div className="pp">
+      <section className="pp-preview">
+        <div className="pp-preview-main">
+          <div className="profile-skin-stage">
+            <img
+              className="profile-skin"
+              src={skinBodyUrl(p.name, 180)}
+              alt=""
+              width="180"
+              height="432"
+              loading="eager"
+            />
+          </div>
+
+          <div className="pp-identity">
+            <div className="section-eyebrow">Season {season} Profile</div>
+            <h1 className="profile-name">{p.name}</h1>
+
             <div className="profile-tags">
+              {staff && <span className="chip staff">Staff · {staff.role}</span>}
               {p.clan ? (
-                <Link className="chip gold" to={`/teams/${encodeURIComponent(p.clan.tag)}`}>
+                <Link className="chip gold" to={`/teams/${encodeURIComponent(p.clan.tag)}${seasonQs}`}>
                   {p.clan.name} · {p.clan.role}
                 </Link>
               ) : (
@@ -100,83 +127,66 @@ export default function PlayerProfilePage() {
               )}
               {p.streak > 1 && <span className="chip gold">On a {p.streak} Killstreak</span>}
               <span className="chip">{formatPlaytime(p.playtimeSeconds)} Playtime</span>
-              {p.firstJoin && <span className="chip">Player Since {formatMonthYear(p.firstJoin)}</span>}
+              {p.firstJoin && <span className="chip">Since {formatMonthYear(p.firstJoin)}</span>}
             </div>
-            <div className="rank-strip">
-              {p.ranks.kills && (
-                <div className="ranklet">
-                  <b>#{p.ranks.kills}</b>
-                  <span>Kills</span>
-                </div>
-              )}
-              {p.ranks.killstreaks && (
-                <div className="ranklet">
-                  <b>#{p.ranks.killstreaks}</b>
-                  <span>Streaks</span>
-                </div>
-              )}
-              {p.ranks.votes && (
-                <div className="ranklet">
-                  <b>#{p.ranks.votes}</b>
-                  <span>Votes</span>
-                </div>
-              )}
+
+            <div className="pp-headline-stats" aria-label="Headline stats">
+              <div>
+                <b>{formatNumber(p.kills)}</b>
+                <span>Kills</span>
+              </div>
+              <div>
+                <b>{formatKdr(p.kdr)}</b>
+                <span>KDR</span>
+              </div>
+              <div>
+                <b>{p.bestStreak}</b>
+                <span>Best Streak</span>
+              </div>
+              <div>
+                <b>{p.streak}</b>
+                <span>Live Streak</span>
+              </div>
             </div>
+
+            {ranks.length > 0 && (
+              <div className="pp-ranks" aria-label="Season ranks">
+                {ranks.map((r) => (
+                  <div className="pp-rank" key={r.label}>
+                    <b>#{r.n}</b>
+                    <span>{r.label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
-      </div>
+
+        <PlayerCombatChart player={p} />
+      </section>
 
       <section className="block">
         <Reveal className="section-inner">
           <div className="section-head">
             <div>
               <div className="section-eyebrow">Combat</div>
-              <div className="section-title">Season Stats</div>
+              <div className="section-title">Season Record</div>
             </div>
           </div>
-          <div className="stat-grid">
-            <div className="stat-card">
-              <div className="stat-label">Kills</div>
-              <div className="stat-value">{formatNumber(p.kills)}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Deaths</div>
-              <div className="stat-value">{formatNumber(p.deaths)}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Assists</div>
-              <div className="stat-value">{formatNumber(p.assists)}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">KDR</div>
-              <div className="stat-value">{formatKdr(p.kdr)}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Best Streak</div>
-              <div className="stat-value">{p.bestStreak}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Current Streak</div>
-              <div className="stat-value">{p.streak}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Target Kills</div>
-              <div className="stat-value">{p.targetKills}</div>
-              <div className="stat-note">Bounty eliminations</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Votes This Month</div>
-              <div className="stat-value">{p.monthlyVotes}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Playtime</div>
-              <div className="stat-value">{formatPlaytime(p.playtimeSeconds)}</div>
-            </div>
+          <div className="pp-rails">
+            <MetricRail label="Kills" value={formatNumber(p.kills)} accent />
+            <MetricRail label="Deaths" value={formatNumber(p.deaths)} />
+            <MetricRail label="Assists" value={formatNumber(p.assists)} />
+            <MetricRail label="KDR" value={formatKdr(p.kdr)} accent />
+            <MetricRail label="Best Streak" value={String(p.bestStreak)} />
+            <MetricRail label="Current Streak" value={String(p.streak)} />
+            <MetricRail label="Target Kills" value={String(p.targetKills)} note="Bounty eliminations" />
+            <MetricRail label="Votes" value={String(p.monthlyVotes)} note="This month" />
           </div>
         </Reveal>
       </section>
 
-      {hasExtendedStats && (
+      {hasExtended && (
         <section className="block">
           <Reveal className="section-inner">
             <div className="section-head">
@@ -185,61 +195,30 @@ export default function PlayerProfilePage() {
                 <div className="section-title">Progression & Duels</div>
               </div>
             </div>
-            <div className="stat-grid">
-              <div className="stat-card">
-                <div className="stat-label">Duel Wins</div>
-                <div className="stat-value">{formatNumber(p.duels.wins)}</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-label">Duel Losses</div>
-                <div className="stat-value">{formatNumber(p.duels.losses)}</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-label">Duel Win Rate</div>
-                <div className="stat-value">{formatPercent(p.duels.winRate)}</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-label">Profile Level</div>
-                <div className="stat-value">{p.profile.level ?? '—'}</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-label">Profile XP</div>
-                <div className="stat-value">{formatNumber(p.profile.xp)}</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-label">Current Bounty</div>
-                <div className="stat-value">{formatNumber(Math.round(p.bounties.current))}</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-label">Bounty Earned</div>
-                <div className="stat-value">{formatNumber(Math.round(p.bounties.totalEarned))}</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-label">Bounties Claimed</div>
-                <div className="stat-value">{formatNumber(p.bounties.claimed)}</div>
-              </div>
+            <div className="pp-rails pp-rails-tight">
+              <MetricRail label="Duel Wins" value={formatNumber(p.duels.wins)} />
+              <MetricRail label="Duel Losses" value={formatNumber(p.duels.losses)} />
+              <MetricRail label="Duel Win Rate" value={formatPercent(p.duels.winRate)} accent />
+              <MetricRail label="Level" value={p.profile.level != null ? String(p.profile.level) : '—'} />
+              <MetricRail label="XP" value={formatNumber(p.profile.xp)} />
+              <MetricRail label="Current Bounty" value={formatNumber(Math.round(p.bounties.current))} />
+              <MetricRail label="Bounty Earned" value={formatNumber(Math.round(p.bounties.totalEarned))} />
+              <MetricRail label="Bounties Claimed" value={formatNumber(p.bounties.claimed)} />
             </div>
           </Reveal>
         </section>
       )}
 
-      {modeStats.length > 0 && (
+      {modes.length > 0 && (
         <section className="block">
           <Reveal className="section-inner">
             <div className="section-head">
               <div>
-                <div className="section-eyebrow">Game Modes</div>
-                <div className="section-title">Recorded Stats</div>
+                <div className="section-eyebrow">Events</div>
+                <div className="section-title">Minigames</div>
               </div>
             </div>
-            <div className="stat-grid">
-              {modeStats.map(([key, value]) => (
-                <div className="stat-card" key={key}>
-                  <div className="stat-label">{playerStatLabel(key)}</div>
-                  <div className="stat-value">{formatNumber(value)}</div>
-                </div>
-              ))}
-            </div>
+            <ModeBars modes={modes} />
           </Reveal>
         </section>
       )}
@@ -258,6 +237,62 @@ export default function PlayerProfilePage() {
           />
         </Reveal>
       </section>
+    </div>
+  )
+}
+
+export default function PlayerProfilePage() {
+  const { name = '' } = useParams()
+  const [params] = useSearchParams()
+  const seasons = useAsync(getSeasons, 'seasons')
+  const currentSeason = seasons.data?.current ?? SEASON.number
+  const parsed = Number.parseInt(params.get('season') || '', 10)
+  const season = Number.isFinite(parsed) && parsed > 0 ? parsed : currentSeason
+  const profile = useAsync(() => getPlayer(name, season), `player-${name}-${season}`)
+
+  usePageMeta(
+    profile.data ? `${profile.data.name} | THE APEX` : `${name} | THE APEX`,
+    profile.data
+      ? `${profile.data.name} — ${formatNumber(profile.data.kills)} kills, ${formatKdr(profile.data.kdr)} KDR on THE APEX.`
+      : undefined,
+  )
+
+  if (profile.loading) {
+    return <ProfileLoading name={name} />
+  }
+
+  if (profile.error) {
+    return (
+      <div className="notfound">
+        <div className="code">API</div>
+        <p>The live player database could not be reached.</p>
+        <Link className="btn btn-gold" to="/players">
+          Browse Players
+        </Link>
+      </div>
+    )
+  }
+
+  if (!profile.data) {
+    return (
+      <div className="notfound">
+        <div className="code">404</div>
+        <p>No player named “{name}” found this season.</p>
+        <Link className="btn btn-gold" to="/players">
+          Browse Players
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {seasons.data && (
+        <div className="section-inner" style={{ paddingTop: '6.5rem', paddingBottom: 0 }}>
+          <SeasonSwitcher current={seasons.data.current} available={seasons.data.available} />
+        </div>
+      )}
+      <ProfileBody p={profile.data} season={season} isLive={season === currentSeason} />
     </>
   )
 }

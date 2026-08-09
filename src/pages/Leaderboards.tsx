@@ -1,8 +1,10 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { BoardError, BoardSkeleton, DataBadge, StatBoard, TeamBoard, VoteBoard } from '../components/Boards'
 import { Reveal } from '../components/Reveal'
+import { SeasonSwitcher } from '../components/SeasonSwitcher'
 import { usePageMeta } from '../components/Seo'
-import { getLeaderboards } from '../lib/api'
+import { SEASON } from '../config'
+import { getLeaderboards, getSeasons } from '../lib/api'
 import { formatNumber, skinBust3dUrl } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import type { TeamRow } from '../types'
@@ -15,15 +17,27 @@ const SIDE_TABS = [
 
 type SideKey = (typeof SIDE_TABS)[number]['key']
 
-function TeamPodium({ teams }: { teams: TeamRow[] }) {
+function TeamPodium({ teams, seasonQs }: { teams: TeamRow[]; seasonQs: string }) {
   if (teams.length < 3) return null
-  // Visual order: silver left, gold center, bronze right.
   const ordered = [teams[1], teams[0], teams[2]]
+  const trendGlyph = { up: '\u25B2', down: '\u25BC', flat: '\u2014' } as const
   return (
     <div className="podium">
       {ordered.map((t) => (
-        <Link className={`podium-card p${t.rank}`} to={`/teams/${encodeURIComponent(t.tag)}`} key={t.tag}>
-          <div className="podium-rank">#{t.rank}</div>
+        <Link
+          className={`podium-card p${t.rank}`}
+          to={`/teams/${encodeURIComponent(t.tag)}${seasonQs}`}
+          key={t.tag}
+        >
+          <div className="podium-rank">
+            #{t.rank}
+            <span
+              className={`trend ${t.trend}`}
+              title={t.trend === 'up' ? 'Moved up' : t.trend === 'down' ? 'Moved down' : 'Unchanged'}
+            >
+              {trendGlyph[t.trend]}
+            </span>
+          </div>
           <div className="podium-skin">
             {t.leader ? (
               <img src={skinBust3dUrl(t.leader, 160)} alt={`${t.leader} skin`} loading="lazy" />
@@ -44,29 +58,42 @@ function TeamPodium({ teams }: { teams: TeamRow[] }) {
 }
 
 export default function LeaderboardsPage() {
-  usePageMeta('Leaderboards | THE APEX', 'Season 3 rankings — Team Top, kills, killstreaks, and monthly votes.')
-
   const [params, setParams] = useSearchParams()
+  const seasons = useAsync(getSeasons, 'seasons')
+  const currentSeason = seasons.data?.current ?? SEASON.number
+  const parsed = Number.parseInt(params.get('season') || '', 10)
+  const season = Number.isFinite(parsed) && parsed > 0 ? parsed : currentSeason
+  const isLive = season === currentSeason
+  const seasonQs = !isLive ? `?season=${season}` : ''
+
+  usePageMeta('Leaderboards | THE APEX', `Season ${season} rankings — Team Top, kills, killstreaks, and monthly votes.`)
+
   const raw = params.get('board') ?? 'kills'
   const side: SideKey = (SIDE_TABS.some((t) => t.key === raw) ? raw : 'kills') as SideKey
+  const boards = useAsync(() => getLeaderboards(season), `full-boards-${season}`)
 
-  const boards = useAsync(getLeaderboards, 'full-boards')
+  function setBoardTab(key: SideKey) {
+    const next = new URLSearchParams(params)
+    if (key === 'kills') next.delete('board')
+    else next.set('board', key)
+    setParams(next)
+  }
 
   return (
     <>
       <div className="page-hero">
-        <div className="section-eyebrow">Season 3</div>
+        <div className="section-eyebrow">Season {season}{isLive ? '' : ' Archive'}</div>
         <h1>Leaderboards</h1>
         <p className="page-sub">
           Team Top decides the prize pool. Kills and killstreaks are pure bragging rights. Votes pay store
           credit monthly.
         </p>
+        {seasons.data && <SeasonSwitcher current={seasons.data.current} available={seasons.data.available} />}
       </div>
 
       <section className="block">
         <Reveal className="section-inner">
           <div className="boards-layout">
-            {/* ── Team Top — always visible ── */}
             <div className="boards-main">
               <div className="section-head">
                 <div>
@@ -82,12 +109,12 @@ export default function LeaderboardsPage() {
               )}
               {boards.error && (
                 <div className="panel">
-                  <BoardError />
+                  <BoardError message={isLive ? undefined : 'Season archive unavailable'} />
                 </div>
               )}
               {boards.data && (
                 <>
-                  <TeamPodium teams={boards.data.teams.slice(0, 3)} />
+                  <TeamPodium teams={boards.data.teams.slice(0, 3)} seasonQs={seasonQs} />
                   <div className="panel">
                     <div className="panel-head">
                       <h3>Full Standings</h3>
@@ -96,13 +123,13 @@ export default function LeaderboardsPage() {
                       teams={boards.data.teams.slice(3)}
                       spotlight={false}
                       maxValue={boards.data.teams[0]?.points}
+                      seasonQs={seasonQs}
                     />
                   </div>
                 </>
               )}
             </div>
 
-            {/* ── Side boards — kills / streaks / votes ── */}
             <aside className="boards-side">
               <div className="tabs tabs--small" role="tablist" aria-label="Player leaderboard type">
                 {SIDE_TABS.map((t) => (
@@ -112,7 +139,7 @@ export default function LeaderboardsPage() {
                     role="tab"
                     aria-selected={side === t.key}
                     className={`tab${side === t.key ? ' is-active' : ''}`}
-                    onClick={() => setParams(t.key === 'kills' ? {} : { board: t.key })}
+                    onClick={() => setBoardTab(t.key)}
                   >
                     {t.label}
                   </button>
@@ -125,11 +152,15 @@ export default function LeaderboardsPage() {
                 </div>
                 {boards.loading && <BoardSkeleton rows={10} />}
                 {boards.error && <BoardError />}
-                {boards.data && side === 'kills' && <StatBoard rows={boards.data.kills} unit="Kills" />}
-                {boards.data && side === 'killstreaks' && (
-                  <StatBoard rows={boards.data.killstreaks} unit="Best Streak" />
+                {boards.data && side === 'kills' && (
+                  <StatBoard rows={boards.data.kills} unit="Kills" seasonQs={seasonQs} />
                 )}
-                {boards.data && side === 'votes' && <VoteBoard votes={boards.data.votes} />}
+                {boards.data && side === 'killstreaks' && (
+                  <StatBoard rows={boards.data.killstreaks} unit="Best Streak" seasonQs={seasonQs} />
+                )}
+                {boards.data && side === 'votes' && (
+                  <VoteBoard votes={boards.data.votes} seasonQs={seasonQs} />
+                )}
               </div>
             </aside>
           </div>

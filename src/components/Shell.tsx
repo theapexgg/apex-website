@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { DISCORD_URL, IS_LIVE_DATA, isSeasonLive, STORE_URL } from '../config'
+import { DISCORD_URL, IS_LIVE_DATA, isSeasonLive, NEXT_SEASON, SERVER_IP, STORE_URL } from '../config'
 import { CopyIpButton } from './CopyIp'
 import { Embers } from './Embers'
 import { PlayerSearch } from './PlayerSearch'
@@ -52,7 +52,11 @@ function Topbar({ onToggleDrawer, drawerOpen }: { onToggleDrawer: () => void; dr
           <PlayerSearch variant="header" />
           <div className={`status-pill${IS_LIVE_DATA || isSeasonLive() ? '' : ' preview'}`}>
             <span className="dot" aria-hidden="true" />
-            {IS_LIVE_DATA ? 'Online' : isSeasonLive() ? 'Season 3 Live' : 'Season 3 Soon'}
+            {IS_LIVE_DATA
+              ? 'Online'
+              : isSeasonLive()
+                ? `Season ${NEXT_SEASON.number} Live`
+                : `Season ${NEXT_SEASON.number} Soon`}
           </div>
           <CopyIpButton />
           <button
@@ -142,7 +146,7 @@ function Footer() {
       <div className="footer-bottom-wrap">
         <div className="footer-bottom">
           <span>&copy; 2026 The Apex Network. Not affiliated with Mojang or Microsoft.</span>
-          <span className="footer-ip">play.theapex.gg</span>
+          <span className="footer-ip">{SERVER_IP}</span>
         </div>
       </div>
     </footer>

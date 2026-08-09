@@ -3,6 +3,7 @@ import { intParam, sendJson, textParam } from './core/http.js'
 import type { MongoDatabase } from './database/mongo.js'
 import type { LeaderboardService } from './services/leaderboard-service.js'
 import type { PlayerService } from './services/player-service.js'
+import type { SeasonService } from './services/season-service.js'
 import type { TeamService } from './services/team-service.js'
 
 export class Router {
@@ -11,6 +12,7 @@ export class Router {
     private readonly players: PlayerService,
     private readonly teams: TeamService,
     private readonly leaderboards: LeaderboardService,
+    private readonly seasons: SeasonService,
   ) {}
 
   async route(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -37,6 +39,19 @@ export class Router {
       sendJson(req, res, 404, { error: 'not_found' })
       return
     }
+
+    if (path[1] === 'seasons' && path.length === 2) {
+      sendJson(req, res, 200, await this.seasons.list())
+      return
+    }
+
+    const seasonParam = url.searchParams.get('season')
+    const requestedSeason = seasonParam ? intParam(seasonParam, 0, 1, 99) : null
+    const resolved =
+      requestedSeason && requestedSeason > 0
+        ? await this.seasons.resolveSeason(requestedSeason)
+        : await this.seasons.resolveSeason(null)
+
     if (path[1] === 'players' && path[2] === 'search') {
       const query = textParam(url.searchParams.get('q'), 16)
       if (!query) {
@@ -53,12 +68,21 @@ export class Router {
         sendJson(req, res, 400, { error: 'invalid_player' })
         return
       }
+      if (!resolved.isLive) {
+        const archived = await this.seasons.archivePlayer(resolved.season, name)
+        if (!archived) {
+          sendJson(req, res, 404, { error: 'player_not_found' })
+          return
+        }
+        sendJson(req, res, 200, { ...archived, season: resolved.season })
+        return
+      }
       const profile = await this.players.profile(name)
       if (!profile) {
         sendJson(req, res, 404, { error: 'player_not_found' })
         return
       }
-      sendJson(req, res, 200, profile)
+      sendJson(req, res, 200, { ...profile, season: resolved.season })
       return
     }
     if (path[1] === 'players' && path[3] === 'compare' && path.length === 5) {
@@ -82,19 +106,41 @@ export class Router {
         sendJson(req, res, 400, { error: 'invalid_team' })
         return
       }
+      if (!resolved.isLive) {
+        const archived = await this.seasons.archiveTeam(resolved.season, tag)
+        if (!archived) {
+          sendJson(req, res, 404, { error: 'team_not_found' })
+          return
+        }
+        sendJson(req, res, 200, { ...archived, season: resolved.season })
+        return
+      }
       const team = await this.teams.profile(tag)
       if (!team) {
         sendJson(req, res, 404, { error: 'team_not_found' })
         return
       }
-      sendJson(req, res, 200, team)
+      sendJson(req, res, 200, { ...team, season: resolved.season })
       return
     }
     if (path[1] === 'leaderboards' && path.length === 2) {
-      sendJson(req, res, 200, await this.leaderboards.all())
+      if (!resolved.isLive) {
+        const archived = await this.seasons.archiveLeaderboards(resolved.season)
+        if (!archived) {
+          sendJson(req, res, 404, { error: 'season_not_found' })
+          return
+        }
+        sendJson(req, res, 200, { ...archived, season: resolved.season })
+        return
+      }
+      sendJson(req, res, 200, { ...(await this.leaderboards.all()), season: resolved.season })
       return
     }
     if (path[1] === 'leaderboards' && path.length === 3) {
+      if (!resolved.isLive) {
+        sendJson(req, res, 404, { error: 'metric_unavailable_for_archive' })
+        return
+      }
       const metric = textParam(path[2] || null, 24)
       const limit = intParam(url.searchParams.get('limit'), 25, 1, 100)
       if (!metric) {

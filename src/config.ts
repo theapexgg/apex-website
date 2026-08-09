@@ -3,6 +3,10 @@
  * launch-day edits are a single file.
  */
 
+/** Public website origin — used for canonical / OG URLs. */
+export const SITE_URL = 'https://www.theapex.gg'
+
+/** Minecraft join address (also used in titles & social cards). */
 export const SERVER_IP = 'play.theapex.gg'
 
 export const DISCORD_URL = 'https://discord.gg/theapex'
@@ -20,31 +24,94 @@ export const API_BASE = (runtimeEnv?.VITE_API_BASE ?? '').trim().replace(/\/$/, 
 
 export const IS_LIVE_DATA = API_BASE.length > 0
 
+/**
+ * Live competitive season (current map data).
+ * Season 3 countdown / marketing lives in NEXT_SEASON until reset.
+ */
 export const SEASON = {
-  number: 3,
-  numeral: 'III',
-  label: 'Season Three',
+  number: 2,
+  numeral: 'II',
+  label: 'Season Two',
   prizePool: 1200,
   mapWeeks: 4,
   teamSize: 8,
   region: 'Europe',
-  sotw: new Date('2026-08-07T18:00:00Z'), // Fri Aug 7 2026, 20:00 CEST
-  sotwLabel: 'Fri Aug 7, 2026 · 20:00 CEST',
+}
+
+/** Next map — homepage countdown target until SOTW. */
+export const NEXT_SEASON = {
+  number: 3,
+  numeral: 'III',
+  label: 'Season Three',
+  /** Friday 21 Aug 2026, 20:00 CEST (= 18:00 UTC). */
+  sotw: new Date('2026-08-21T18:00:00Z'),
+  sotwLabel: 'Friday, August 21 — 20:00 CEST',
+}
+
+/** True once Season 3 SOTW has passed. */
+export function isSeasonLive(): boolean {
+  return Date.now() >= NEXT_SEASON.sotw.getTime()
+}
+
+/** Season number to show in UI chrome (2 now, 3 after SOTW). */
+export function displaySeasonNumber(): number {
+  return isSeasonLive() ? NEXT_SEASON.number : SEASON.number
 }
 
 export interface VoteSite {
   name: string
-  /** TODO(launch): fill in the real vote URLs. Empty string renders a "soon" state. */
+  /** Empty string renders a "soon" state. */
   url: string
 }
 
 export const VOTE_SITES: VoteSite[] = [
-  { name: 'NameMC', url: '' },
-  { name: 'Minecraft-MP', url: '' },
-  { name: 'MinecraftServers.org', url: '' },
-  { name: 'Planet Minecraft', url: '' },
-  { name: 'TopG', url: '' },
+  { name: 'Minecraft-MP', url: 'https://minecraft-mp.com/server/352777/vote/' },
+  { name: 'MinecraftServers.org', url: 'https://minecraftservers.org/vote/682214' },
+  { name: 'Minecraft Buzz', url: 'https://minecraft.buzz/vote/18480' },
+  { name: 'Minelist', url: 'https://minelist.io/the-apex/vote' },
+  { name: 'TopG', url: 'https://topg.org/minecraft-servers/server-678164' },
+  { name: 'NameMC', url: 'https://namemc.com/server/play.theapex.gg' },
 ]
+
+/**
+ * Paste this into vote-list / server-list descriptions when you update listings.
+ * Keep website field = https://www.theapex.gg
+ */
+export const LISTING_COPY = {
+  title: 'THE APEX | Competitive KitPvP',
+  motd: 'APEX ┃ Competitive KitPvP » Season 3 · $1,200 Prize Pool — Aug 21',
+  website: SITE_URL,
+  ip: SERVER_IP,
+  discord: DISCORD_URL,
+  tags: ['KitPvP', 'PvP', 'Competitive', 'Teams', 'Europe'],
+  /** Full description — Season 3, Teams (not Clans). */
+  description: [
+    'THE APEX — Competitive KitPvP. Europe.',
+    '',
+    'Season 3 launches Friday, August 21 at 20:00 CEST.',
+    '',
+    'MAP',
+    '• Duration: 4 weeks',
+    '• Region: Europe',
+    '• Teams: 8-man',
+    '• Bow boosting enabled',
+    '• Combat tag: 15 seconds',
+    '• 4 outposts · 4 daily KoTHs',
+    '',
+    'PRIZE POOL — $1,200',
+    'Team Top 1 — $200 + $150 store credit',
+    'Team Top 2 — $75 + $100 store credit',
+    'Team Top 3 — $25 + $50 store credit',
+    'Weekly sprints — $110 / $40 to top two teams each week (4 weeks)',
+    '',
+    'IP: play.theapex.gg',
+    'Website: https://www.theapex.gg',
+    'Discord: https://discord.gg/theapex',
+  ].join('\n'),
+  /** Shorter blurb for sites with tight character limits. */
+  shortDescription:
+    'THE APEX — Competitive KitPvP. Europe. Season 3 — Aug 21: 4-week map, 8-man Teams, KoTHs & outposts. $1,200 prize pool via Team Top + weekly sprints. play.theapex.gg · www.theapex.gg',
+}
 
 /** Monthly voter rewards, rank 1 → 3. */
 export const VOTE_REWARDS = [
@@ -63,7 +130,7 @@ export const PRIZES = [
 /** Weekly sprint payouts — the rest of the $1,200 pool beyond end-of-map. */
 export const WEEKLY_PRIZES = {
   weeks: 4,
-  perWeek: { first: 100, second: 50 },
+  perWeek: { first: 110, second: 40 },
 }
 
 export interface Realm {
@@ -90,11 +157,6 @@ export const REALMS: Realm[] = [
     facts: ['Instant Action', 'Duels & FFA', 'No Point Risk', 'Practice Kits'],
   },
 ]
-
-/** True once SOTW has passed — flips the hero and status pill to the live state. */
-export function isSeasonLive(): boolean {
-  return Date.now() >= SEASON.sotw.getTime()
-}
 
 export const MAP_FACTS = [
   { label: 'Duration', value: '4 Weeks' },

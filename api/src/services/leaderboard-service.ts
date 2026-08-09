@@ -23,7 +23,7 @@ function valueOf(doc: PublicPlayerDocument, field: keyof PublicPlayerDocument): 
 
 export class LeaderboardService {
   private readonly cache = new AsyncCache<unknown>(config.cacheMaxEntries)
-  private readonly trends = new TeamTrendTracker()
+  private readonly trends = new TeamTrendTracker(config.trendWindowMs)
 
   constructor(
     private readonly players: PlayerRepository,
@@ -52,10 +52,16 @@ export class LeaderboardService {
         this.teams.top(10),
         this.players.monthlyVotes(),
       ])
-      const rankedTeams = teams.map((team, index) => ({ tag: team.tag || team._id, rank: index + 1 }))
+      const rankedTeams = teams.map((team, index) => ({
+        tag: (team.tag || team.name || team._id || '').toString(),
+        rank: index + 1,
+      }))
       const trendMap = this.trends.apply(rankedTeams)
       const teamRows = await Promise.all(
-        teams.map((team, index) => this.teamService.row(team, index + 1, trendMap.get(team.tag || team._id) || 'flat')),
+        teams.map((team, index) => {
+          const key = (team.tag || team.name || team._id || '').toString().trim().toLowerCase()
+          return this.teamService.row(team, index + 1, trendMap.get(key) || 'flat')
+        }),
       )
       const voteRows = Object.entries(votes?.players || {})
         .map(([uuid, entry]) => ({ uuid, name: entry.name || uuid, votes: Math.max(0, Math.trunc(entry.count || 0)) }))
