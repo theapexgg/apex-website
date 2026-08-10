@@ -19,6 +19,10 @@
   --text-muted: #84806f;
   --text-faint: #4a463c;
 
+  /* Accent type — warm bone/cream (borders & fills stay gold) */
+  --accent: #e8dfc8;
+  --accent-bright: #f7f1e3;
+
   /* Rank metals */
   --rank-gold: var(--gold-bright);
   --rank-silver: #cfcac0;

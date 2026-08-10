@@ -227,7 +227,7 @@ export default function Lab() {
               <div className="clip-sec-head">
                 <div>
                   <p className="clip-eyebrow">The Network</p>
-                  <h4>Two Realms. One Apex.</h4>
+                  <h4>Origin &amp; Clash</h4>
                 </div>
                 <span className="clip-more">Map Details →</span>
               </div>
@@ -379,8 +379,8 @@ export default function Lab() {
               <p>Brighter inset outline at rest — hover pushes glow further.</p>
             </article>
             <article className="clip-card clip-card--realm">
-              <span className="clip-realm-tag">Competitive KitPvP</span>
-              <h5 className="clip-realm-name">CAMPAIGN</h5>
+              <span className="clip-realm-tag">Season map</span>
+              <h5 className="clip-realm-name">ORIGIN</h5>
               <p>Same Clip Frame shell — realm name keeps the metal gradient.</p>
             </article>
           </div>

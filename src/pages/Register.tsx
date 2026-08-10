@@ -190,7 +190,7 @@ export default function Register() {
             ) : null}
             <ol className="auth-path">
               <li>
-                Join <strong>Campaign</strong> or <strong>Gauntlet</strong> at <code>{SERVER_IP}</code>
+                Join <strong>Origin</strong> or <strong>Clash</strong> at <code>{SERVER_IP}</code>
               </li>
               <li>Run the command below in chat</li>
               <li>This page finishes login automatically</li>

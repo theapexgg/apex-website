@@ -38,7 +38,7 @@ export class AuthService {
       expiresAt: session.expiresAt,
       realmsOnly: true as const,
       command: `/website ${session.code}`,
-      hint: 'Join a Realms server (Campaign or Gauntlet) and run the command. Hub cannot verify website accounts.',
+      hint: 'Join a Realms server (Origin or Clash) and run the command. Hub cannot verify website accounts.',
     }
   }
 

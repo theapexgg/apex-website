@@ -12,7 +12,6 @@ import {
   PRIZES,
   REALMS,
   SEASON,
-  SPRINT_SCHEDULE,
   WEEKLY_PRIZES,
 } from '../config'
 import { getLeaderboards, getNews } from '../lib/api'
@@ -38,9 +37,8 @@ export default function Home() {
     return () => window.clearInterval(id)
   }, [live])
 
-  const weeklyTotal = WEEKLY_PRIZES.weeks * (WEEKLY_PRIZES.perWeek.first + WEEKLY_PRIZES.perWeek.second)
-  const finalCash = PRIZES.reduce((s, p) => s + p.cash, 0)
-  const finalCredit = PRIZES.reduce((s, p) => s + p.credit, 0)
+  const topPrize = PRIZES[0]
+  const weeklyPurse = WEEKLY_PRIZES.perWeek.first + WEEKLY_PRIZES.perWeek.second
 
   return (
     <>
@@ -167,117 +165,37 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* ── Prize pool ── */}
+      {/* ── Prize lure → full breakdown on /map ── */}
       <section className="block" id="prizes">
         <Reveal className="section-inner">
-          <div className="section-head">
-            <div>
-              <div className="section-eyebrow">Season {NEXT_SEASON.number} Payouts</div>
-              <div className="section-title">${formatNumber(SEASON.prizePool)} Prize Pool</div>
-              <p className="section-sub">Every dollar goes to teams — there are two ways to win it.</p>
+          <div className="prize-lure">
+            <div className="prize-lure-copy">
+              <div className="section-eyebrow">Season {NEXT_SEASON.number}</div>
+              <div className="prize-lure-pool">${formatNumber(SEASON.prizePool)}</div>
+              <p className="prize-lure-lead">$1,200 to teams via Team Top and weekly sprints.</p>
             </div>
-          </div>
-          <div className="prize-split">
-            <div className="prize-bucket">
-              <div className="bucket-head">
-                <div>
-                  <div className="bucket-label">End of Map</div>
-                  <div className="bucket-desc">
-                    Team Top after {SEASON.mapWeeks} weeks — paid {NEXT_SEASON.eotwShort}
-                  </div>
-                </div>
-                <div className="bucket-total">${formatNumber(finalCash + finalCredit)}</div>
-              </div>
-              {PRIZES.map((p, i) => (
-                <div className={`bucket-row r${i + 1}`} key={p.place}>
-                  <span className="bucket-rank">#{i + 1}</span>
-                  <span className="bucket-place">{['1st', '2nd', '3rd'][i]} Place</span>
-                  <span className="bucket-cash">${p.cash}</span>
-                  <span className="bucket-credit">+ ${p.credit} credit</span>
-                </div>
-              ))}
-              <div className="bucket-note">Cashout {NEXT_SEASON.eotwLabel}</div>
-            </div>
-            <div className="prize-bucket">
-              <div className="bucket-head">
-                <div>
-                  <div className="bucket-label">Weekly Sprints</div>
-                  <div className="bucket-desc">Most points that week — resets Monday 00:00 CEST</div>
-                </div>
-                <div className="bucket-total">${formatNumber(weeklyTotal)}</div>
-              </div>
-              <div className="bucket-row r1">
-                <span className="bucket-rank">#1</span>
-                <span className="bucket-place">Sprint Winner</span>
-                <span className="bucket-cash">${WEEKLY_PRIZES.perWeek.first}</span>
-                <span className="bucket-credit">every week</span>
-              </div>
-              <div className="bucket-row r2">
-                <span className="bucket-rank">#2</span>
-                <span className="bucket-place">Runner-Up</span>
-                <span className="bucket-cash">${WEEKLY_PRIZES.perWeek.second}</span>
-                <span className="bucket-credit">every week</span>
-              </div>
-              <div className="bucket-note">
-                ${WEEKLY_PRIZES.perWeek.first + WEEKLY_PRIZES.perWeek.second} every Monday &times;{' '}
-                {WEEKLY_PRIZES.weeks} = ${formatNumber(weeklyTotal)}
-              </div>
-            </div>
-          </div>
-
-          <div className="prize-calendar">
-            <div className="prize-calendar-head">
-              <div>
-                <div className="prize-calendar-label">Sprint Payout Calendar</div>
-                <div className="prize-calendar-sub">
-                  ${WEEKLY_PRIZES.perWeek.first} / ${WEEKLY_PRIZES.perWeek.second} every Monday · Team Top
-                  cashout with Week 4
-                </div>
-              </div>
-              <div className="prize-calendar-total">
-                <span className="prize-calendar-total-label">Weekly pool</span>
-                <span className="prize-calendar-total-value">${formatNumber(weeklyTotal)}</span>
-              </div>
-            </div>
-            <ol className="sprint-timeline">
-              <li className="sprint-node sprint-node--sotw">
-                <div className="sprint-rail" aria-hidden="true">
-                  <span className="sprint-dot" />
-                </div>
-                <div className="sprint-body">
-                  <span className="sprint-week">Start</span>
-                  <span className="sprint-date">{NEXT_SEASON.sotwShort}</span>
-                  <span className="sprint-meta">Friday · 20:00 CEST</span>
-                  <span className="sprint-tag">SOTW</span>
-                </div>
+            <ul className="prize-lure-hooks">
+              <li>
+                <span className="prize-lure-k">Team Top #1</span>
+                <strong>
+                  ${topPrize.cash} + ${topPrize.credit}
+                </strong>
               </li>
-              {SPRINT_SCHEDULE.map((s) => (
-                <li
-                  className={`sprint-node${s.final ? ' sprint-node--final' : ''}`}
-                  key={s.week}
-                >
-                  <div className="sprint-rail" aria-hidden="true">
-                    <span className="sprint-dot" />
-                  </div>
-                  <div className="sprint-body">
-                    <span className="sprint-week">{s.final ? 'Finale' : `Week ${s.week}`}</span>
-                    <span className="sprint-date">{s.date}</span>
-                    <span className="sprint-meta">
-                      {s.weekday} · race {s.range}
-                    </span>
-                    <span className="sprint-purse">
-                      ${WEEKLY_PRIZES.perWeek.first + WEEKLY_PRIZES.perWeek.second}
-                      {s.final ? <em>+ Team Top</em> : null}
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ol>
+              <li>
+                <span className="prize-lure-k">Every Monday</span>
+                <strong>${weeklyPurse} sprint purse</strong>
+              </li>
+              <li>
+                <span className="prize-lure-k">Map window</span>
+                <strong>
+                  {NEXT_SEASON.sotwShort} → {NEXT_SEASON.eotwShort}
+                </strong>
+              </li>
+            </ul>
+            <Link className="btn btn-gold prize-lure-cta" to="/map#payouts">
+              Full payouts &amp; milestones
+            </Link>
           </div>
-
-          <p className="prize-footnote">
-            No individual kill payouts — you win by making your <strong>team</strong> win.
-          </p>
         </Reveal>
       </section>
 
@@ -286,10 +204,10 @@ export default function Home() {
         <Reveal className="section-inner">
           <div className="section-head">
             <div>
-              <div className="section-eyebrow">The Network</div>
-              <div className="section-title">Two Realms. One Apex.</div>
+              <div className="section-eyebrow">Realms</div>
+              <div className="section-title">Origin &amp; Clash</div>
               <p className="section-sub">
-                Campaign is the prize map. Gauntlet is arena practice — separate stats, no Team Top risk.
+                Origin is the prize map. Clash is arenas — warm up without touching Team Top.
               </p>
             </div>
             <Link className="view-all" to="/map">

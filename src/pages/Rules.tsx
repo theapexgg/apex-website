@@ -1,6 +1,6 @@
 import { Reveal } from '../components/Reveal'
 import { usePageMeta } from '../components/Seo'
-import { DISCORD_URL } from '../config'
+import { DISCORD_URL, SEASON } from '../config'
 
 interface RuleSection {
   id: string
@@ -12,77 +12,146 @@ interface RuleSection {
 const SECTIONS: RuleSection[] = [
   {
     id: 'cheating',
-    title: '1. Cheating & Unfair Advantage',
+    title: '1. Cheating',
     rules: [
-      { head: 'No hacked clients or unfair mods.', body: 'Any client modification that gives a combat, movement, or information advantage (kill aura, reach, velocity, x-ray, freecam, etc.) is a permanent ban.' },
-      { head: 'Allowed mods.', body: 'Performance mods (Sodium/Optifine), cosmetic mods, brightness, and vanilla-parity clients such as Lunar or Badlion default settings are fine.' },
-      { head: 'No macros or scripts.', body: 'Automated clicking, aim assistance, or scripted movement of any kind counts as cheating.' },
-      { head: 'Alt accounts of banned players are banned on sight.', body: 'Ban evasion adds time to the original punishment.' },
+      {
+        head: 'No hacks.',
+        body: 'Any client, mod, or external tool that gives a combat, movement, or info advantage (killaura, reach, velocity, xray, freecam, etc.) is a permanent ban.',
+      },
+      {
+        head: 'Allowed mods.',
+        body: 'Performance (Sodium, Optifine), cosmetics, brightness, and default Lunar / Badlion settings are fine. If it helps you fight or see things you shouldn\'t, it\'s not allowed.',
+      },
+      {
+        head: 'No macros or scripts.',
+        body: 'Autoclickers, aim assists, and scripted movement count as cheating.',
+      },
+      {
+        head: 'No ban evasion.',
+        body: 'Alts of banned players are banned on sight. Evading adds time to the original ban.',
+      },
     ],
-    warn: 'Punishment: permanent ban for the account and known alts. Team points earned while a cheater was on the roster can be voided.',
+    warn: 'Permanent ban on the account and known alts. Points earned while a cheater was on your roster can be wiped.',
   },
   {
     id: 'teaming',
-    title: '2. Teams & Points',
+    title: '2. Teams',
     rules: [
-      { head: 'Max 8 players per team.', body: 'Rosters are locked to 8. Kicking and re-inviting to rotate more than 8 active players in a fight window is boosting.' },
-      { head: 'No cross-teaming.', body: 'Two teams cooperating in fights, KoTHs, or outpost defense are both liable. Truces to briefly reset a fight are not cross-teaming; fighting together is.' },
-      { head: 'No boosting or kill farming.', body: 'Feeding kills with alts, arranged deaths, or trading kills to inflate points voids the points and can disqualify the team from payouts.' },
-      { head: 'Team names and tags must be clean.', body: 'Offensive or impersonating names get force-renamed; repeat offenses are punished.' },
+      {
+        head: `Max ${SEASON.teamSize} per team.`,
+        body: 'Rosters are hard-capped. Kicking / re-inviting to run more than that in a fight is boosting.',
+      },
+      {
+        head: 'No cross-teaming.',
+        body: 'Two teams fighting together in PvP, KoTH, or outposts get both punished. Brief truces to reset a fight are fine — stacking together is not.',
+      },
+      {
+        head: 'No boosting.',
+        body: 'Feeding kills with alts, arranged deaths, or trading kills to farm points voids those points and can kick the team off payouts.',
+      },
+      {
+        head: 'Clean names.',
+        body: 'Offensive or impersonating team names / tags get force-renamed. Repeat = punish.',
+      },
     ],
-    warn: 'Prize eligibility requires a clean roster: teams with members punished for boosting or cheating during the map can be removed from Team Top payouts.',
+    warn: `Team Top payouts require a clean roster. Members banned for cheating or boosting during the map can knock the team out of prize eligibility.`,
   },
   {
     id: 'combat',
-    title: '3. Combat Conduct',
+    title: '3. Combat',
     rules: [
-      { head: 'Combat tag is 15 seconds.', body: 'Logging out while combat-tagged kills your player and counts as a death. This includes disconnects — plan your fights.' },
-      { head: 'Bow boosting is enabled.', body: 'Intentional self-boosting is a legitimate movement technique this season.' },
-      { head: 'No glitching.', body: 'Abusing blocks, hitboxes, or map geometry to hit players who cannot hit you, or to enter unintended areas, is punishable.' },
-      { head: 'Spawn rules.', body: 'Spawn is a safe zone. Abusing safe-zone edges to escape fights repeatedly (spawn hugging) may be enforced at staff discretion.' },
+      {
+        head: 'Combat tag is 15 seconds.',
+        body: 'Logging out while tagged kills you. Same for disconnects.',
+      },
+      {
+        head: 'Bow boosting is allowed.',
+        body: 'Self-boosting with a bow is a legitimate movement tech this map.',
+      },
+      {
+        head: 'No glitching.',
+        body: 'Don\'t abuse blocks, hitboxes, or map geometry to hit people who can\'t hit you, or to get into places you shouldn\'t be.',
+      },
+      {
+        head: 'Spawn is safe.',
+        body: 'Don\'t sit on the safe-zone edge to cheese fights. Repeated spawn hugging can get you punished.',
+      },
     ],
   },
   {
     id: 'chat',
-    title: '4. Chat & Community',
+    title: '4. Chat',
     rules: [
-      { head: 'Competitive trash talk is fine. Hate is not.', body: 'Racism, homophobia, threats, doxxing, or targeted harassment are punished harshly — in-game and on Discord.' },
-      { head: 'No advertising.', body: 'Server IPs, Discord invites, or content that pulls players elsewhere. Sharing your own stream of Apex gameplay is welcome.' },
-      { head: 'No scamming outside the game.', body: 'In-game scamming (trades, deals) is part of the game. Real-money scams, account trading, and phishing are bannable.' },
-      { head: 'English or your team channel.', body: 'Public chat is English; use team or private channels for anything else so moderation stays possible.' },
+      {
+        head: 'Trash talk is fine. Hate isn\'t.',
+        body: 'Racism, homophobia, threats, doxxing, and targeted harassment get you muted or banned — in-game and on Discord.',
+      },
+      {
+        head: 'No advertising.',
+        body: 'Other server IPs, Discords, or anything pulling players off Apex. Streaming Apex is fine.',
+      },
+      {
+        head: 'In-game scams are on you.',
+        body: 'Bad trades and deals are part of the game. IRL money scams, account trading, and phishing are bans.',
+      },
+      {
+        head: 'Public chat is English.',
+        body: 'Use team / private chat for other languages so staff can moderate.',
+      },
     ],
   },
   {
     id: 'economy',
-    title: '5. Economy & IRL Trading',
+    title: '5. Economy',
     rules: [
-      { head: 'No real-money trading.', body: 'Buying or selling in-game items, accounts, teams, or services for real money (outside the official store) is a permanent ban.' },
-      { head: 'Exploits must be reported.', body: 'Duplication or economy exploits must be reported in Discord. Abusing one before reporting wipes the gains and punishes the account.' },
-      { head: 'Refunds & store issues.', body: 'Store problems are handled through Discord tickets, not chargebacks. Chargebacks trigger an automatic network ban until resolved.' },
+      {
+        head: 'No IRL trading.',
+        body: 'Buying or selling items, accounts, teams, or services for real money outside the official store is a permanent ban.',
+      },
+      {
+        head: 'Report exploits.',
+        body: 'Dupes and economy bugs go to Discord. Using one before reporting wipes the gains and gets you punished.',
+      },
+      {
+        head: 'Store issues = Discord ticket.',
+        body: 'Don\'t chargeback. Chargebacks ban the account until it\'s sorted.',
+      },
     ],
   },
   {
     id: 'appeals',
     title: '6. Punishments & Appeals',
     rules: [
-      { head: 'All punishments are logged.', body: 'Mutes, kicks, and bans include a reason and are reviewable by senior staff.' },
-      { head: 'Appeal in Discord.', body: 'Open a ticket in the Discord within 7 days. Include your in-game name and what happened — evidence reviews are honest, both ways.' },
-      { head: 'Staff decisions are final after review.', body: 'A senior-staff-reviewed appeal closes the case. Harassing staff about closed cases is itself punishable.' },
+      {
+        head: 'Punishments are logged.',
+        body: 'Mutes, kicks, and bans have a reason and can be reviewed by senior staff.',
+      },
+      {
+        head: 'Appeal in Discord.',
+        body: 'Open a ticket within 7 days. Include your IGN and what happened. Video helps.',
+      },
+      {
+        head: 'Reviewed appeals are final.',
+        body: 'Once senior staff closes it, stop arguing. Harassing staff about closed cases is punishable.',
+      },
     ],
   },
 ]
 
 export default function Rules() {
-  usePageMeta('Rules | APEX Network', 'Competitive ruleset for THE APEX — cheating, teaming, combat conduct, chat, economy, and appeals.')
+  usePageMeta(
+    'Rules | APEX Network',
+    'Server rules for THE APEX — cheating, teams, combat, chat, economy, and appeals.',
+  )
 
   return (
     <>
       <div className="page-hero">
-        <div className="section-eyebrow">Play Fair. Fight Hard.</div>
+        <div className="section-eyebrow">Rules</div>
         <h1>Network Rules</h1>
         <p className="page-sub">
-          These rules keep a $1,200 competitive map honest. Not knowing them is not a defense — if you are
-          unsure whether something is allowed, ask in Discord before you do it.
+          Break them and you get punished. Not knowing a rule isn't an excuse — ask in Discord if
+          you're unsure.
         </p>
       </div>
 
@@ -109,17 +178,17 @@ export default function Rules() {
                   </ul>
                   {s.warn && (
                     <div className="rule-warn">
-                      <b>Enforcement:</b> {s.warn}
+                      <b>Punishment:</b> {s.warn}
                     </div>
                   )}
                 </div>
               ))}
               <div className="fairplay">
-                Questions about a specific situation, or want to report a player? Open a ticket in the{' '}
+                Report players or ask about a grey area in{' '}
                 <a href={DISCORD_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--gold-bright)' }}>
                   Discord
-                </a>{' '}
-                with evidence (video preferred). Reports are reviewed by senior staff.
+                </a>
+                . Video evidence preferred.
               </div>
             </div>
           </div>

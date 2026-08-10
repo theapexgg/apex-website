@@ -32,7 +32,7 @@
   font-size: 0.6rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
   border: 1px solid rgba(201, 154, 63, 0.35);
   padding: 0.3rem 0.7rem;
   white-space: nowrap;
@@ -68,7 +68,7 @@
   animation: pulse 1.8s ease-in-out infinite;
 }
 .refresh-tag.is-preview {
-  color: var(--gold);
+  color: var(--accent);
   border-color: rgba(201, 154, 63, 0.35);
 }
 
@@ -201,7 +201,7 @@ a.board-row:hover {
   background: rgba(255, 255, 255, 0.02);
 }
 .mini-names span.lead {
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   border-color: var(--gold-dim);
   background: rgba(201, 154, 63, 0.08);
   font-weight: 600;
@@ -216,7 +216,7 @@ a.board-row:hover {
   font-family: var(--font-display);
   font-size: 0.82rem;
   letter-spacing: 0.04em;
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   border: 1px solid var(--line-strong);
   background: rgba(201, 154, 63, 0.07);
   clip-path: var(--clip-sm);
@@ -257,7 +257,7 @@ a.board-row:hover {
   font-family: var(--font-head);
   font-weight: 600;
   font-size: 0.9rem;
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -410,7 +410,7 @@ a.champ:hover .champ-skin img {
 .champ-emblem {
   font-family: var(--font-display);
   font-size: 2rem;
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   letter-spacing: 0.05em;
 }
 
@@ -473,7 +473,7 @@ a.champ:hover .champ-skin img {
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  background: linear-gradient(180deg, var(--accent-bright), var(--accent));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -536,7 +536,7 @@ a.champ:hover .champ-skin img {
   font-size: 0.58rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   border: 1px solid var(--gold-dim);
   padding: 0.12rem 0.45rem;
   vertical-align: middle;
@@ -595,7 +595,7 @@ a.champ:hover .champ-skin img {
   text-transform: uppercase;
 }
 .state-note a {
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   text-decoration: none;
   border-bottom: 1px solid rgba(244, 207, 120, 0.35);
   transition: border-color 0.15s ease, color 0.15s ease;
@@ -633,6 +633,78 @@ a.champ:hover .champ-skin img {
   font-size: clamp(1rem, 1.9vw, 1.25rem);
   color: var(--text);
   letter-spacing: 0.03em;
+}
+
+/* ── Home prize lure (details live on /map) ────────────────────────────── */
+
+.prize-lure {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  align-items: center;
+  padding: clamp(1.35rem, 2.8vw, 1.9rem);
+  background: var(--bg-raise);
+  clip-path: var(--clip-cta);
+  box-shadow: var(--cf-shadow, 0 14px 36px rgba(0, 0, 0, 0.42));
+}
+
+.prize-lure-pool {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 4.4rem);
+  line-height: 0.92;
+  background: linear-gradient(180deg, #fffaf0 0%, var(--accent-bright) 30%, var(--accent) 70%, #a89b7e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin: 0.15rem 0 0.45rem;
+}
+
+.prize-lure-lead {
+  margin: 0;
+  max-width: 22rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.prize-lure-hooks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.prize-lure-hooks li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.prize-lure-k {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.prize-lure-hooks strong {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  color: var(--accent-bright);
+}
+
+.prize-lure-cta {
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .prize-lure {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
 }
 
 /* ── Prize pool split (two buckets: end of map / weekly sprints) ───────── */
@@ -687,7 +759,7 @@ a.champ:hover .champ-skin img {
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 2.6rem);
   line-height: 1;
-  background: linear-gradient(180deg, #f7e2a4 0%, var(--gold-bright) 30%, var(--gold) 70%, var(--gold-deep) 100%);
+  background: linear-gradient(180deg, #fffaf0 0%, var(--accent-bright) 30%, var(--accent) 70%, #a89b7e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -724,7 +796,7 @@ a.champ:hover .champ-skin img {
   font-size: 1.3rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  background: linear-gradient(180deg, var(--accent-bright), var(--accent));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -761,7 +833,7 @@ a.champ:hover .champ-skin img {
   color: var(--text-muted);
 }
 .prize-footnote strong {
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   font-weight: 600;
 }
 
@@ -790,7 +862,7 @@ a.champ:hover .champ-skin img {
   font-size: 0.78rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-bright);
+  color: var(--accent-bright);
 }
 .prize-calendar-sub {
   margin-top: 0.4rem;
@@ -818,7 +890,7 @@ a.champ:hover .champ-skin img {
   font-family: var(--font-display);
   font-size: clamp(1.55rem, 3vw, 1.95rem);
   line-height: 1;
-  background: linear-gradient(180deg, #f7e2a4 0%, var(--gold-bright) 40%, var(--gold) 100%);
+  background: linear-gradient(180deg, #fffaf0 0%, var(--accent-bright) 40%, var(--accent) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -910,7 +982,7 @@ a.champ:hover .champ-skin img {
   color: var(--text-muted);
 }
 .sprint-node--final .sprint-week {
-  color: var(--gold-bright);
+  color: var(--accent-bright);
 }
 .sprint-date {
   font-family: var(--font-display);
@@ -920,7 +992,7 @@ a.champ:hover .champ-skin img {
   color: var(--text);
 }
 .sprint-node--final .sprint-date {
-  background: linear-gradient(180deg, #f7e2a4 0%, var(--gold-bright) 50%, var(--gold) 100%);
+  background: linear-gradient(180deg, #fffaf0 0%, var(--accent-bright) 50%, var(--accent) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -953,7 +1025,7 @@ a.champ:hover .champ-skin img {
   background: rgba(207, 202, 192, 0.04);
 }
 .sprint-purse {
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   border-color: rgba(201, 154, 63, 0.35);
   background: rgba(201, 154, 63, 0.07);
 }
@@ -968,7 +1040,7 @@ a.champ:hover .champ-skin img {
   box-shadow: 0 0 18px rgba(201, 154, 63, 0.08);
 }
 .sprint-node--final .sprint-purse em {
-  color: var(--gold-bright);
+  color: var(--accent-bright);
 }
 
 @media (max-width: 760px) {
@@ -1057,7 +1129,7 @@ a.champ:hover .champ-skin img {
   font-family: var(--font-head);
   font-weight: 600;
   font-size: clamp(1.15rem, 2.4vw, 1.6rem);
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   font-variant-numeric: tabular-nums;
 }
 .stat-card .stat-note {
@@ -1093,7 +1165,7 @@ a.champ:hover .champ-skin img {
   color: var(--text);
 }
 .tab.is-active {
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   background: var(--bg-raise);
   border: 0;
   box-shadow: inset 0 0 0 1px rgba(244, 207, 120, 0.55);

@@ -202,20 +202,18 @@ export interface Realm {
   facts: string[]
 }
 
-/** TODO(launch): tune realm copy/facts to match live Campaign & Gauntlet rulesets. */
+/** TODO(launch): tune realm copy/facts to match live Origin & Clash rulesets. */
 export const REALMS: Realm[] = [
   {
-    name: 'CAMPAIGN',
-    tagline: 'Competitive KitPvP',
-    description:
-      'The main 4-week map. 8-man Teams fight for points through kills, KoTHs, and outposts — Team Top standings decide the $1,200 prize pool.',
+    name: 'ORIGIN',
+    tagline: 'Season map',
+    description: 'The 4-week prize map. 8-man teams, kills + objectives, Team Top takes the pool.',
     facts: ['4 Week Map', '8 Man Teams', 'KoTH & Outposts', 'Prize Payouts'],
   },
   {
-    name: 'GAUNTLET',
-    tagline: 'Arena Combat',
-    description:
-      'Pure fighting, zero grind. Jump into arena battles and duels to sharpen your PvP between map fights — stats stay separate from the Campaign realm.',
+    name: 'CLASH',
+    tagline: 'Arenas',
+    description: 'Duels and FFA between map fights. Separate stats — nothing here hits Team Top.',
     facts: ['Instant Action', 'Duels & FFA', 'No Point Risk', 'Practice Kits'],
   },
 ]

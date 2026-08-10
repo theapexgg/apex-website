@@ -269,7 +269,7 @@ section.block:last-of-type {
   font-weight: 600;
   letter-spacing: 0.28em;
   font-size: clamp(0.58rem, 1vw, 0.7rem);
-  color: var(--gold);
+  color: var(--accent);
   text-transform: uppercase;
   margin-bottom: 0.55rem;
 }
@@ -302,7 +302,7 @@ section.block:last-of-type {
   transition: color 0.2s ease;
 }
 .view-all:hover {
-  color: var(--gold-bright);
+  color: var(--accent-bright);
 }
 
 /* ── Buttons ───────────────────────────────────────────────────────────── */
@@ -339,7 +339,7 @@ section.block:last-of-type {
 .btn-solid {
   border: 0;
   background: var(--bg-raise);
-  color: var(--gold-bright);
+  color: var(--accent-bright);
   box-shadow:
     inset 0 0 0 1px rgba(244, 207, 120, 0.48),
     0 10px 28px rgba(0, 0, 0, 0.35);
@@ -373,7 +373,7 @@ section.block:last-of-type {
   padding-right: 0.85rem;
 }
 .btn-ghost:hover {
-  color: var(--gold-bright);
+  color: var(--accent-bright);
 }
 
 .visually-hidden {
