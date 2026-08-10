@@ -144,7 +144,7 @@ export function Shell() {
       </div>
       <div className="light-sweep" aria-hidden="true" />
       <div className="vignette" aria-hidden="true" />
-      <div className="grain" aria-hidden="true" />
+      <div className="grid-overlay" aria-hidden="true" />
 
       <SiteHeader onToggleDrawer={() => setDrawerOpen((v) => !v)} drawerOpen={drawerOpen} />
       {drawerOpen && <Drawer onClose={() => setDrawerOpen(false)} />}

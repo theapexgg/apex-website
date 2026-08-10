@@ -203,17 +203,19 @@ canvas.embers.embers--logo {
   }
 }
 
-/* Fine film grain for tactile depth */
-.grain {
+/* Square grid texture — soft vignette so it reads in the center only */
+.grid-overlay {
   position: fixed;
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  opacity: 0.035;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px 180px;
+  opacity: 0.4;
+  background-image:
+    linear-gradient(rgba(201, 154, 63, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 154, 63, 0.22) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at center, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 72%);
 }
 
 /* ── App scaffolding ───────────────────────────────────────────────────── */
