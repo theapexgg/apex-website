@@ -92,12 +92,15 @@ function PlayerChampion({
   name,
   value,
   unit,
+  label,
   badge,
   seasonQs = '',
 }: {
   name: string
   value: number
   unit: string
+  /** Eyebrow copy, e.g. "Most Votes" / "Most Kills" */
+  label: string
   badge?: string
   seasonQs?: string
 }) {
@@ -111,7 +114,7 @@ function PlayerChampion({
       </div>
       <div className="champ-id">
         <div className="champ-eyebrow">
-          <span className="champ-medal">#1</span> Champion
+          <span className="champ-medal">#1</span> {label}
         </div>
         <div className="champ-name">
           {name}
@@ -148,7 +151,7 @@ function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: strin
       </div>
       <div className="champ-id">
         <div className="champ-eyebrow">
-          <span className="champ-medal">#1</span> Map Leaders
+          <span className="champ-medal">#1</span> Most Points
         </div>
         <div className="champ-name">{team.name}</div>
         <div className="champ-sub">
@@ -270,6 +273,7 @@ export function VoteBoard({
           name={first.name}
           value={first.votes}
           unit="Votes"
+          label="Most Votes"
           badge={firstReward ? `$${firstReward.credit} Credit` : undefined}
           seasonQs={seasonQs}
         />
@@ -320,7 +324,13 @@ export function StatBoard({
   return (
     <div>
       {useSpotlight && (
-        <PlayerChampion name={first.name} value={first.value} unit={unit} seasonQs={seasonQs} />
+        <PlayerChampion
+          name={first.name}
+          value={first.value}
+          unit={unit}
+          label={unit === 'Best Streak' ? 'Most Streak' : `Most ${unit}`}
+          seasonQs={seasonQs}
+        />
       )}
       {list.map((r) => (
         <Link

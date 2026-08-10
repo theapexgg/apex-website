@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BoardError, BoardSkeleton, DataBadge, StatBoard, TeamBoard, VoteBoard } from '../components/Boards'
+import { BoardError, BoardSkeleton, StatBoard, TeamBoard, VoteBoard } from '../components/Boards'
 import { IpBox } from '../components/CopyIp'
 import { LaunchLine } from '../components/Countdown'
 import { Reveal } from '../components/Reveal'
@@ -104,15 +104,14 @@ export default function Home() {
             <div>
               <div className="section-head">
                 <div>
-                  <div className="section-eyebrow">Team Top 5</div>
+                  <div className="section-eyebrow">Team Top 10</div>
                   <div className="section-title">Leaderboard</div>
                 </div>
-                <DataBadge />
               </div>
-              <div className="panel">
-                {boards.loading && <BoardSkeleton rows={5} />}
+              <div className="panel panel--team-top">
+                {boards.loading && <BoardSkeleton rows={10} />}
                 {boards.error && <BoardError />}
-                {boards.data && <TeamBoard teams={boards.data.teams.slice(0, 5)} />}
+                {boards.data && <TeamBoard teams={boards.data.teams.slice(0, 10)} />}
               </div>
             </div>
             <div>

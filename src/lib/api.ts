@@ -132,6 +132,11 @@ export function getPlayer(name: string, season?: number): Promise<PlayerProfile 
       votes: rankIn(PLAYERS.slice().sort((a, b) => b.monthlyVotes - a.monthlyVotes)),
     },
     firstJoin: player.firstJoin,
+    presence: {
+      state: 'offline',
+      server: 'hub',
+      lastSeenAt: new Date(Date.now() - 1000 * 60 * 37).toISOString(),
+    },
     profile: { xp: 0 },
     duels: { wins: 0, losses: 0, winRate: 0 },
     bounties: { current: 0, totalEarned: 0, claimed: 0 },

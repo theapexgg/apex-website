@@ -11,6 +11,7 @@ import type { SessionRepository } from './repositories/session-repository.js'
 import type { TeamPageRepository } from './repositories/team-page-repository.js'
 import type { TeamRepository } from './repositories/team-repository.js'
 import type { AuthService } from './services/auth-service.js'
+import type { AwardsGrantService } from './services/awards-grant-service.js'
 import type { LeaderboardService } from './services/leaderboard-service.js'
 import type { PlayerService } from './services/player-service.js'
 import type { SeasonService } from './services/season-service.js'
@@ -44,6 +45,7 @@ export class Router {
     private readonly awards: AwardsRepository,
     private readonly teamPages: TeamPageRepository,
     private readonly teamRepo: TeamRepository,
+    private readonly awardsGrant: AwardsGrantService,
   ) {}
 
   async route(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -242,6 +244,25 @@ export class Router {
       }
       const result = await this.auth.linkDiscordInternal(discordId, uuid, ign, secret)
       sendJson(req, res, result.ok ? 200 : result.error === 'unauthorized' ? 401 : 400, result)
+      return
+    }
+
+    if (path[1] === 'internal' && path[2] === 'awards' && path[3] === 'sync' && method === 'POST') {
+      let body: Record<string, unknown> = {}
+      try {
+        const raw = await readJsonBody(req)
+        body = asRecord(raw) || {}
+      } catch {
+        // Empty body is fine — secret may come from header only.
+        body = {}
+      }
+      const secret = asString(req.headers['x-api-secret'], 256) || asString(body.secret, 256) || ''
+      if (!config.internalApiSecret || secret !== config.internalApiSecret) {
+        sendJson(req, res, 401, { error: 'unauthorized' })
+        return
+      }
+      const result = await this.awardsGrant.sync()
+      sendJson(req, res, 200, { ok: true, ...result })
       return
     }
 

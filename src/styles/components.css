@@ -80,6 +80,51 @@
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
 }
 
+/* Home Team Top 10 — roomier #1 + slightly larger type in the list */
+.panel--team-top .champ {
+  gap: 1.3rem;
+  padding: 1.35rem clamp(1.2rem, 2.4vw, 1.7rem);
+}
+.panel--team-top .champ-name {
+  font-size: clamp(1.12rem, 2.1vw, 1.4rem);
+}
+.panel--team-top .champ-sub {
+  font-size: 0.74rem;
+}
+.panel--team-top .champ-value {
+  font-size: clamp(1.85rem, 3.2vw, 2.35rem);
+}
+.panel--team-top .board-row {
+  gap: 1rem;
+  padding: clamp(0.88rem, 1.8vw, 1.1rem) clamp(1.15rem, 2.2vw, 1.55rem);
+}
+.panel--team-top .board-row.has-avatar {
+  grid-template-columns: 38px 30px 1fr auto 1.2em;
+}
+.panel--team-top .board-rank {
+  font-size: 1.08rem;
+}
+.panel--team-top .board-name {
+  font-size: 1rem;
+}
+.panel--team-top .board-name small {
+  font-size: 0.66rem;
+}
+.panel--team-top .board-value {
+  font-size: 0.98rem;
+}
+.panel--team-top .board-value span {
+  font-size: 0.62rem;
+}
+.panel--team-top .mini-names span {
+  font-size: 0.66rem;
+}
+.panel--team-top .skin-head,
+.panel--team-top .team-mono {
+  width: 30px;
+  height: 30px;
+}
+
 .panel-head {
   display: flex;
   align-items: center;
@@ -228,7 +273,7 @@ a.board-row:hover {
   margin-top: 0.14rem;
 }
 
-/* ── #1 Champion spotlight ─────────────────────────────────────────────── */
+/* ── #1 Champion spotlight (throne — restrained) ────────────────────────── */
 
 .champ {
   position: relative;
@@ -236,39 +281,90 @@ a.board-row:hover {
   grid-template-columns: auto 1fr auto;
   gap: 1.1rem;
   align-items: center;
-  padding: 1rem clamp(1rem, 2vw, 1.35rem);
+  padding: 1.15rem clamp(1.05rem, 2vw, 1.45rem);
   border-bottom: 1px solid var(--line-strong);
   background:
-    radial-gradient(ellipse 80% 130% at 12% 0%, rgba(201, 154, 63, 0.16), transparent 62%),
-    linear-gradient(180deg, rgba(201, 154, 63, 0.05), rgba(0, 0, 0, 0.22));
+    radial-gradient(ellipse 85% 130% at 12% 15%, rgba(244, 207, 120, 0.16), transparent 60%),
+    linear-gradient(90deg, rgba(201, 154, 63, 0.08), transparent 28%),
+    linear-gradient(180deg, rgba(201, 154, 63, 0.07), rgba(0, 0, 0, 0.24));
+  box-shadow: inset 2px 0 0 rgba(244, 207, 120, 0.35);
   overflow: hidden;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+  z-index: 0;
 }
+/* Top gold rule */
 .champ::before {
   content: '';
   position: absolute;
   inset: 0 0 auto 0;
   height: 2px;
   background: linear-gradient(90deg, transparent, var(--gold), var(--gold-bright), var(--gold), transparent);
+  opacity: 0.9;
+  z-index: 2;
+  pointer-events: none;
+}
+/* Slow diagonal shine sweep — quiet pass, not a strobe */
+.champ::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: -45%;
+  width: 38%;
+  height: 160%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(244, 207, 120, 0.02) 42%,
+    rgba(244, 207, 120, 0.08) 50%,
+    rgba(244, 207, 120, 0.02) 58%,
+    transparent 100%
+  );
+  transform: skewX(-16deg) translateX(0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  animation: champShine 9s ease-in-out infinite;
 }
 a.champ:hover {
   background:
-    radial-gradient(ellipse 80% 130% at 12% 0%, rgba(201, 154, 63, 0.24), transparent 62%),
-    linear-gradient(180deg, rgba(201, 154, 63, 0.08), rgba(0, 0, 0, 0.22));
+    radial-gradient(ellipse 85% 130% at 12% 15%, rgba(244, 207, 120, 0.22), transparent 60%),
+    linear-gradient(90deg, rgba(201, 154, 63, 0.12), transparent 30%),
+    linear-gradient(180deg, rgba(201, 154, 63, 0.1), rgba(0, 0, 0, 0.24));
+  box-shadow: inset 2px 0 0 rgba(244, 207, 120, 0.55);
+}
+
+@keyframes champShine {
+  0%,
+  22% {
+    transform: skewX(-16deg) translateX(0);
+    opacity: 0;
+  }
+  32% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    transform: skewX(-16deg) translateX(320%);
+    opacity: 0;
+  }
 }
 
 /* Oversized numeral watermark behind the content */
 .champ-num {
   position: absolute;
-  right: clamp(4rem, 8vw, 6.5rem);
+  right: clamp(3.5rem, 7vw, 6rem);
   top: 50%;
   transform: translateY(-46%);
   font-family: var(--font-display);
-  font-size: 6.5rem;
+  font-size: 6.75rem;
   line-height: 1;
-  color: rgba(201, 154, 63, 0.09);
+  color: rgba(244, 207, 120, 0.12);
   pointer-events: none;
   user-select: none;
+  z-index: 0;
 }
 
 .champ-skin {
@@ -279,16 +375,17 @@ a.champ:hover {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  z-index: 2;
 }
 .champ-skin::before {
   content: '';
   position: absolute;
-  inset: auto 8% 4% 8%;
-  height: 36%;
+  inset: auto 0% 0% 0%;
+  height: 48%;
   border-radius: 50%;
   background:
-    radial-gradient(ellipse at 50% 50%, rgba(234, 228, 214, 0.14), rgba(201, 154, 63, 0.1) 48%, transparent 72%);
-  filter: blur(1.5px);
+    radial-gradient(ellipse at 50% 40%, rgba(244, 207, 120, 0.22), rgba(201, 154, 63, 0.1) 45%, transparent 72%);
+  filter: blur(6px);
   pointer-events: none;
 }
 .champ-skin img {
@@ -318,7 +415,9 @@ a.champ:hover .champ-skin img {
 }
 
 .champ-id {
+  position: relative;
   min-width: 0;
+  z-index: 2;
 }
 .champ-eyebrow {
   display: flex;
@@ -396,11 +495,13 @@ a.champ:hover .champ-skin img {
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  z-index: 2;
 }
 
 @media (max-width: 560px) {
   .champ {
     gap: 0.8rem;
+    padding: 1.05rem 1rem;
   }
   .champ-skin {
     width: 72px;
@@ -415,8 +516,15 @@ a.champ:hover .champ-skin img {
     height: 66px;
   }
   .champ-num {
-    right: 3rem;
-    font-size: 4.5rem;
+    right: 2.5rem;
+    font-size: 4.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .champ::after {
+    animation: none;
+    opacity: 0;
   }
 }
 

@@ -29,6 +29,12 @@ export interface PlayerProfileResponse {
   firstJoin?: string
   lastJoin?: string
   lastSeen?: string
+  /** NetworkCore presence / punishment status for the profile badge. */
+  presence?: {
+    state: 'banned' | 'online' | 'offline'
+    server?: string
+    lastSeenAt?: string
+  }
   profile: {
     xp: number
     level?: number

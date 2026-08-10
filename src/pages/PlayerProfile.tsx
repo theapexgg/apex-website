@@ -11,13 +11,27 @@ import { SEASON } from '../config'
 import { findStaff } from '../data/staff'
 import { getPlayer, getSeasons } from '../lib/api'
 import { saveAwardPrefs } from '../lib/auth'
-import { formatKdr, formatMonthYear, formatNumber, formatPlaytime, skinBodyUrl } from '../lib/format'
+import { formatKdr, formatMonthYear, formatNumber, formatPlaytime, formatTimeAgo, skinBodyUrl } from '../lib/format'
 import { buildModeBreakdown, type ModeBreakdown } from '../lib/player-stats'
 import { useAsync } from '../lib/useAsync'
 import type { PlayerProfile } from '../types'
 
 function formatPercent(value: number): string {
   return `${value.toFixed(value >= 10 ? 1 : 2)}%`
+}
+
+function presenceServerLabel(server?: string): string {
+  return (server || 'UNKNOWN').trim().toUpperCase() || 'UNKNOWN'
+}
+
+function presenceLabel(presence: NonNullable<PlayerProfile['presence']>): string {
+  if (presence.state === 'banned') return 'BANNED'
+  const server = presenceServerLabel(presence.server)
+  if (presence.state === 'online') return `ACTIVE ON [${server}]`
+  if (presence.lastSeenAt) {
+    return `LAST SEEN ${formatTimeAgo(presence.lastSeenAt)} AGO ON ${server}`
+  }
+  return `LAST SEEN ON ${server}`
 }
 
 function ProfileLoading({ name }: { name: string }) {
@@ -142,7 +156,14 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
 
           <div className="pp-identity">
             <div className="section-eyebrow">Season {season} Profile</div>
-            <h1 className="profile-name">{p.name}</h1>
+            <div className="pp-name-row">
+              <h1 className="profile-name">{p.name}</h1>
+              {p.presence ? (
+                <span className={`pp-presence pp-presence--${p.presence.state}`}>
+                  {presenceLabel(p.presence)}
+                </span>
+              ) : null}
+            </div>
 
             <div className="profile-tags">
               {staff && <span className="chip staff">Staff · {staff.role}</span>}

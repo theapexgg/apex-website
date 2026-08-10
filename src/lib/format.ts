@@ -27,6 +27,20 @@ export function formatMonthYear(iso: string): string {
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 }
 
+/** Compact relative time for presence badges: "5M", "2H", "3D". */
+export function formatTimeAgo(iso: string, now = Date.now()): string {
+  const then = new Date(iso).getTime()
+  if (!Number.isFinite(then)) return '0S'
+  const seconds = Math.max(0, Math.floor((now - then) / 1000))
+  if (seconds < 60) return `${seconds}S`
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes}M`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 48) return `${hours}H`
+  const days = Math.floor(hours / 24)
+  return `${days}D`
+}
+
 export function skinHeadUrl(name: string, size = 28): string {
   return `https://mc-heads.net/avatar/${encodeURIComponent(name)}/${size}`
 }

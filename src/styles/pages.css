@@ -299,6 +299,10 @@
   align-items: start;
 }
 
+#leaderboard .two-col {
+  grid-template-columns: 1.28fr 1fr;
+}
+
 .boards-two {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1333,6 +1337,13 @@
   flex: 1;
 }
 
+.pp-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
 .pp .profile-name {
   font-family: var(--font-head);
   font-weight: 700;
@@ -1341,6 +1352,37 @@
   text-transform: uppercase;
   line-height: 0.95;
   margin: 0;
+}
+
+.pp-presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--line);
+  padding: 0.38rem 0.8rem;
+  white-space: nowrap;
+  align-self: center;
+}
+
+.pp-presence--online {
+  color: var(--gold, #f4cf78);
+  border-color: rgba(244, 207, 120, 0.45);
+}
+
+.pp-presence--banned {
+  color: #ff8a7a;
+  border-color: rgba(255, 107, 90, 0.45);
+  background: rgba(255, 107, 90, 0.06);
+}
+
+.pp-presence--offline {
+  color: var(--text-muted);
 }
 
 .profile-tags {

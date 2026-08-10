@@ -2,7 +2,7 @@ import type { Collection } from 'mongodb'
 import type { MongoDatabase } from '../database/mongo.js'
 import type { AwardDocument, PlayerAwardsDocument, TeamAwardsDocument } from '../types-auth.js'
 
-function normalizeAwards(raw: unknown): AwardDocument[] {
+export function normalizeAwards(raw: unknown): AwardDocument[] {
   if (!Array.isArray(raw)) return []
   const out: AwardDocument[] = []
   for (const item of raw) {
@@ -18,6 +18,29 @@ function normalizeAwards(raw: unknown): AwardDocument[] {
   return out
 }
 
+/** Union by id; `preferred` overwrites colliding ids from `base`. */
+export function mergeAwardLists(base: AwardDocument[], preferred: AwardDocument[]): AwardDocument[] {
+  const byId = new Map<string, AwardDocument>()
+  for (const award of base) byId.set(award.id, award)
+  for (const award of preferred) byId.set(award.id, award)
+  return [...byId.values()]
+}
+
+export type MergeAwardsOptions = {
+  /** Award ids to drop before merging (e.g. live placement standings). */
+  replaceIds?: string[]
+}
+
+function applyMerge(
+  existing: AwardDocument[],
+  incoming: AwardDocument[],
+  options?: MergeAwardsOptions,
+): AwardDocument[] {
+  const drop = new Set(options?.replaceIds || [])
+  const kept = drop.size ? existing.filter((a) => !drop.has(a.id)) : existing
+  return mergeAwardLists(kept, incoming)
+}
+
 export class AwardsRepository {
   constructor(private readonly mongo: MongoDatabase) {}
 
@@ -30,17 +53,69 @@ export class AwardsRepository {
   }
 
   async forPlayer(uuid: string, embedded?: unknown): Promise<AwardDocument[]> {
-    const fromDoc = normalizeAwards(embedded)
-    if (fromDoc.length) return fromDoc
     const curated = await this.players().findOne({ _id: uuid })
-    return normalizeAwards(curated?.awards)
+    return mergeAwardLists(normalizeAwards(embedded), normalizeAwards(curated?.awards))
   }
 
   async forTeam(tag: string, embedded?: unknown): Promise<AwardDocument[]> {
-    const fromDoc = normalizeAwards(embedded)
-    if (fromDoc.length) return fromDoc
     const curated = await this.teams().findOne({ _id: tag.trim().toLowerCase() })
-    return normalizeAwards(curated?.awards)
+    return mergeAwardLists(normalizeAwards(embedded), normalizeAwards(curated?.awards))
+  }
+
+  async mergePlayerAwards(
+    uuid: string,
+    awards: AwardDocument[],
+    options?: MergeAwardsOptions,
+  ): Promise<AwardDocument[]> {
+    const id = uuid.trim()
+    if (!id) return []
+    const existing = await this.players().findOne({ _id: id })
+    const next = applyMerge(normalizeAwards(existing?.awards), normalizeAwards(awards), options)
+    await this.players().updateOne(
+      { _id: id },
+      { $set: { awards: next, updatedAt: Date.now() } },
+      { upsert: true },
+    )
+    return next
+  }
+
+  async mergeTeamAwards(
+    tag: string,
+    awards: AwardDocument[],
+    options?: MergeAwardsOptions,
+  ): Promise<AwardDocument[]> {
+    const id = tag.trim().toLowerCase()
+    if (!id) return []
+    const existing = await this.teams().findOne({ _id: id })
+    const next = applyMerge(normalizeAwards(existing?.awards), normalizeAwards(awards), options)
+    await this.teams().updateOne(
+      { _id: id },
+      { $set: { awards: next, updatedAt: Date.now() } },
+      { upsert: true },
+    )
+    return next
+  }
+
+  /**
+   * Clear specific award ids from every player/team doc (used when live
+   * placement winners change — remove from players who no longer qualify).
+   */
+  async stripAwardIdsFromAllPlayers(ids: string[]): Promise<number> {
+    if (!ids.length) return 0
+    const result = await this.players().updateMany(
+      { 'awards.id': { $in: ids } },
+      { $pull: { awards: { id: { $in: ids } } } as never, $set: { updatedAt: Date.now() } },
+    )
+    return result.modifiedCount
+  }
+
+  async stripAwardIdsFromAllTeams(ids: string[]): Promise<number> {
+    if (!ids.length) return 0
+    const result = await this.teams().updateMany(
+      { 'awards.id': { $in: ids } },
+      { $pull: { awards: { id: { $in: ids } } } as never, $set: { updatedAt: Date.now() } },
+    )
+    return result.modifiedCount
   }
 }
 

@@ -5,6 +5,7 @@ import { RateLimiter } from './core/rate-limit.js'
 import { MongoDatabase } from './database/mongo.js'
 import { AccountRepository } from './repositories/account-repository.js'
 import { AwardsRepository } from './repositories/awards-repository.js'
+import { NetworkCoreRepository } from './repositories/networkcore-repository.js'
 import { PlayerRepository } from './repositories/player-repository.js'
 import { SessionRepository } from './repositories/session-repository.js'
 import { TeamPageRepository } from './repositories/team-page-repository.js'
@@ -12,6 +13,7 @@ import { TeamRepository } from './repositories/team-repository.js'
 import { VerifySessionRepository } from './repositories/verify-session-repository.js'
 import { Router } from './router.js'
 import { AuthService } from './services/auth-service.js'
+import { AwardsGrantService } from './services/awards-grant-service.js'
 import { LeaderboardService } from './services/leaderboard-service.js'
 import { PlayerService } from './services/player-service.js'
 import { SeasonService } from './services/season-service.js'
@@ -27,6 +29,7 @@ const sessionRepository = new SessionRepository(mongo)
 const verifySessionRepository = new VerifySessionRepository(mongo)
 const teamPageRepository = new TeamPageRepository(mongo)
 const awardsRepository = new AwardsRepository(mongo)
+const networkcoreRepository = new NetworkCoreRepository(mongo)
 
 await Promise.all([
   accountRepository.ensureIndexes(),
@@ -35,10 +38,16 @@ await Promise.all([
   teamPageRepository.ensureIndexes(),
 ])
 
-const playerService = new PlayerService(playerRepository, awardsRepository, accountRepository)
+const playerService = new PlayerService(
+  playerRepository,
+  awardsRepository,
+  accountRepository,
+  networkcoreRepository,
+)
 const teamService = new TeamService(teamRepository, playerRepository, awardsRepository, teamPageRepository)
 const leaderboardService = new LeaderboardService(playerRepository, teamRepository, teamService)
 const seasonService = new SeasonService(mongo)
+const awardsGrantService = new AwardsGrantService(mongo, seasonService, awardsRepository, teamRepository)
 const authService = new AuthService(
   accountRepository,
   sessionRepository,
@@ -57,6 +66,7 @@ const router = new Router(
   awardsRepository,
   teamPageRepository,
   teamRepository,
+  awardsGrantService,
 )
 const limiter = new RateLimiter(config.rateLimit, 60000)
 
@@ -88,7 +98,27 @@ server.headersTimeout = config.requestTimeoutMs + 2000
 server.keepAliveTimeout = 5000
 server.listen(config.port, config.host)
 
+let awardsSyncTimer: ReturnType<typeof setInterval> | undefined
+
+async function runAwardsSync(reason: string): Promise<void> {
+  try {
+    const result = await awardsGrantService.sync()
+    console.info(
+      `[awards-sync:${reason}] season=${result.season} players=${result.playersTouched} teams=${result.teamsTouched} kills100=${result.grants.kills100} kdr50=${result.grants.kdr50} placements=${result.grants.placements} lms=${result.grants.lms} ${result.durationMs}ms`,
+    )
+  } catch (error) {
+    console.error(`[awards-sync:${reason}] failed`, error)
+  }
+}
+
+if (config.awardsSyncIntervalMs > 0) {
+  void runAwardsSync('boot')
+  awardsSyncTimer = setInterval(() => void runAwardsSync('interval'), config.awardsSyncIntervalMs)
+  awardsSyncTimer.unref?.()
+}
+
 async function shutdown(): Promise<void> {
+  if (awardsSyncTimer) clearInterval(awardsSyncTimer)
   server.close()
   await mongo.close()
 }

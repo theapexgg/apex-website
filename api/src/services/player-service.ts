@@ -3,6 +3,7 @@ import type { PlayerComparisonResponse, PlayerProfileResponse, PlayerSummaryResp
 import { AsyncCache } from '../core/cache.js'
 import type { AccountRepository } from '../repositories/account-repository.js'
 import { orderAwards, type AwardsRepository } from '../repositories/awards-repository.js'
+import type { NetworkCoreRepository } from '../repositories/networkcore-repository.js'
 import type { PlayerRepository } from '../repositories/player-repository.js'
 import type { PublicPlayerDocument } from '../types.js'
 
@@ -48,6 +49,7 @@ export class PlayerService {
     private readonly repository: PlayerRepository,
     private readonly awards: AwardsRepository,
     private readonly accounts: AccountRepository,
+    private readonly networkcore: NetworkCoreRepository,
   ) {}
 
   async search(query: string, limit: number): Promise<PlayerSummaryResponse[]> {
@@ -96,6 +98,7 @@ export class PlayerService {
     const clanPromise = this.repository.findClanForPlayer(player._id, playerName)
     const awardsPromise = this.awards.forPlayer(player._id, player.awards)
     const accountPromise = this.accounts.findByUuid(player._id)
+    const presencePromise = this.resolvePresence(player._id, playerName)
     const ranksPromise = Promise.all([
       this.repository.rankBy('kills', kills),
       this.repository.rankBy('bestStreak', bestStreak),
@@ -103,8 +106,15 @@ export class PlayerService {
       this.repository.rankBy('playtimeSeconds', playtimeSeconds),
       this.repository.rankBy('duelWins', duelWins),
     ])
-    const [voteDoc, clan, rawAwards, account, [killsRank, streakRank, assistsRank, playtimeRank, duelRank]] =
-      await Promise.all([voteDocPromise, clanPromise, awardsPromise, accountPromise, ranksPromise])
+    const [voteDoc, clan, rawAwards, account, presence, [killsRank, streakRank, assistsRank, playtimeRank, duelRank]] =
+      await Promise.all([
+        voteDocPromise,
+        clanPromise,
+        awardsPromise,
+        accountPromise,
+        presencePromise,
+        ranksPromise,
+      ])
     const voteEntry = voteDoc?.players?.[player._id]
     const monthlyVotes = intValue(voteEntry?.count)
     const role = clan ? this.repository.clanRoleForPlayer(clan, player._id, playerName) : undefined
@@ -153,6 +163,7 @@ export class PlayerService {
       ...(firstJoin ? { firstJoin } : {}),
       ...(lastJoin ? { lastJoin } : {}),
       ...(lastSeen ? { lastSeen } : {}),
+      ...(presence ? { presence } : {}),
       profile,
       duels: {
         wins: duelWins,
@@ -168,6 +179,39 @@ export class PlayerService {
       awards: ordered.featured ? [ordered.featured, ...ordered.awards] : ordered.awards,
       featuredAward: ordered.featured,
       ...(updatedAt > 0 ? { updatedAt } : {}),
+    }
+  }
+
+  private async resolvePresence(
+    uuid: string,
+    name: string,
+  ): Promise<PlayerProfileResponse['presence'] | undefined> {
+    try {
+      const [banned, activity] = await Promise.all([
+        this.networkcore.hasActiveBan(uuid),
+        this.networkcore.findActivity(uuid, name),
+      ])
+      if (banned) {
+        return {
+          state: 'banned',
+          ...(activity?.lastKnownServer ? { server: activity.lastKnownServer } : {}),
+        }
+      }
+      if (!activity) return undefined
+      if (activity.online) {
+        return {
+          state: 'online',
+          ...(activity.lastKnownServer ? { server: activity.lastKnownServer } : {}),
+        }
+      }
+      return {
+        state: 'offline',
+        ...(activity.lastKnownServer ? { server: activity.lastKnownServer } : {}),
+        ...(activity.lastLogout ? { lastSeenAt: activity.lastLogout } : {}),
+      }
+    } catch {
+      // NetworkCore DB may be unavailable; profile still works without the badge.
+      return undefined
     }
   }
 }

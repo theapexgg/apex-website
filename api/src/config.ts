@@ -18,6 +18,7 @@ if (!uri) throw new Error('MONGODB_URI is required')
 export const config = {
   mongoUri: uri,
   database: process.env.MONGODB_DATABASE?.trim() || 'apexcore',
+  networkcoreDatabase: process.env.NETWORKCORE_DATABASE?.trim() || 'networkcore',
   host: process.env.API_HOST?.trim() || '0.0.0.0',
   port: intEnv('API_PORT', 3001, 1, 65535),
   corsOrigins: new Set(
@@ -40,6 +41,8 @@ export const config = {
   trendWindowMs: intEnv('TREND_WINDOW_MS', 600_000, 60_000, 3_600_000),
   /** Shared secret for ApexCore + Discord bot internal calls. */
   internalApiSecret: process.env.INTERNAL_API_SECRET?.trim() || '',
+  /** Auto-grant accolades from live/archive stats. 0 disables the interval. */
+  awardsSyncIntervalMs: intEnv('AWARDS_SYNC_INTERVAL_MS', 20 * 60_000, 0, 24 * 60 * 60_000),
   discordClientId: process.env.DISCORD_CLIENT_ID?.trim() || '',
   discordClientSecret: process.env.DISCORD_CLIENT_SECRET?.trim() || '',
   discordRedirectUri: process.env.DISCORD_REDIRECT_URI?.trim() || '',
