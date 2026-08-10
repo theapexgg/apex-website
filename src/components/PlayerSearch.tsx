@@ -5,7 +5,7 @@ import { skinHeadUrl } from '../lib/format'
 import type { PlayerSummary } from '../types'
 
 const SearchIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
     <circle cx="11" cy="11" r="7" />
     <line x1="21" y1="21" x2="16.5" y2="16.5" />
   </svg>
@@ -86,10 +86,11 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
     }
   }
 
+  const isHeader = variant === 'header'
   const showPop = open && query.trim().length > 0
 
-  return (
-    <div ref={rootRef} className={variant === 'header' ? 'hdr-search' : 'search-hero'}>
+  const field = (
+    <>
       <span className="search-icon">
         <SearchIcon />
       </span>
@@ -106,6 +107,12 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
       />
+    </>
+  )
+
+  return (
+    <div ref={rootRef} className={isHeader ? 'hdr-search' : 'search-hero'}>
+      {isHeader ? <div className="hdr-search-shell">{field}</div> : field}
       {showPop && (
         <div className="search-pop" role="listbox">
           {results.map((r, i) => (

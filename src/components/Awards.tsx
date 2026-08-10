@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Award } from '../types'
 
 const TIER_NAME: Record<Award['tier'], string> = {
@@ -14,12 +15,36 @@ function TrophyIcon() {
   )
 }
 
+function AwardCard({ award, featured }: { award: Award; featured?: boolean }) {
+  return (
+    <div className={`award-card award-${award.tier}${featured ? ' is-featured' : ''}`}>
+      <div className="award-medal" title={`${TIER_NAME[award.tier]} accolade`}>
+        <TrophyIcon />
+      </div>
+      <div className="award-body">
+        {featured ? <div className="award-featured-label">Highlighted</div> : null}
+        <div className="award-label">{award.label}</div>
+        {award.detail && <div className="award-detail">{award.detail}</div>}
+      </div>
+    </div>
+  )
+}
+
 /**
  * Trophy case grid shared by player and team profiles. Renders an empty-state
  * panel when there is nothing to show yet.
  */
-export function AwardGrid({ awards, emptyNote }: { awards: Award[]; emptyNote: string }) {
-  if (awards.length === 0) {
+export function AwardGrid({
+  awards,
+  featured,
+  emptyNote,
+}: {
+  awards: Award[]
+  featured?: Award | null
+  emptyNote: string
+}) {
+  const rest = featured ? awards.filter((a) => a.id !== featured.id) : awards
+  if (awards.length === 0 && !featured) {
     return (
       <div className="panel">
         <div className="state-note">{emptyNote}</div>
@@ -27,18 +52,81 @@ export function AwardGrid({ awards, emptyNote }: { awards: Award[]; emptyNote: s
     )
   }
   return (
-    <div className="award-grid">
-      {awards.map((a) => (
-        <div className={`award-card award-${a.tier}`} key={a.id}>
-          <div className="award-medal" title={`${TIER_NAME[a.tier]} accolade`}>
-            <TrophyIcon />
-          </div>
-          <div className="award-body">
-            <div className="award-label">{a.label}</div>
-            {a.detail && <div className="award-detail">{a.detail}</div>}
-          </div>
+    <div className="award-stack">
+      {featured ? <AwardCard award={featured} featured /> : null}
+      {rest.length > 0 ? (
+        <div className="award-grid">
+          {rest.map((a) => (
+            <AwardCard key={a.id} award={a} />
+          ))}
         </div>
-      ))}
+      ) : null}
+    </div>
+  )
+}
+
+/** Owner controls: reorder + highlight. */
+export function AwardEditor({
+  awards,
+  featuredId,
+  onSave,
+  busy,
+}: {
+  awards: Award[]
+  featuredId: string | null
+  onSave: (order: string[], featuredId: string | null) => void
+  busy?: boolean
+}) {
+  const [order, setOrder] = useState(() => awards.map((a) => a.id))
+  const [featured, setFeatured] = useState<string | null>(featuredId)
+  const byId = new Map(awards.map((a) => [a.id, a]))
+
+  function move(id: string, dir: -1 | 1) {
+    setOrder((prev) => {
+      const idx = prev.indexOf(id)
+      if (idx < 0) return prev
+      const next = idx + dir
+      if (next < 0 || next >= prev.length) return prev
+      const copy = prev.slice()
+      const tmp = copy[idx]!
+      copy[idx] = copy[next]!
+      copy[next] = tmp
+      return copy
+    })
+  }
+
+  return (
+    <div className="award-editor">
+      <div className="award-editor-list">
+        {order.map((id) => {
+          const award = byId.get(id)
+          if (!award) return null
+          return (
+            <div className="award-editor-row" key={id}>
+              <span className={`award-editor-tier award-${award.tier}`}>{award.label}</span>
+              <div className="award-editor-actions">
+                <button type="button" className="btn btn-ghost" onClick={() => move(id, -1)} disabled={busy}>
+                  Up
+                </button>
+                <button type="button" className="btn btn-ghost" onClick={() => move(id, 1)} disabled={busy}>
+                  Down
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-ghost${featured === id ? ' is-on' : ''}`}
+                  onClick={() => setFeatured(featured === id ? null : id)}
+                  disabled={busy}
+                >
+                  {featured === id ? 'Unpin' : 'Highlight'}
+                </button>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onSave(order, featured)}>
+        Save accolades
+      </button>
     </div>
   )
 }

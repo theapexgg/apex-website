@@ -14,7 +14,11 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -15%, rgba(201, 154, 63, 0.09), transparent 58%),
+    radial-gradient(ellipse 45% 35% at 12% 78%, rgba(94, 70, 29, 0.14), transparent 62%),
+    radial-gradient(ellipse 40% 30% at 88% 72%, rgba(140, 100, 45, 0.1), transparent 60%),
+    var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   overflow-x: hidden;
@@ -69,20 +73,78 @@ canvas.embers.embers--logo {
   position: fixed;
   top: 0;
   bottom: 0;
-  width: 38vw;
-  max-width: 520px;
-  background: radial-gradient(ellipse at 50% 50%, rgba(140, 110, 55, 0.06), transparent 72%);
-  filter: blur(30px);
+  width: 42vw;
+  max-width: 560px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(201, 154, 63, 0.09), transparent 72%);
+  filter: blur(40px);
   z-index: 0;
-  opacity: 0.7;
-  animation: drift 20s ease-in-out infinite alternate;
+  opacity: 0.85;
+  animation: drift 22s ease-in-out infinite alternate;
 }
-.smoke.left { left: -8vw; }
-.smoke.right { right: -8vw; animation-delay: 4s; }
+.smoke.left { left: -10vw; }
+.smoke.right { right: -10vw; animation-delay: 5s; }
 
 @keyframes drift {
   0% { transform: translateY(0) scale(1); }
-  100% { transform: translateY(-40px) scale(1.08); }
+  100% { transform: translateY(-48px) scale(1.1); }
+}
+
+/* Soft drifting light — depth without a wallpaper pattern */
+.aura {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.aura-bloom {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform, opacity;
+}
+
+.aura-bloom--a {
+  width: min(70vw, 720px);
+  height: min(70vw, 720px);
+  top: -12%;
+  left: 18%;
+  background: radial-gradient(circle, rgba(244, 207, 120, 0.16), rgba(201, 154, 63, 0.05) 45%, transparent 70%);
+  animation: auraFloatA 28s ease-in-out infinite alternate;
+}
+
+.aura-bloom--b {
+  width: min(55vw, 560px);
+  height: min(55vw, 560px);
+  bottom: 5%;
+  right: -8%;
+  background: radial-gradient(circle, rgba(201, 154, 63, 0.14), rgba(94, 70, 29, 0.06) 50%, transparent 72%);
+  animation: auraFloatB 34s ease-in-out infinite alternate;
+}
+
+.aura-bloom--c {
+  width: min(48vw, 480px);
+  height: min(48vw, 480px);
+  bottom: 18%;
+  left: -6%;
+  background: radial-gradient(circle, rgba(140, 100, 45, 0.12), transparent 68%);
+  animation: auraFloatC 26s ease-in-out infinite alternate;
+}
+
+@keyframes auraFloatA {
+  0% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+  100% { transform: translate(6%, 10%) scale(1.12); opacity: 1; }
+}
+
+@keyframes auraFloatB {
+  0% { transform: translate(0, 0) scale(1); opacity: 0.65; }
+  100% { transform: translate(-8%, -6%) scale(1.08); opacity: 0.95; }
+}
+
+@keyframes auraFloatC {
+  0% { transform: translate(0, 0) scale(1.05); opacity: 0.55; }
+  100% { transform: translate(10%, -8%) scale(0.95); opacity: 0.9; }
 }
 
 .vignette {
@@ -90,20 +152,68 @@ canvas.embers.embers--logo {
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 30%, transparent 30%, rgba(0, 0, 0, 0.88) 100%);
+  background: radial-gradient(ellipse at 50% 28%, transparent 28%, rgba(0, 0, 0, 0.72) 78%, rgba(0, 0, 0, 0.92) 100%);
 }
 
-.grid-overlay {
+/* Slow diagonal gold wash — barely-there cinematic sweep */
+.light-sweep {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.light-sweep::before {
+  content: '';
+  position: absolute;
+  top: -25%;
+  left: -50%;
+  width: 45%;
+  height: 150%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(244, 207, 120, 0.025) 38%,
+    rgba(244, 207, 120, 0.07) 50%,
+    rgba(244, 207, 120, 0.025) 62%,
+    transparent 100%
+  );
+  transform: skewX(-16deg) translateX(0);
+  opacity: 0;
+  animation: lightSweep 38s ease-in-out infinite;
+}
+
+@keyframes lightSweep {
+  0%,
+  12% {
+    transform: skewX(-16deg) translateX(0);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    transform: skewX(-16deg) translateX(320%);
+    opacity: 0;
+  }
+}
+
+/* Fine film grain for tactile depth */
+.grain {
   position: fixed;
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  opacity: 0.25;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5) 0%, transparent 60%);
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
 }
 
 /* ── App scaffolding ───────────────────────────────────────────────────── */
@@ -225,12 +335,20 @@ section.block:last-of-type {
 }
 
 .btn-solid {
-  border: 1px solid var(--gold-bright);
-  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
-  color: #171104;
+  border: 0;
+  background: var(--bg-raise);
+  color: var(--gold-bright);
+  box-shadow:
+    inset 0 0 0 1px rgba(244, 207, 120, 0.48),
+    0 10px 28px rgba(0, 0, 0, 0.35);
 }
 .btn-solid:hover {
-  box-shadow: 0 0 30px rgba(244, 207, 120, 0.3);
+  color: #fff8e6;
+  background: rgba(201, 154, 63, 0.1);
+  box-shadow:
+    inset 0 0 0 1px var(--gold-bright),
+    0 0 28px rgba(244, 207, 120, 0.16),
+    0 14px 32px rgba(0, 0, 0, 0.42);
   transform: translateY(-1px);
 }
 
@@ -299,7 +417,8 @@ section.block:last-of-type {
   animation: fadeUp 0.6s var(--ease-out) 0.08s both;
 }
 .site-hdr-nav {
-  animation: fadeUp 0.55s var(--ease-out) 0.16s both;
+  /* Opacity-only — a lingering transform breaks position: sticky */
+  animation: fadeIn 0.55s var(--ease-out) 0.16s both;
 }
 
 .reveal {
@@ -317,6 +436,11 @@ section.block:last-of-type {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @keyframes pageEnter {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
@@ -329,7 +453,9 @@ section.block:last-of-type {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .smoke { animation: none; }
+  .smoke,
+  .aura-bloom,
+  .light-sweep::before { animation: none; }
   .site-shell,
   .site-shell.is-ready {
     opacity: 1;

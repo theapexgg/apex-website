@@ -65,19 +65,13 @@ export default function Home() {
             </>
           )}
           <div className="cta-row">
-            <IpBox />
-            <a className="btn btn-solid" href={DISCORD_URL} target="_blank" rel="noreferrer">
-              Join Discord
-            </a>
-            <Link className="btn btn-ghost" to="/news">
-              Latest News
-            </Link>
+
           </div>
         </div>
       </main>
 
       {/* ── Announcements ── */}
-      <section className="block" id="announcements">
+      <section className="section" id="announcements">
         <Reveal className="section-inner">
           <div className="section-head">
             <div>
@@ -157,7 +151,6 @@ export default function Home() {
             <div className="panel">
               <div className="panel-head">
                 <h3>Top 10 Kills</h3>
-                <DataBadge />
               </div>
               {boards.loading && <BoardSkeleton rows={10} />}
               {boards.error && <BoardError />}
@@ -166,7 +159,6 @@ export default function Home() {
             <div className="panel">
               <div className="panel-head">
                 <h3>Top 10 Killstreaks</h3>
-                <DataBadge />
               </div>
               {boards.loading && <BoardSkeleton rows={10} />}
               {boards.error && <BoardError />}
@@ -297,6 +289,9 @@ export default function Home() {
             <div>
               <div className="section-eyebrow">The Network</div>
               <div className="section-title">Two Realms. One Apex.</div>
+              <p className="section-sub">
+                Campaign is the prize map. Gauntlet is arena practice — separate stats, no Team Top risk.
+              </p>
             </div>
             <Link className="view-all" to="/map">
               Map Details &rarr;

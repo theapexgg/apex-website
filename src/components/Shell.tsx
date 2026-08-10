@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { DISCORD_URL, SERVER_IP, STORE_URL } from '../config'
+import { useAuth } from './AuthProvider'
 import { Embers } from './Embers'
 import { SiteHeader } from './SiteHeader'
 
@@ -14,6 +15,7 @@ const NAV = [
 ]
 
 function Drawer({ onClose }: { onClose: () => void }) {
+  const { me, available } = useAuth()
   return (
     <div className="drawer" role="dialog" aria-modal="true" aria-label="Site menu">
       <div className="drawer-head">
@@ -31,6 +33,11 @@ function Drawer({ onClose }: { onClose: () => void }) {
             {item.label}
           </NavLink>
         ))}
+        {available ? (
+          <NavLink to={me ? '/account' : '/login'} onClick={onClose}>
+            {me ? me.ign : 'Login'}
+          </NavLink>
+        ) : null}
         <a href={STORE_URL} target="_blank" rel="noreferrer" onClick={onClose}>
           Store
         </a>
@@ -127,11 +134,17 @@ export function Shell() {
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <Embers />
+      <Embers palette="mint" />
       <div className="smoke left" aria-hidden="true" />
       <div className="smoke right" aria-hidden="true" />
+      <div className="aura" aria-hidden="true">
+        <div className="aura-bloom aura-bloom--a" />
+        <div className="aura-bloom aura-bloom--b" />
+        <div className="aura-bloom aura-bloom--c" />
+      </div>
+      <div className="light-sweep" aria-hidden="true" />
       <div className="vignette" aria-hidden="true" />
-      <div className="grid-overlay" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
 
       <SiteHeader onToggleDrawer={() => setDrawerOpen((v) => !v)} drawerOpen={drawerOpen} />
       {drawerOpen && <Drawer onClose={() => setDrawerOpen(false)} />}

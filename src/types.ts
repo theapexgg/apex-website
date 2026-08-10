@@ -90,6 +90,7 @@ export interface PlayerProfile {
   }
   modeStats: Record<string, number>
   awards: Award[]
+  featuredAward?: Award | null
   updatedAt?: number
 }
 
@@ -110,6 +111,12 @@ export interface TeamProfile {
   rank?: number
   founded?: string
   awards: Award[]
+  featuredAward?: Award | null
+  page?: {
+    backgroundUrl?: string
+    motd?: string
+    featuredAwardId?: string
+  }
   updatedAt?: number
 }
 

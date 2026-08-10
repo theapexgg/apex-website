@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   DISCORD_GUILD_ID,
   DISCORD_URL,
@@ -8,6 +8,7 @@ import {
   SERVER_IP,
   STORE_URL,
 } from '../config'
+import { useAuth } from './AuthProvider'
 import { Embers } from './Embers'
 import { PlayerSearch } from './PlayerSearch'
 
@@ -52,12 +53,35 @@ function joinCountLabel(count: number | null, idle: string): ReactNode {
   )
 }
 
+function AuthNavLink() {
+  const { me, loading, available } = useAuth()
+  if (!available) return null
+  if (loading) return <span className="site-hdr-nav-auth is-loading">…</span>
+  if (me) {
+    return (
+      <NavLink to="/account" className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
+        {me.ign}
+      </NavLink>
+    )
+  }
+  return (
+    <NavLink to="/login" className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
+      Login
+    </NavLink>
+  )
+}
+
 /** Site chrome aligned with store.theapex.gg — IP · logo · Discord + nav. */
 export function SiteHeader({ onToggleDrawer, drawerOpen }: { onToggleDrawer: () => void; drawerOpen: boolean }) {
   const [copied, setCopied] = useState(false)
   const [online, setOnline] = useState<number | null>(null)
   const [discordOnline, setDiscordOnline] = useState<number | null>(null)
   const timer = useRef(0)
+  const location = useLocation()
+  const navBarRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const hoverToRef = useRef<string | null>(null)
+  const [indicator, setIndicator] = useState({ x: 0, w: 0, ready: false })
 
   useEffect(() => {
     let cancelled = false
@@ -88,6 +112,47 @@ export function SiteHeader({ onToggleDrawer, drawerOpen }: { onToggleDrawer: () 
     }
   }, [])
 
+  const syncIndicator = () => {
+    const bar = navBarRef.current
+    const nav = navRef.current
+    if (!bar || !nav) return
+
+    const targetTo = hoverToRef.current
+    let el: HTMLElement | null = null
+    if (targetTo) el = nav.querySelector(`a[data-nav="${targetTo}"]`)
+    if (!el) el = nav.querySelector('a.is-active')
+    if (!el) {
+      setIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev))
+      return
+    }
+
+    const barRect = bar.getBoundingClientRect()
+    const linkRect = el.getBoundingClientRect()
+    setIndicator({
+      x: linkRect.left - barRect.left + linkRect.width / 2,
+      w: linkRect.width,
+      ready: true,
+    })
+  }
+
+  useLayoutEffect(() => {
+    hoverToRef.current = null
+    const bar = navBarRef.current
+    const nav = navRef.current
+    if (!bar || !nav) return
+
+    syncIndicator()
+
+    const ro = new ResizeObserver(syncIndicator)
+    ro.observe(bar)
+    ro.observe(nav)
+    window.addEventListener('resize', syncIndicator)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', syncIndicator)
+    }
+  }, [location.pathname])
+
   const onCopy = () => {
     copyIp()
     setCopied(true)
@@ -99,81 +164,95 @@ export function SiteHeader({ onToggleDrawer, drawerOpen }: { onToggleDrawer: () 
     ? `Season ${NEXT_SEASON.number} · $1,200 Prize Pool`
     : `Season ${NEXT_SEASON.number} · $1,200 · ${NEXT_SEASON.sotwShort}`
 
+  const indicatorStyle = {
+    '--x': `${indicator.x}px`,
+    '--w': `${indicator.w}px`,
+  } as CSSProperties
+
   return (
-    <header className="site-hdr">
-      <div className="site-hdr-bar">
-        <div className="site-hdr-bar-inner">
-          <p className="site-hdr-announcement">{announcement}</p>
-          <a href={STORE_URL} target="_blank" rel="noreferrer" className="site-hdr-bar-link">
-            Visit Store
-            <svg className="site-hdr-bar-arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M4.2 1.2 8.8 5.4c.3.27.3.73 0 1L4.2 10.8a.7.7 0 0 1-1-.95L7.3 6 3.2 2.15a.7.7 0 0 1 1-.95Z"
-              />
-            </svg>
-          </a>
+    <>
+      <header className="site-hdr">
+        <div className="site-hdr-bar">
+          <div className="site-hdr-bar-inner">
+            <p className="site-hdr-announcement">{announcement}</p>
+            <a className="site-hdr-storeLink" href={STORE_URL} target="_blank" rel="noreferrer">
+              Visit Store →
+            </a>
+          </div>
         </div>
-      </div>
 
-      <div className="site-hdr-hero">
-        <img className="site-hdr-bg" src="/header-bg.png" alt="" aria-hidden="true" />
-        <Embers variant="logo" className="site-hdr-embers" />
-        <img className="site-hdr-logoBlur" src="/logo.png" alt="" aria-hidden="true" />
+        <div className="site-hdr-hero">
+          <img className="site-hdr-bg" src="/ZeeResizer.png" alt="" aria-hidden="true" />
+          <Embers variant="logo" palette="rising" className="site-hdr-embers" />
+          <img className="site-hdr-logoBlur" src="/logo.png" alt="" aria-hidden="true" />
 
-        <div className="site-hdr-hero-inner">
-          <button type="button" className="site-hdr-ext site-hdr-server" onClick={onCopy} aria-label={`Copy ${SERVER_IP}`}>
-            <div className="site-hdr-ext-copy">
-              <h2 className="site-hdr-ext-title">{copied ? 'Copied!' : SERVER_IP}</h2>
-              <p className="site-hdr-ext-sub">
-                {copied ? 'Click here to copy!' : joinCountLabel(online, 'Click here to copy!')}
-              </p>
-            </div>
-            <span className="site-hdr-icon">
-              <MinecraftIcon />
-            </span>
-          </button>
+          <div className="site-hdr-hero-inner">
+            <button type="button" className="site-hdr-ext site-hdr-server" onClick={onCopy} aria-label={`Copy ${SERVER_IP}`}>
+              <div className="site-hdr-ext-copy">
+                <h2 className="site-hdr-ext-title">{copied ? 'Copied!' : SERVER_IP}</h2>
+                <p className="site-hdr-ext-sub">
+                  {copied ? 'Click here to copy!' : joinCountLabel(online, 'Click here to copy!')}
+                </p>
+              </div>
+              <span className="site-hdr-icon">
+                <MinecraftIcon />
+              </span>
+            </button>
 
-          <Link to="/" className="site-hdr-logo" aria-label="THE APEX — home">
-            <img src="/logo.png" alt="THE APEX" width="208" height="208" />
-          </Link>
+            <Link to="/" className="site-hdr-logo" aria-label="THE APEX — home">
+              <img src="/logo.png" alt="THE APEX" width="208" height="208" />
+            </Link>
 
-          <a className="site-hdr-ext site-hdr-discord" href={DISCORD_URL} target="_blank" rel="noreferrer">
-            <span className="site-hdr-icon">
-              <DiscordIcon />
-            </span>
-            <div className="site-hdr-ext-copy">
-              <h2 className="site-hdr-ext-title">Discord</h2>
-              <p className="site-hdr-ext-sub">{joinCountLabel(discordOnline, 'Join the community')}</p>
-            </div>
-          </a>
+            <a className="site-hdr-ext site-hdr-discord" href={DISCORD_URL} target="_blank" rel="noreferrer">
+              <span className="site-hdr-icon">
+                <DiscordIcon />
+              </span>
+              <div className="site-hdr-ext-copy">
+                <h2 className="site-hdr-ext-title">Discord</h2>
+                <p className="site-hdr-ext-sub">{joinCountLabel(discordOnline, 'Join the community')}</p>
+              </div>
+            </a>
 
-          <button
-            type="button"
-            className={`site-hdr-menuBtn${drawerOpen ? ' is-open' : ''}`}
-            aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={drawerOpen}
-            onClick={onToggleDrawer}
-          >
-            <span>{drawerOpen ? 'Close' : 'Menu'}</span>
-            <i aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </i>
-          </button>
+            <button
+              type="button"
+              className={`site-hdr-menuBtn${drawerOpen ? ' is-open' : ''}`}
+              aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={drawerOpen}
+              onClick={onToggleDrawer}
+            >
+              <span>{drawerOpen ? 'Close' : 'Menu'}</span>
+              <i aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </i>
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="site-hdr-nav">
+      {/* Outside <header> so sticky can pin for the full page scroll */}
+      <div className="site-hdr-nav" ref={navBarRef}>
         <div className="site-hdr-nav-inner">
-          <nav aria-label="Primary">
+          <nav
+            aria-label="Primary"
+            ref={navRef}
+            onMouseLeave={() => {
+              hoverToRef.current = null
+              syncIndicator()
+            }}
+          >
             {NAV.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
+                data-nav={item.to}
                 className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+                onMouseEnter={() => {
+                  hoverToRef.current = item.to
+                  syncIndicator()
+                }}
               >
                 {item.label}
               </NavLink>
@@ -181,12 +260,15 @@ export function SiteHeader({ onToggleDrawer, drawerOpen }: { onToggleDrawer: () 
           </nav>
           <div className="site-hdr-nav-tools">
             <PlayerSearch variant="header" />
-            <a className="site-hdr-storeCta" href={STORE_URL} target="_blank" rel="noreferrer">
-              Store
-            </a>
+            <AuthNavLink />
           </div>
         </div>
+        <span
+          className={`site-hdr-nav-indicator${indicator.ready ? ' is-ready' : ''}`}
+          aria-hidden="true"
+          style={indicatorStyle}
+        />
       </div>
-    </header>
+    </>
   )
 }

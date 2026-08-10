@@ -1,0 +1,260 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Clip Frame — live site treatment (local preview)
+   Apex clip-path · solid black-700 · inset gold outline that brightens on hover
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg-card: var(--bg-raise);
+  --line: rgba(201, 154, 63, 0.22);
+  --line-strong: rgba(201, 154, 63, 0.4);
+  --cf-inset: rgba(201, 154, 63, 0.34);
+  --cf-inset-hot: rgba(244, 207, 120, 0.55);
+  --cf-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  --cf-shadow-hot: 0 0 28px rgba(244, 207, 120, 0.12), 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Shared Clip Frame surface */
+.announce-card,
+.realm-card,
+.panel,
+.prize-bucket,
+.prize-calendar,
+.news-item,
+.news-featured,
+.article-cta,
+.players-cta,
+.info-card,
+.stat-card,
+.event-card,
+.vote-site,
+.step,
+.rank-card,
+.award-card,
+.podium-card,
+.staff-card,
+.article--frame,
+.pp-rail {
+  border: 0 !important;
+  background: var(--bg-raise) !important;
+  clip-path: var(--clip-cta);
+  box-shadow:
+    inset 0 0 0 1px var(--cf-inset),
+    var(--cf-shadow);
+  transition:
+    transform 0.22s var(--ease-out),
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.announce-card:hover,
+.realm-card:hover,
+.news-item:hover,
+.news-featured:hover,
+.info-card:hover,
+.stat-card:hover,
+.event-card:hover,
+.vote-site:hover,
+.award-card:hover,
+.staff-card:hover,
+.pp-rail:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px var(--cf-inset-hot),
+    var(--cf-shadow-hot);
+}
+
+.announce-card.featured,
+.news-featured,
+.rank-card.highlight {
+  box-shadow:
+    inset 0 0 0 1px rgba(244, 207, 120, 0.48),
+    var(--cf-shadow) !important;
+  background: var(--bg-raise) !important;
+}
+
+.news-featured:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--cf-inset-hot),
+    var(--cf-shadow-hot) !important;
+}
+
+/* Drop old top-bar / muddy washes that fight Clip Frame */
+.realm-card::before,
+.prize-bucket::before,
+.rank-card.highlight::before {
+  display: none !important;
+}
+
+.bucket-head {
+  background: transparent !important;
+}
+
+/* Smaller chips / tags — clip-sm inset */
+.announce-tag,
+.chip,
+.season-chip,
+.live-tag,
+.preview-tag,
+.refresh-tag,
+.data-badge,
+.site-hdr-count {
+  border: 0 !important;
+  background: var(--bg-raise);
+  clip-path: var(--clip-sm);
+  box-shadow: inset 0 0 0 1px var(--cf-inset);
+}
+
+.announce-tag.tag-event,
+.announce-tag.tag-launch {
+  box-shadow: inset 0 0 0 1px rgba(95, 191, 110, 0.4);
+}
+.announce-tag.tag-update,
+.announce-tag.tag-info {
+  box-shadow: inset 0 0 0 1px rgba(207, 202, 192, 0.35);
+}
+.announce-tag.tag-economy {
+  box-shadow: inset 0 0 0 1px rgba(201, 154, 63, 0.45);
+}
+.chip.gold {
+  box-shadow: inset 0 0 0 1px rgba(244, 207, 120, 0.45);
+}
+.chip.staff {
+  box-shadow: inset 0 0 0 1px rgba(255, 107, 90, 0.4);
+  background: rgba(255, 107, 90, 0.06);
+}
+
+/* Header icons keep inset Clip Frame */
+.site-hdr-icon {
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1px rgba(244, 207, 120, 0.4);
+}
+.site-hdr-discord .site-hdr-icon {
+  box-shadow: inset 0 0 0 1px rgba(201, 154, 63, 0.4);
+}
+.site-hdr-ext:hover .site-hdr-icon {
+  box-shadow:
+    inset 0 0 0 1px var(--cf-inset-hot),
+    0 0 22px rgba(244, 207, 120, 0.22);
+}
+
+/* Buttons — Clip Frame inset (no filled yellow / black text) */
+.btn-gold,
+.btn-solid {
+  border: 0 !important;
+  background: var(--bg-raise) !important;
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px var(--cf-inset);
+}
+.btn-solid {
+  box-shadow:
+    inset 0 0 0 1px rgba(244, 207, 120, 0.48),
+    0 10px 28px rgba(0, 0, 0, 0.35);
+}
+.btn-gold:hover,
+.btn-solid:hover {
+  color: #fff8e6;
+  background: rgba(201, 154, 63, 0.1) !important;
+  box-shadow:
+    inset 0 0 0 1px var(--cf-inset-hot),
+    0 0 26px rgba(244, 207, 120, 0.18);
+}
+.btn-solid:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--gold-bright),
+    0 0 28px rgba(244, 207, 120, 0.16),
+    0 14px 32px rgba(0, 0, 0, 0.42);
+}
+
+.btn-outline {
+  border: 0 !important;
+  background: var(--bg-raise);
+  box-shadow: inset 0 0 0 1px var(--cf-inset);
+}
+.btn-outline:hover {
+  box-shadow: inset 0 0 0 1px var(--cf-inset-hot);
+  color: var(--text);
+}
+
+.ip-box {
+  border: 0 !important;
+  background: var(--bg-raise) !important;
+  box-shadow: inset 0 0 0 1px var(--cf-inset);
+}
+.ip-box:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--cf-inset-hot),
+    0 0 20px rgba(244, 207, 120, 0.12);
+}
+
+.site-hdr-menuBtn {
+  border: 0 !important;
+  background: var(--bg-raise);
+  box-shadow: inset 0 0 0 1px var(--cf-inset);
+}
+.site-hdr-menuBtn:hover {
+  box-shadow: inset 0 0 0 1px var(--cf-inset-hot);
+}
+
+.drawer {
+  border: 0;
+  box-shadow:
+    inset 0 0 0 1px var(--cf-inset),
+    -20px 0 60px rgba(0, 0, 0, 0.55);
+}
+
+.tab {
+  border: 0 !important;
+  background: var(--bg-raise);
+  box-shadow: inset 0 0 0 1px var(--cf-inset);
+  clip-path: var(--clip-sm);
+}
+.tab:hover {
+  box-shadow: inset 0 0 0 1px var(--cf-inset-hot);
+}
+.tab.is-active {
+  background: var(--bg-raise) !important;
+  color: var(--gold-bright) !important;
+  box-shadow: inset 0 0 0 1px rgba(244, 207, 120, 0.55) !important;
+}
+
+/* Board panels keep internal row rules; outer shell is Clip Frame */
+.panel {
+  overflow: hidden;
+}
+
+.live-banner {
+  border: 0 !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(95, 191, 110, 0.45),
+    0 0 34px rgba(95, 191, 110, 0.12);
+}
+
+/* Soften page mint embers so they don't overpower content */
+canvas.embers:not(.embers--logo) {
+  opacity: 0.7;
+}
+
+/* Profile Season Record / Combat rails — individual Clip Frame cells */
+.pp-rails,
+.pp-rails-tight {
+  border: 0 !important;
+  gap: 0.7rem;
+}
+
+.pp-rail {
+  clip-path: var(--clip-sm) !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+}
+
+/* News article body */
+.article--frame {
+  padding: 1.65rem 1.75rem 1.85rem;
+  margin-top: 0.35rem;
+}
+
+@media (max-width: 640px) {
+  .article--frame {
+    padding: 1.25rem 1.15rem 1.4rem;
+  }
+}

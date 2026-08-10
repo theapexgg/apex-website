@@ -251,7 +251,13 @@ export function VoteBoard({
   maxValue?: number
   seasonQs?: string
 }) {
-  if (votes.length === 0) return <BoardError message="No votes recorded this month" />
+  if (votes.length === 0) {
+    return (
+      <div className="state-note">
+        No votes recorded this month — <Link to="/vote">vote here</Link>
+      </div>
+    )
+  }
   const first = votes[0]
   const useSpotlight = spotlight && first.rank === 1
   const rows = useSpotlight ? votes.slice(1) : votes

@@ -8,10 +8,12 @@ interface Particle {
   drift: number
   alpha: number
   flicker: number
-  red: boolean
+  hot: boolean
 }
 
 type EmbersVariant = 'page' | 'logo'
+/** rising = classic gold/red sparks; mint = cream / face-gold only (softer) */
+type EmbersPalette = 'rising' | 'mint'
 
 /**
  * Ember particle canvas.
@@ -20,13 +22,16 @@ type EmbersVariant = 'page' | 'logo'
  */
 export function Embers({
   variant = 'page',
+  palette = 'rising',
   className,
 }: {
   variant?: EmbersVariant
+  palette?: EmbersPalette
   className?: string
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const isLogo = variant === 'logo'
+  const isMint = palette === 'mint'
 
   useEffect(() => {
     const canvas = ref.current
@@ -66,7 +71,7 @@ export function Embers({
         drift: (Math.random() - 0.5) * (isLogo ? 0.45 : 0.35),
         alpha: Math.random() * (isLogo ? 0.55 : 0.45) + (isLogo ? 0.35 : 0.25),
         flicker: Math.random() * 0.02 + 0.01,
-        red: Math.random() < (isLogo ? 0.28 : 0.2),
+        hot: isMint ? Math.random() < 0.35 : Math.random() < (isLogo ? 0.28 : 0.2),
       }
     }
 
@@ -94,7 +99,15 @@ export function Embers({
           p = n
         }
         const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4)
-        if (p.red) {
+        if (isMint) {
+          if (p.hot) {
+            grad.addColorStop(0, `rgba(252,230,128,${p.alpha})`)
+            grad.addColorStop(1, 'rgba(252,230,128,0)')
+          } else {
+            grad.addColorStop(0, `rgba(217,153,43,${p.alpha * 0.9})`)
+            grad.addColorStop(1, 'rgba(217,153,43,0)')
+          }
+        } else if (p.hot) {
           grad.addColorStop(0, `rgba(200,60,45,${p.alpha})`)
           grad.addColorStop(1, 'rgba(200,60,45,0)')
         } else {
@@ -127,7 +140,7 @@ export function Embers({
       window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [isLogo])
+  }, [isLogo, isMint])
 
   return (
     <canvas

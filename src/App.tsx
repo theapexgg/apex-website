@@ -16,6 +16,10 @@ const MapInfo = lazy(() => import('./pages/MapInfo'))
 const Staff = lazy(() => import('./pages/Staff'))
 const Legal = lazy(() => import('./pages/Legal'))
 const Lab = lazy(() => import('./pages/Lab'))
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const Account = lazy(() => import('./pages/Account'))
+const DiscordCallback = lazy(() => import('./pages/DiscordCallback'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
@@ -39,6 +43,10 @@ export default function App() {
                 <Route path="teams/:tag" element={<TeamProfilePage />} />
                 <Route path="map" element={<MapInfo />} />
                 <Route path="staff" element={<Staff />} />
+                <Route path="login" element={<Login />} />
+                <Route path="register" element={<Register />} />
+                <Route path="account" element={<Account />} />
+                <Route path="auth/discord/callback" element={<DiscordCallback />} />
                 <Route path="legal/terms" element={<Legal kind="terms" />} />
                 <Route path="legal/privacy" element={<Legal kind="privacy" />} />
                 <Route path="lab" element={<Lab />} />

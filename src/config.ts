@@ -27,6 +27,12 @@ export const API_BASE = (runtimeEnv?.VITE_API_BASE ?? '').trim().replace(/\/$/, 
 
 export const IS_LIVE_DATA = API_BASE.length > 0
 
+/** Cloudflare Turnstile site key (public). Empty skips the widget in local/preview. */
+export const TURNSTILE_SITE_KEY = (runtimeEnv?.VITE_TURNSTILE_SITE_KEY ?? '').trim()
+
+/** Discord OAuth callback path on the SPA (must match Discord app redirect). */
+export const DISCORD_CALLBACK_PATH = '/auth/discord/callback'
+
 /** How often the leaderboards page re-fetches and shows “Updating in …”. */
 export const LEADERBOARD_REFRESH_MS = 5 * 60 * 1000
 
@@ -196,20 +202,20 @@ export interface Realm {
   facts: string[]
 }
 
-/** TODO(launch): tune realm copy/facts to match the real Pantheon & Colosseum rulesets. */
+/** TODO(launch): tune realm copy/facts to match live Campaign & Gauntlet rulesets. */
 export const REALMS: Realm[] = [
   {
-    name: 'PANTHEON',
+    name: 'CAMPAIGN',
     tagline: 'Competitive KitPvP',
     description:
       'The main 4-week map. 8-man Teams fight for points through kills, KoTHs, and outposts — Team Top standings decide the $1,200 prize pool.',
     facts: ['4 Week Map', '8 Man Teams', 'KoTH & Outposts', 'Prize Payouts'],
   },
   {
-    name: 'COLOSSEUM',
+    name: 'GAUNTLET',
     tagline: 'Arena Combat',
     description:
-      'Pure fighting, zero grind. Jump into arena battles and duels to sharpen your PvP between map fights — stats stay separate from the competitive realm.',
+      'Pure fighting, zero grind. Jump into arena battles and duels to sharpen your PvP between map fights — stats stay separate from the Campaign realm.',
     facts: ['Instant Action', 'Duels & FFA', 'No Point Risk', 'Practice Kits'],
   },
 ]

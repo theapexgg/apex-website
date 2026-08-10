@@ -1,11 +1,14 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, FormEvent } from 'react'
+import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AwardGrid } from '../components/Awards'
+import { useAuth } from '../components/AuthProvider'
 import { Reveal } from '../components/Reveal'
 import { SeasonSwitcher } from '../components/SeasonSwitcher'
 import { usePageMeta } from '../components/Seo'
 import { SEASON } from '../config'
 import { getSeasons, getTeam } from '../lib/api'
+import { saveTeamPage } from '../lib/auth'
 import { formatKdr, formatMonthYear, formatNumber, skinBodyUrl, skinHeadUrl } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import type { TeamMember, TeamProfile } from '../types'
@@ -105,6 +108,7 @@ function TeamLoading({ tag }: { tag: string }) {
 }
 
 function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLive: boolean }) {
+  const { me } = useAuth()
   const seasonQs = !isLive ? `?season=${season}` : ''
   const kdr = t.deaths === 0 ? t.kills : t.kills / t.deaths
   const leader = t.members.find((m) => m.role === 'LEADER') ?? t.members[0] ?? null
@@ -116,10 +120,47 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
   const avgKills = t.members.length ? Math.round(t.kills / t.members.length) : 0
   const fightTotal = t.kills + t.deaths
   const killShare = fightTotal > 0 ? Math.round((t.kills / fightTotal) * 100) : 50
+  const isLeader = Boolean(me?.leaderOfTag && me.leaderOfTag.toLowerCase() === t.tag.toLowerCase())
+  const [page, setPage] = useState(t.page || {})
+  const [featured, setFeatured] = useState(t.featuredAward ?? null)
+  const [motdDraft, setMotdDraft] = useState(t.page?.motd || '')
+  const [bgDraft, setBgDraft] = useState(t.page?.backgroundUrl || '')
+  const [featuredDraft, setFeaturedDraft] = useState(t.page?.featuredAwardId || '')
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+
+  async function onSavePage(e: FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setNote(null)
+    try {
+      await saveTeamPage(t.tag, {
+        motd: motdDraft.trim() || null,
+        backgroundUrl: bgDraft.trim() || null,
+        featuredAwardId: featuredDraft.trim() || null,
+      })
+      const nextFeatured = t.awards.find((a) => a.id === featuredDraft) || null
+      setPage({
+        motd: motdDraft.trim() || undefined,
+        backgroundUrl: bgDraft.trim() || undefined,
+        featuredAwardId: featuredDraft.trim() || undefined,
+      })
+      setFeatured(nextFeatured)
+      setNote('Team page saved.')
+    } catch {
+      setNote('Could not save team page. Check URL allowlist and leader status.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const bannerStyle = page.backgroundUrl
+    ? ({ backgroundImage: `linear-gradient(180deg, rgba(8,8,10,0.55), rgba(8,8,10,0.92)), url(${page.backgroundUrl})` } as CSSProperties)
+    : undefined
 
   return (
     <div className={`tp tone-${tone}`}>
-      <section className="tp-banner">
+      <section className="tp-banner" style={bannerStyle}>
         <div className="tp-banner-inner">
           {leader ? (
             <div className={`tp-throne tone-${tone}`}>
@@ -156,6 +197,8 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
               <h1 className="tp-name">{t.name}</h1>
               {t.tag && t.tag !== t.name && <div className="tp-tag">[{t.tag}]</div>}
             </div>
+
+            {page.motd ? <p className="tp-motd">{page.motd}</p> : null}
 
             <div className={`tp-pillars tone-${tone}`} aria-label="Standing and points">
               {t.rank != null ? (
@@ -372,8 +415,42 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
           </div>
           <AwardGrid
             awards={t.awards}
+            featured={featured}
             emptyNote="No crowns yet — map wins and weekly sprint victories land here."
           />
+          {isLeader ? (
+            <form className="tp-leader-edit" onSubmit={(e) => void onSavePage(e)}>
+              <h3 className="award-owner-title">Leader page settings</h3>
+              {note ? <p className="auth-ok">{note}</p> : null}
+              <label>
+                MOTD / description
+                <textarea value={motdDraft} onChange={(e) => setMotdDraft(e.target.value)} maxLength={280} rows={3} />
+              </label>
+              <label>
+                Background image URL
+                <input
+                  value={bgDraft}
+                  onChange={(e) => setBgDraft(e.target.value)}
+                  placeholder="https://cdn.theapex.gg/…"
+                  maxLength={512}
+                />
+              </label>
+              <label>
+                Highlighted accolade
+                <select value={featuredDraft} onChange={(e) => setFeaturedDraft(e.target.value)}>
+                  <option value="">None</option>
+                  {t.awards.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="submit" className="btn btn-primary" disabled={busy}>
+                Save team page
+              </button>
+            </form>
+          ) : null}
         </Reveal>
       </section>
     </div>

@@ -26,6 +26,8 @@ const playerProjection = {
   lastSeenAt: 1,
   publicUpdatedAt: 1,
   stats: 1,
+  awards: 1,
+  discordId: 1,
 } as const
 
 function escapeRegex(value: string): string {
@@ -73,6 +75,11 @@ export class PlayerRepository {
       { $or: [{ nameLower: lower } as Filter<PublicPlayerDocument>, { name: { $regex: exact, $options: 'i' } }] },
       { projection: playerProjection },
     )
+  }
+
+  async findByDiscordId(discordId: string): Promise<PublicPlayerDocument | null> {
+    if (!discordId) return null
+    return this.players().findOne({ discordId }, { projection: playerProjection })
   }
 
   async search(query: string, limit: number): Promise<PublicPlayerDocument[]> {

@@ -46,7 +46,18 @@ export interface PlayerProfileResponse {
     claimed: number
   }
   modeStats: Record<string, number>
-  awards: []
+  awards: Array<{
+    id: string
+    label: string
+    detail?: string
+    tier: 'gold' | 'silver' | 'bronze'
+  }>
+  featuredAward?: {
+    id: string
+    label: string
+    detail?: string
+    tier: 'gold' | 'silver' | 'bronze'
+  } | null
   updatedAt?: number
 }
 
@@ -66,7 +77,23 @@ export interface TeamProfileResponse {
   members: TeamMemberResponse[]
   rank: number
   founded?: string
-  awards: []
+  awards: Array<{
+    id: string
+    label: string
+    detail?: string
+    tier: 'gold' | 'silver' | 'bronze'
+  }>
+  featuredAward?: {
+    id: string
+    label: string
+    detail?: string
+    tier: 'gold' | 'silver' | 'bronze'
+  } | null
+  page?: {
+    backgroundUrl?: string
+    motd?: string
+    featuredAwardId?: string
+  }
   updatedAt?: number
 }
 

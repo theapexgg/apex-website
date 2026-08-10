@@ -1,6 +1,8 @@
 import { config } from '../config.js'
 import type { PlayerComparisonResponse, PlayerProfileResponse, PlayerSummaryResponse } from '../contracts.js'
 import { AsyncCache } from '../core/cache.js'
+import type { AccountRepository } from '../repositories/account-repository.js'
+import { orderAwards, type AwardsRepository } from '../repositories/awards-repository.js'
 import type { PlayerRepository } from '../repositories/player-repository.js'
 import type { PublicPlayerDocument } from '../types.js'
 
@@ -42,7 +44,11 @@ function voteRank(uuid: string, votes: number, players: Record<string, { count?:
 export class PlayerService {
   private readonly cache = new AsyncCache<unknown>(config.cacheMaxEntries)
 
-  constructor(private readonly repository: PlayerRepository) {}
+  constructor(
+    private readonly repository: PlayerRepository,
+    private readonly awards: AwardsRepository,
+    private readonly accounts: AccountRepository,
+  ) {}
 
   async search(query: string, limit: number): Promise<PlayerSummaryResponse[]> {
     const key = `search:${query.toLowerCase()}:${limit}`
@@ -70,6 +76,10 @@ export class PlayerService {
     return this.cache.size()
   }
 
+  invalidatePlayerCache(): void {
+    this.cache.delete('player:')
+  }
+
   private async buildProfile(player: PublicPlayerDocument): Promise<PlayerProfileResponse> {
     const kills = intValue(player.kills)
     const deaths = intValue(player.deaths)
@@ -84,6 +94,8 @@ export class PlayerService {
     const playerName = player.name || player._id
     const voteDocPromise = this.repository.monthlyVotes()
     const clanPromise = this.repository.findClanForPlayer(player._id, playerName)
+    const awardsPromise = this.awards.forPlayer(player._id, player.awards)
+    const accountPromise = this.accounts.findByUuid(player._id)
     const ranksPromise = Promise.all([
       this.repository.rankBy('kills', kills),
       this.repository.rankBy('bestStreak', bestStreak),
@@ -91,11 +103,8 @@ export class PlayerService {
       this.repository.rankBy('playtimeSeconds', playtimeSeconds),
       this.repository.rankBy('duelWins', duelWins),
     ])
-    const [voteDoc, clan, [killsRank, streakRank, assistsRank, playtimeRank, duelRank]] = await Promise.all([
-      voteDocPromise,
-      clanPromise,
-      ranksPromise,
-    ])
+    const [voteDoc, clan, rawAwards, account, [killsRank, streakRank, assistsRank, playtimeRank, duelRank]] =
+      await Promise.all([voteDocPromise, clanPromise, awardsPromise, accountPromise, ranksPromise])
     const voteEntry = voteDoc?.players?.[player._id]
     const monthlyVotes = intValue(voteEntry?.count)
     const role = clan ? this.repository.clanRoleForPlayer(clan, player._id, playerName) : undefined
@@ -120,6 +129,7 @@ export class PlayerService {
       profile.xpIntoLevel = xpIntoLevel
       profile.xpForNextLevel = xpForNextLevel
     }
+    const ordered = orderAwards(rawAwards, account?.awardOrder, account?.featuredAwardId)
     const updatedAt = intValue(player.publicUpdatedAt)
     return {
       name: player.name || player._id,
@@ -155,7 +165,8 @@ export class PlayerService {
         claimed: intValue(player.bountiesClaimedCount),
       },
       modeStats: publicModeStats(player.stats),
-      awards: [],
+      awards: ordered.featured ? [ordered.featured, ...ordered.awards] : ordered.awards,
+      featuredAward: ordered.featured,
       ...(updatedAt > 0 ? { updatedAt } : {}),
     }
   }

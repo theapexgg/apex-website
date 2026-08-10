@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
+import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { AwardGrid } from '../components/Awards'
+import { AwardEditor, AwardGrid } from '../components/Awards'
+import { useAuth } from '../components/AuthProvider'
 import { PlayerCombatChart, PlayerCombatChartSkeleton } from '../components/PlayerCombatChart'
 import { Reveal } from '../components/Reveal'
 import { SeasonSwitcher } from '../components/SeasonSwitcher'
@@ -8,6 +10,7 @@ import { usePageMeta } from '../components/Seo'
 import { SEASON } from '../config'
 import { findStaff } from '../data/staff'
 import { getPlayer, getSeasons } from '../lib/api'
+import { saveAwardPrefs } from '../lib/auth'
 import { formatKdr, formatMonthYear, formatNumber, formatPlaytime, skinBodyUrl } from '../lib/format'
 import { buildModeBreakdown, type ModeBreakdown } from '../lib/player-stats'
 import { useAsync } from '../lib/useAsync'
@@ -75,6 +78,31 @@ function ModeBars({ modes }: { modes: ModeBreakdown[] }) {
 }
 
 function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; isLive: boolean }) {
+  const { me, refresh } = useAuth()
+  const [awards, setAwards] = useState(p.awards)
+  const [featured, setFeatured] = useState(p.featuredAward ?? null)
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  const isOwner = Boolean(me && (me.uuid === p.uuid || me.ign.toLowerCase() === p.name.toLowerCase()))
+
+  async function onSaveAwards(order: string[], featuredId: string | null) {
+    setBusy(true)
+    setNote(null)
+    try {
+      await saveAwardPrefs(order, featuredId)
+      const byId = new Map(awards.map((a) => [a.id, a]))
+      const next = order.map((id) => byId.get(id)).filter(Boolean) as typeof awards
+      const feat = featuredId ? byId.get(featuredId) || null : null
+      setAwards(feat ? [feat, ...next.filter((a) => a.id !== feat.id)] : next)
+      setFeatured(feat)
+      setNote('Accolades saved.')
+      await refresh()
+    } catch {
+      setNote('Could not save accolades.')
+    } finally {
+      setBusy(false)
+    }
+  }
   const modes = buildModeBreakdown(p.modeStats)
   const seasonQs = !isLive ? `?season=${season}` : ''
   const staff = findStaff(p.name)
@@ -173,7 +201,7 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
               <div className="section-title">Season Record</div>
             </div>
           </div>
-          <div className="pp-rails">
+          <div className="pp-rails accent">
             <MetricRail label="Kills" value={formatNumber(p.kills)} accent />
             <MetricRail label="Deaths" value={formatNumber(p.deaths)} />
             <MetricRail label="Assists" value={formatNumber(p.assists)} />
@@ -232,9 +260,22 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
             </div>
           </div>
           <AwardGrid
-            awards={p.awards}
+            awards={awards}
+            featured={featured}
             emptyNote="No accolades yet — season wins, records, and sprint victories land here."
           />
+          {isOwner && awards.length > 0 ? (
+            <div className="award-owner">
+              <h3 className="award-owner-title">Sort your accolades</h3>
+              {note ? <p className="auth-ok">{note}</p> : null}
+              <AwardEditor
+                awards={awards}
+                featuredId={featured?.id ?? null}
+                onSave={(order, featuredId) => void onSaveAwards(order, featuredId)}
+                busy={busy}
+              />
+            </div>
+          ) : null}
         </Reveal>
       </section>
     </div>

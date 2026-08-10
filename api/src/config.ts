@@ -29,6 +29,8 @@ export const config = {
   trustProxy: boolEnv('TRUST_PROXY', false),
   requestTimeoutMs: intEnv('REQUEST_TIMEOUT_MS', 7000, 1000, 30000),
   rateLimit: intEnv('RATE_LIMIT_PER_MINUTE', 180, 10, 5000),
+  authRateLimit: intEnv('AUTH_RATE_LIMIT_PER_MINUTE', 20, 3, 120),
+  registerRateLimit: intEnv('REGISTER_RATE_LIMIT_PER_MINUTE', 5, 1, 30),
   cacheMaxEntries: intEnv('CACHE_MAX_ENTRIES', 2500, 100, 20000),
   playerCacheMs: intEnv('PLAYER_CACHE_MS', 10000, 1000, 120000),
   searchCacheMs: intEnv('SEARCH_CACHE_MS', 15000, 1000, 120000),
@@ -36,4 +38,19 @@ export const config = {
   teamCacheMs: intEnv('TEAM_CACHE_MS', 15000, 1000, 120000),
   /** How long Team Top up/down arrows compare against a frozen rank snapshot. */
   trendWindowMs: intEnv('TREND_WINDOW_MS', 600_000, 60_000, 3_600_000),
+  /** Shared secret for ApexCore + Discord bot internal calls. */
+  internalApiSecret: process.env.INTERNAL_API_SECRET?.trim() || '',
+  discordClientId: process.env.DISCORD_CLIENT_ID?.trim() || '',
+  discordClientSecret: process.env.DISCORD_CLIENT_SECRET?.trim() || '',
+  discordRedirectUri: process.env.DISCORD_REDIRECT_URI?.trim() || '',
+  turnstileSecret: process.env.TURNSTILE_SECRET?.trim() || '',
+  sessionTtlSeconds: intEnv('SESSION_TTL_SECONDS', 60 * 60 * 24 * 30, 3600, 60 * 60 * 24 * 90),
+  verifyCodeTtlSeconds: intEnv('VERIFY_CODE_TTL_SECONDS', 600, 60, 3600),
+  cookieSecure: boolEnv('COOKIE_SECURE', true),
+  cookieDomain: process.env.COOKIE_DOMAIN?.trim() || '',
+  siteUrl: process.env.SITE_URL?.trim() || 'https://www.theapex.gg',
+  backgroundUrlAllowlist: (process.env.BACKGROUND_URL_ALLOWLIST || 'https://cdn.theapex.gg/,https://i.imgur.com/,https://imgur.com/,https://cdn.discordapp.com/')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean),
 }

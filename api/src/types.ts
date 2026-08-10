@@ -25,6 +25,9 @@ export interface PublicPlayerDocument {
   lastSeenAt?: number
   publicUpdatedAt?: number
   stats?: Record<string, unknown>
+  awards?: unknown
+  discordId?: string
+  discordLinked?: boolean
 }
 
 export interface PublicClanDocument {
@@ -43,6 +46,7 @@ export interface PublicClanDocument {
   kothWins?: number
   createdAt?: number
   publicUpdatedAt?: number
+  awards?: unknown
 }
 
 export interface MonthlyVotesDocument {

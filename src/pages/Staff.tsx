@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Reveal } from '../components/Reveal'
 import { usePageMeta } from '../components/Seo'
 import { DISCORD_URL } from '../config'
@@ -36,7 +37,11 @@ export default function Staff() {
             </div>
             <div className="staff-grid">
               {STAFF.filter((s) => s.group === group).map((s) => (
-                <div className="staff-card" key={s.name}>
+                <Link
+                  className="staff-card"
+                  key={s.name}
+                  to={`/players/${encodeURIComponent(s.name)}`}
+                >
                   <div className="staff-skin">
                     <img
                       src={skinBust3dUrl(s.name, 220)}
@@ -48,7 +53,7 @@ export default function Staff() {
                   </div>
                   <div className="staff-name">{s.name}</div>
                   <div className="staff-role">{s.role}</div>
-                </div>
+                </Link>
               ))}
             </div>
           </Reveal>

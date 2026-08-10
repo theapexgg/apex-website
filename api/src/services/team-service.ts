@@ -1,7 +1,9 @@
 import { config } from '../config.js'
 import type { TeamProfileResponse, TeamRowResponse } from '../contracts.js'
 import { AsyncCache } from '../core/cache.js'
+import { orderAwards, type AwardsRepository } from '../repositories/awards-repository.js'
 import type { PlayerRepository } from '../repositories/player-repository.js'
+import type { TeamPageRepository } from '../repositories/team-page-repository.js'
 import type { TeamRepository } from '../repositories/team-repository.js'
 import type { PublicClanDocument, Trend } from '../types.js'
 
@@ -65,7 +67,12 @@ export class TeamTrendTracker {
 export class TeamService {
   private readonly cache = new AsyncCache<unknown>(config.cacheMaxEntries)
 
-  constructor(private readonly teams: TeamRepository, private readonly players: PlayerRepository) {}
+  constructor(
+    private readonly teams: TeamRepository,
+    private readonly players: PlayerRepository,
+    private readonly awards: AwardsRepository,
+    private readonly teamPages: TeamPageRepository,
+  ) {}
 
   async profile(tag: string): Promise<TeamProfileResponse | null> {
     return this.cache.get(`team:${tag.toLowerCase()}`, config.teamCacheMs, async () => {
@@ -80,6 +87,9 @@ export class TeamService {
         .sort((a, b) => (roleOrder[a.role] ?? 9) - (roleOrder[b.role] ?? 9) || a.name.localeCompare(b.name))
       const founded = iso(team.createdAt)
       const updatedAt = intValue(team.publicUpdatedAt)
+      const page = await this.teamPages.findByTag(resolvedTag)
+      const rawAwards = await this.awards.forTeam(resolvedTag, team.awards)
+      const ordered = orderAwards(rawAwards, undefined, page?.featuredAwardId)
       const response: TeamProfileResponse = {
         name,
         tag: resolvedTag,
@@ -90,12 +100,26 @@ export class TeamService {
         maxMembers: intValue(team.maxMembers) || 8,
         members: members.map(({ name: memberName, role }) => ({ name: memberName, role })),
         rank: await this.teams.rank(numberValue(team.points)),
-        awards: [],
+        awards: ordered.featured ? [ordered.featured, ...ordered.awards] : ordered.awards,
+        featuredAward: ordered.featured,
+        ...(page
+          ? {
+              page: {
+                ...(page.backgroundUrl ? { backgroundUrl: page.backgroundUrl } : {}),
+                ...(page.motd ? { motd: page.motd } : {}),
+                ...(page.featuredAwardId ? { featuredAwardId: page.featuredAwardId } : {}),
+              },
+            }
+          : {}),
         ...(founded ? { founded } : {}),
         ...(updatedAt > 0 ? { updatedAt } : {}),
       }
       return response
     }) as Promise<TeamProfileResponse | null>
+  }
+
+  invalidateTeamCache(tag: string): void {
+    this.cache.delete(`team:${tag.toLowerCase()}`)
   }
 
   async row(team: PublicClanDocument, rank: number, trend: Trend): Promise<TeamRowResponse | null> {

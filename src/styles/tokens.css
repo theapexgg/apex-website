@@ -8,7 +8,7 @@
   --green: #5fbf6e;
 
   /* Surfaces */
-  --bg: #020201;
+  --bg: #060504;
   --bg-raise: #0b0906;
   --bg-card: linear-gradient(180deg, rgba(201, 154, 63, 0.045), rgba(0, 0, 0, 0.3));
   --line: rgba(201, 154, 63, 0.14);
