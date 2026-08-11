@@ -35,6 +35,12 @@ export interface PlayerProfileResponse {
     server?: string
     lastSeenAt?: string
   }
+  /** LuckPerms primary/best group (same weight logic as NetworkCore). */
+  networkRank?: {
+    id: string
+    label: string
+    weight: number
+  }
   profile: {
     xp: number
     level?: number

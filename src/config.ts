@@ -149,7 +149,7 @@ export const PRIZES = [
   { place: 'Team Top 3', cash: 25, credit: 50 },
 ]
 
-/** Weekly sprint payouts — the rest of the $1,200 pool beyond end-of-map. */
+/** Weekly sprint payouts — the rest of the $1,200 pool beyond end-of-map. #1 PayPal, #2 store credit. */
 export const WEEKLY_PRIZES = {
   weeks: 4,
   perWeek: { first: 110, second: 40 },
@@ -216,15 +216,4 @@ export const REALMS: Realm[] = [
     description: 'Duels and FFA between map fights. Separate stats — nothing here hits Team Top.',
     facts: ['Instant Action', 'Duels & FFA', 'No Point Risk', 'Practice Kits'],
   },
-]
-
-export const MAP_FACTS = [
-  { label: 'Duration', value: '4 Weeks' },
-  { label: 'Region', value: 'Europe' },
-  { label: 'Team Size', value: '8 Man' },
-  { label: 'Points / Kill', value: '4 Points' },
-  { label: 'Combat Tag', value: '15 Seconds' },
-  { label: 'Bow Boosting', value: 'Enabled' },
-  { label: 'Outposts', value: '4 Total' },
-  { label: 'KoTH', value: '4 Daily' },
 ]

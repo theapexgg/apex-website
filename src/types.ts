@@ -78,6 +78,12 @@ export interface PlayerProfile {
     server?: string
     lastSeenAt?: string
   }
+  /** LuckPerms primary/best group (donor / staff rank). */
+  networkRank?: {
+    id: string
+    label: string
+    weight: number
+  }
   profile: {
     xp: number
     level?: number

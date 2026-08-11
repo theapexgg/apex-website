@@ -3,6 +3,7 @@ import type { PlayerComparisonResponse, PlayerProfileResponse, PlayerSummaryResp
 import { AsyncCache } from '../core/cache.js'
 import type { AccountRepository } from '../repositories/account-repository.js'
 import { orderAwards, type AwardsRepository } from '../repositories/awards-repository.js'
+import type { LuckPermsRepository } from '../repositories/luckperms-repository.js'
 import type { NetworkCoreRepository } from '../repositories/networkcore-repository.js'
 import type { PlayerRepository } from '../repositories/player-repository.js'
 import type { PublicPlayerDocument } from '../types.js'
@@ -50,6 +51,7 @@ export class PlayerService {
     private readonly awards: AwardsRepository,
     private readonly accounts: AccountRepository,
     private readonly networkcore: NetworkCoreRepository,
+    private readonly luckperms: LuckPermsRepository,
   ) {}
 
   async search(query: string, limit: number): Promise<PlayerSummaryResponse[]> {
@@ -89,8 +91,6 @@ export class PlayerService {
     const streak = intValue(player.streak)
     const bestStreak = intValue(player.bestStreak)
     const targetKills = intValue(player.targetKills)
-    const playtimeSeconds = intValue(player.playtimeSeconds)
-    const profileXp = intValue(player.profileXp)
     const duelWins = intValue(player.duelWins)
     const duelLosses = intValue(player.duelLosses)
     const playerName = player.name || player._id
@@ -98,7 +98,27 @@ export class PlayerService {
     const clanPromise = this.repository.findClanForPlayer(player._id, playerName)
     const awardsPromise = this.awards.forPlayer(player._id, player.awards)
     const accountPromise = this.accounts.findByUuid(player._id)
-    const presencePromise = this.resolvePresence(player._id, playerName)
+    const networkPromise = this.resolveNetwork(player._id, playerName)
+    const networkRankPromise = this.luckperms.resolveRank(player._id, playerName)
+    const [
+      voteDoc,
+      clan,
+      rawAwards,
+      account,
+      network,
+      networkRank,
+    ] = await Promise.all([
+      voteDocPromise,
+      clanPromise,
+      awardsPromise,
+      accountPromise,
+      networkPromise,
+      networkRankPromise,
+    ])
+    const playtimeSeconds = Math.max(
+      network.activity ? intValue(network.activity.playtimeSeconds) : 0,
+      intValue(player.playtimeSeconds),
+    )
     const ranksPromise = Promise.all([
       this.repository.rankBy('kills', kills),
       this.repository.rankBy('bestStreak', bestStreak),
@@ -106,23 +126,33 @@ export class PlayerService {
       this.repository.rankBy('playtimeSeconds', playtimeSeconds),
       this.repository.rankBy('duelWins', duelWins),
     ])
-    const [voteDoc, clan, rawAwards, account, presence, [killsRank, streakRank, assistsRank, playtimeRank, duelRank]] =
-      await Promise.all([
-        voteDocPromise,
-        clanPromise,
-        awardsPromise,
-        accountPromise,
-        presencePromise,
-        ranksPromise,
-      ])
+    const [killsRank, streakRank, assistsRank, playtimeRank, duelRank] = await ranksPromise
     const voteEntry = voteDoc?.players?.[player._id]
     const monthlyVotes = intValue(voteEntry?.count)
     const role = clan ? this.repository.clanRoleForPlayer(clan, player._id, playerName) : undefined
     const totalDuels = duelWins + duelLosses
-    const profileLevel = intValue(player.profileLevel)
-    const xpIntoLevel = intValue(player.profileXpIntoLevel)
-    const xpForNextLevel = intValue(player.profileXpForNextLevel)
-    const firstJoin = iso(player.firstJoinAt)
+    // Profile Level is network-owned; merge with Apex during migration/backfill.
+    const networkXp = network.activity ? intValue(network.activity.profileXp) : 0
+    const apexXp = intValue(player.profileXp)
+    const useNetworkProfile = Boolean(network.activity) && (
+      networkXp > 0
+      || intValue(network.activity?.profileLevel) > 0
+      || networkXp >= apexXp
+    )
+    const profileXp = useNetworkProfile ? networkXp : apexXp
+    const profileLevel = useNetworkProfile && intValue(network.activity?.profileLevel) > 0
+      ? intValue(network.activity?.profileLevel)
+      : intValue(player.profileLevel)
+    const xpIntoLevel = useNetworkProfile
+      ? intValue(network.activity?.profileXpIntoLevel)
+      : intValue(player.profileXpIntoLevel)
+    const xpForNextLevel = useNetworkProfile
+      ? intValue(network.activity?.profileXpForNextLevel)
+      : intValue(player.profileXpForNextLevel)
+    const networkFirstJoin = network.activity?.firstJoinAt
+      ? new Date(network.activity.firstJoinAt).toISOString()
+      : undefined
+    const firstJoin = networkFirstJoin || iso(player.firstJoinAt)
     const lastJoin = iso(player.lastJoinAt)
     const lastSeen = iso(player.lastSeenAt)
     const ranks: PlayerProfileResponse['ranks'] = {}
@@ -163,7 +193,10 @@ export class PlayerService {
       ...(firstJoin ? { firstJoin } : {}),
       ...(lastJoin ? { lastJoin } : {}),
       ...(lastSeen ? { lastSeen } : {}),
-      ...(presence ? { presence } : {}),
+      ...(network.presence ? { presence: network.presence } : {}),
+      ...(networkRank
+        ? { networkRank: { id: networkRank.id, label: networkRank.label, weight: networkRank.weight } }
+        : {}),
       profile,
       duels: {
         wins: duelWins,
@@ -182,10 +215,13 @@ export class PlayerService {
     }
   }
 
-  private async resolvePresence(
+  private async resolveNetwork(
     uuid: string,
     name: string,
-  ): Promise<PlayerProfileResponse['presence'] | undefined> {
+  ): Promise<{
+    activity: Awaited<ReturnType<NetworkCoreRepository['findActivity']>>
+    presence: PlayerProfileResponse['presence'] | undefined
+  }> {
     try {
       const [banned, activity] = await Promise.all([
         this.networkcore.hasActiveBan(uuid),
@@ -193,25 +229,36 @@ export class PlayerService {
       ])
       if (banned) {
         return {
-          state: 'banned',
-          ...(activity?.lastKnownServer ? { server: activity.lastKnownServer } : {}),
+          activity,
+          presence: {
+            state: 'banned',
+            ...(activity?.lastKnownServer ? { server: activity.lastKnownServer } : {}),
+          },
         }
       }
-      if (!activity) return undefined
+      if (!activity) {
+        return { activity: null, presence: undefined }
+      }
       if (activity.online) {
         return {
-          state: 'online',
-          ...(activity.lastKnownServer ? { server: activity.lastKnownServer } : {}),
+          activity,
+          presence: {
+            state: 'online',
+            ...(activity.lastKnownServer ? { server: activity.lastKnownServer } : {}),
+          },
         }
       }
       return {
-        state: 'offline',
-        ...(activity.lastKnownServer ? { server: activity.lastKnownServer } : {}),
-        ...(activity.lastLogout ? { lastSeenAt: activity.lastLogout } : {}),
+        activity,
+        presence: {
+          state: 'offline',
+          ...(activity.lastKnownServer ? { server: activity.lastKnownServer } : {}),
+          ...(activity.lastLogout ? { lastSeenAt: activity.lastLogout } : {}),
+        },
       }
     } catch {
-      // NetworkCore DB may be unavailable; profile still works without the badge.
-      return undefined
+      // NetworkCore DB may be unavailable; profile still works without the badge/level.
+      return { activity: null, presence: undefined }
     }
   }
 }

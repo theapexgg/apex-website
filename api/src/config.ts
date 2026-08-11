@@ -19,6 +19,11 @@ export const config = {
   mongoUri: uri,
   database: process.env.MONGODB_DATABASE?.trim() || 'apexcore',
   networkcoreDatabase: process.env.NETWORKCORE_DATABASE?.trim() || 'networkcore',
+  /** LuckPerms Mongo database (same cluster as ApexCore / NetworkCore). */
+  luckpermsDatabase: process.env.LUCKPERMS_DATABASE?.trim() || 'minecraft',
+  /** Collection name prefix from LuckPerms config (`data.table_prefix`). */
+  luckpermsCollectionPrefix: process.env.LUCKPERMS_COLLECTION_PREFIX?.trim() || '',
+  luckpermsGroupCacheMs: intEnv('LUCKPERMS_GROUP_CACHE_MS', 60_000, 5_000, 600_000),
   host: process.env.API_HOST?.trim() || '0.0.0.0',
   port: intEnv('API_PORT', 3001, 1, 65535),
   corsOrigins: new Set(

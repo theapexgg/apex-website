@@ -5,6 +5,7 @@ import { RateLimiter } from './core/rate-limit.js'
 import { MongoDatabase } from './database/mongo.js'
 import { AccountRepository } from './repositories/account-repository.js'
 import { AwardsRepository } from './repositories/awards-repository.js'
+import { LuckPermsRepository } from './repositories/luckperms-repository.js'
 import { NetworkCoreRepository } from './repositories/networkcore-repository.js'
 import { PlayerRepository } from './repositories/player-repository.js'
 import { SessionRepository } from './repositories/session-repository.js'
@@ -30,6 +31,7 @@ const verifySessionRepository = new VerifySessionRepository(mongo)
 const teamPageRepository = new TeamPageRepository(mongo)
 const awardsRepository = new AwardsRepository(mongo)
 const networkcoreRepository = new NetworkCoreRepository(mongo)
+const luckpermsRepository = new LuckPermsRepository(mongo)
 
 await Promise.all([
   accountRepository.ensureIndexes(),
@@ -43,9 +45,15 @@ const playerService = new PlayerService(
   awardsRepository,
   accountRepository,
   networkcoreRepository,
+  luckpermsRepository,
 )
 const teamService = new TeamService(teamRepository, playerRepository, awardsRepository, teamPageRepository)
-const leaderboardService = new LeaderboardService(playerRepository, teamRepository, teamService)
+const leaderboardService = new LeaderboardService(
+  playerRepository,
+  teamRepository,
+  teamService,
+  networkcoreRepository,
+)
 const seasonService = new SeasonService(mongo)
 const awardsGrantService = new AwardsGrantService(mongo, seasonService, awardsRepository, teamRepository)
 const authService = new AuthService(

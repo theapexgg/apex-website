@@ -137,6 +137,7 @@ export function getPlayer(name: string, season?: number): Promise<PlayerProfile 
       server: 'hub',
       lastSeenAt: new Date(Date.now() - 1000 * 60 * 37).toISOString(),
     },
+    networkRank: { id: 'apex', label: 'APEX', weight: 100 },
     profile: { xp: 0 },
     duels: { wins: 0, losses: 0, winRate: 0 },
     bounties: { current: 0, totalEarned: 0, claimed: 0 },

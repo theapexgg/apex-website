@@ -11,6 +11,21 @@ export interface NetworkPlayerActivityDocument {
   lastLogout?: string
   online?: boolean
   updatedAt?: string
+  profileXp?: number
+  profileLevel?: number
+  profileXpIntoLevel?: number
+  profileXpForNextLevel?: number
+  apexCoins?: number
+  firstJoinAt?: number
+  joinNumber?: number
+  playtimeSeconds?: number
+  discordLinked?: boolean
+  discordId?: string
+  discordLinkedAt?: number
+  nickname?: string
+  chatColor?: string
+  ownedTags?: string[]
+  activeTag?: string
 }
 
 export interface NetworkPlayerActivity {
@@ -20,6 +35,31 @@ export interface NetworkPlayerActivity {
   lastLogin?: string
   lastLogout?: string
   online: boolean
+  profileXp: number
+  profileLevel: number
+  profileXpIntoLevel: number
+  profileXpForNextLevel: number
+  apexCoins: number
+  firstJoinAt?: number
+  joinNumber: number
+  playtimeSeconds: number
+  discordLinked: boolean
+  discordId?: string
+  discordLinkedAt?: number
+  nickname?: string
+  chatColor?: string
+  ownedTags: string[]
+  activeTag?: string
+}
+
+export interface NetworkProfileLeaderboardRow {
+  uuid: string
+  name: string
+  value: number
+}
+
+function intValue(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0
 }
 
 interface NetworkPunishmentDocument {
@@ -57,6 +97,34 @@ export class NetworkCoreRepository {
     return null
   }
 
+  async topByProfileXp(limit: number): Promise<NetworkProfileLeaderboardRow[]> {
+    const docs = await this.players()
+      .find({ profileXp: { $gt: 0 } })
+      .project({ _id: 1, name: 1, profileXp: 1 })
+      .sort({ profileXp: -1 })
+      .limit(Math.max(1, Math.min(100, limit)))
+      .toArray()
+    return docs.map((doc) => ({
+      uuid: doc._id,
+      name: doc.name || doc._id,
+      value: intValue(doc.profileXp),
+    }))
+  }
+
+  async topByPlaytime(limit: number): Promise<NetworkProfileLeaderboardRow[]> {
+    const docs = await this.players()
+      .find({ playtimeSeconds: { $gt: 0 } })
+      .project({ _id: 1, name: 1, playtimeSeconds: 1 })
+      .sort({ playtimeSeconds: -1 })
+      .limit(Math.max(1, Math.min(100, limit)))
+      .toArray()
+    return docs.map((doc) => ({
+      uuid: doc._id,
+      name: doc.name || doc._id,
+      value: intValue(doc.playtimeSeconds),
+    }))
+  }
+
   /** Active BAN or BLACKLIST, matching NetworkCore's activeFilter. */
   async hasActiveBan(uuid: string): Promise<boolean> {
     const now = new Date().toISOString()
@@ -78,12 +146,31 @@ export class NetworkCoreRepository {
     const activity: NetworkPlayerActivity = {
       uuid: doc._id,
       online: Boolean(doc.online),
+      profileXp: intValue(doc.profileXp),
+      profileLevel: intValue(doc.profileLevel),
+      profileXpIntoLevel: intValue(doc.profileXpIntoLevel),
+      profileXpForNextLevel: intValue(doc.profileXpForNextLevel),
+      apexCoins: intValue(doc.apexCoins),
+      joinNumber: intValue(doc.joinNumber),
+      playtimeSeconds: intValue(doc.playtimeSeconds),
+      discordLinked: Boolean(doc.discordLinked),
+      ownedTags: Array.isArray(doc.ownedTags)
+        ? doc.ownedTags.filter((value): value is string => typeof value === 'string' && value.length > 0)
+        : [],
     }
     if (doc.name) activity.name = doc.name
     const server = doc.lastKnownServer?.trim()
     if (server) activity.lastKnownServer = server
     if (doc.lastLogin) activity.lastLogin = doc.lastLogin
     if (doc.lastLogout) activity.lastLogout = doc.lastLogout
+    if (typeof doc.firstJoinAt === 'number' && doc.firstJoinAt > 0) activity.firstJoinAt = doc.firstJoinAt
+    if (doc.discordId) activity.discordId = doc.discordId
+    if (typeof doc.discordLinkedAt === 'number' && doc.discordLinkedAt > 0) {
+      activity.discordLinkedAt = doc.discordLinkedAt
+    }
+    if (doc.nickname) activity.nickname = doc.nickname
+    if (doc.chatColor) activity.chatColor = doc.chatColor
+    if (doc.activeTag) activity.activeTag = doc.activeTag
     return activity
   }
 }

@@ -167,6 +167,9 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
 
             <div className="profile-tags">
               {staff && <span className="chip staff">Staff · {staff.role}</span>}
+              {p.networkRank ? (
+                <span className={`chip rank rank-${p.networkRank.id}`}>{p.networkRank.label}</span>
+              ) : null}
               {p.clan ? (
                 <Link className="chip gold" to={`/teams/${encodeURIComponent(p.clan.tag)}${seasonQs}`}>
                   {p.clan.name} · {p.clan.role}

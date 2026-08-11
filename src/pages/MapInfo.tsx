@@ -7,7 +7,6 @@ import { usePageMeta } from '../components/Seo'
 import {
   DISCORD_URL,
   isSeasonLive,
-  MAP_FACTS,
   NEXT_SEASON,
   PRIZES,
   REALMS,
@@ -22,8 +21,10 @@ import { useAsync } from '../lib/useAsync'
 type MilestoneId = 'sotw' | `week-${number}` | 'team-top'
 
 const SCORE = [
-  { label: 'Kill', value: '+4 pts' },
+  { label: 'Kill', value: '+5 pts' },
+  { label: 'Death tax', value: '-5 pts' },
   { label: 'KoTH', value: '4 / day' },
+  { label: 'Hardpoint', value: '6 / day' },
   { label: 'Outposts', value: '4 corners' },
   { label: 'Bounties', value: 'Bonus pts' },
   { label: 'Sprint reset', value: 'Mon 00:00' },
@@ -86,9 +87,8 @@ export default function MapInfo() {
       title: sprint.final ? `Week ${week} · Finale` : `Week ${week} Sprint`,
       meta: `${sprint.weekday} ${sprint.date} · race ${sprint.range}`,
       lines: [
-        `#1  $${WEEKLY_PRIZES.perWeek.first}`,
-        `#2  $${WEEKLY_PRIZES.perWeek.second}`,
-        ...(sprint.final ? [`+ Team Top cashout ($${formatNumber(endTotal)})`] : []),
+        `#1  $${WEEKLY_PRIZES.perWeek.first} PayPal`,
+        `#2  $${WEEKLY_PRIZES.perWeek.second} Store Credit`,
       ],
     }
   })()
@@ -102,14 +102,6 @@ export default function MapInfo() {
           {SEASON.mapWeeks} weeks · {SEASON.teamSize}-man · ${formatNumber(SEASON.prizePool)} · {NEXT_SEASON.sotwShort} →{' '}
           {NEXT_SEASON.eotwShort}
         </p>
-        <div className="map-hero-facts" aria-label="Map facts">
-          {MAP_FACTS.map((f) => (
-            <div className="map-fact" key={f.label}>
-              <span className="map-fact-val">{f.value}</span>
-              <span className="map-fact-lbl">{f.label}</span>
-            </div>
-          ))}
-        </div>
       </div>
 
       <section className="block">
@@ -197,10 +189,13 @@ export default function MapInfo() {
 
       <section className="block" id="payouts">
         <Reveal className="section-inner">
-          <div className="section-head">
+          <div className="section-head map-purse-head">
             <div>
               <div className="section-eyebrow">Payouts</div>
-              <div className="section-title">${formatNumber(SEASON.prizePool)} on the line</div>
+              <div className="map-purse-title">
+                <span className="map-purse-pool">${formatNumber(SEASON.prizePool)}</span>
+                <span className="map-purse-line">on the line</span>
+              </div>
             </div>
             <div className="map-purse-pills" aria-label="Pool split">
               <span className="map-purse-pill">
@@ -253,7 +248,7 @@ export default function MapInfo() {
             </div>
 
             {milestoneDetail && (
-              <div className="map-mile-detail" role="tabpanel">
+              <div className="map-mile-detail" role="tabpanel" key={milestone}>
                 <div>
                   <div className="map-mile-detail-title">{milestoneDetail.title}</div>
                   <div className="map-mile-detail-meta">{milestoneDetail.meta}</div>

@@ -1,6 +1,7 @@
 import { config } from '../config.js'
 import type { LeaderboardsResponse, MetricBoardResponse, TeamRowResponse } from '../contracts.js'
 import { AsyncCache } from '../core/cache.js'
+import type { NetworkCoreRepository } from '../repositories/networkcore-repository.js'
 import type { PlayerRepository } from '../repositories/player-repository.js'
 import type { TeamRepository } from '../repositories/team-repository.js'
 import type { PublicPlayerDocument } from '../types.js'
@@ -10,9 +11,7 @@ const metricFields: Record<string, keyof PublicPlayerDocument> = {
   kills: 'kills',
   killstreaks: 'bestStreak',
   assists: 'assists',
-  playtime: 'playtimeSeconds',
   duels: 'duelWins',
-  xp: 'profileXp',
   bounties: 'totalBountyEarned',
 }
 
@@ -29,9 +28,41 @@ export class LeaderboardService {
     private readonly players: PlayerRepository,
     private readonly teams: TeamRepository,
     private readonly teamService: TeamService,
+    private readonly networkcore: NetworkCoreRepository,
   ) {}
 
   async board(metric: string, limit: number): Promise<MetricBoardResponse | null> {
+    if (metric === 'xp') {
+      return this.cache.get(`board:xp:${limit}`, config.leaderboardCacheMs, async () => {
+        const rows = await this.networkcore.topByProfileXp(limit)
+        return {
+          metric: 'xp',
+          updatedAt: Date.now(),
+          rows: rows.map((row, index) => ({
+            rank: index + 1,
+            name: row.name,
+            uuid: row.uuid,
+            value: row.value,
+          })),
+        }
+      }) as Promise<MetricBoardResponse>
+    }
+    if (metric === 'playtime') {
+      return this.cache.get(`board:playtime:${limit}`, config.leaderboardCacheMs, async () => {
+        const rows = await this.networkcore.topByPlaytime(limit)
+        return {
+          metric: 'playtime',
+          updatedAt: Date.now(),
+          rows: rows.map((row, index) => ({
+            rank: index + 1,
+            name: row.name,
+            uuid: row.uuid,
+            value: row.value,
+          })),
+        }
+      }) as Promise<MetricBoardResponse>
+    }
+
     const field = metricFields[metric]
     if (!field) return null
     return this.cache.get(`board:${metric}:${limit}`, config.leaderboardCacheMs, async () => {
