@@ -1,6 +1,7 @@
 import type { Collection } from 'mongodb'
 import {
   computeKdr,
+  HISTORICAL_PLAYER_AWARDS,
   intStat,
   KDR_50_THRESHOLD,
   KILLS_100_THRESHOLD,
@@ -139,6 +140,8 @@ export class AwardsGrantService {
         if (season === current) continue
         await this.grantArchivedSeason(season, playerGrants, teamGrants, counts)
       }
+
+      await this.grantHistorical(playerGrants, counts)
 
       // Live placement + LMS: strip old holders, then write new winners.
       const replaceIds = liveReplaceableIds(current)
@@ -288,6 +291,8 @@ export class AwardsGrantService {
       }
     }
 
+    await this.grantArchivedLms(season, archivePlayers, playerGrants, counts)
+
     const ranked = this.rankedArchiveClans(doc).slice(0, 3)
     for (let i = 0; i < ranked.length; i++) {
       const rank = (i + 1) as PlacementRank
@@ -335,5 +340,49 @@ export class AwardsGrantService {
       return Array.isArray(top?.members) ? (top.members as Array<Record<string, unknown>>) : []
     }
     return Array.isArray(clan.members) ? (clan.members as Array<Record<string, unknown>>) : []
+  }
+
+  private async grantHistorical(
+    playerGrants: PlayerGrantBucket,
+    counts: AwardsSyncResult['grants'],
+  ): Promise<void> {
+    for (const entry of HISTORICAL_PLAYER_AWARDS) {
+      const uuid = await this.resolvePlayerId(entry.ign)
+      if (!uuid) continue
+      pushAward(playerGrants, uuid, entry.award)
+      if (entry.award.id.endsWith('-lms-winner')) counts.lms += 1
+    }
+  }
+
+  private grantArchivedLms(
+    season: number,
+    archivePlayers: Array<Record<string, unknown>>,
+    playerGrants: PlayerGrantBucket,
+    counts: AwardsSyncResult['grants'],
+  ): void {
+    let bestLms = 0
+    const lmsCandidates: Array<{ uuid: string; wins: number }> = []
+    for (const entry of archivePlayers) {
+      const uuid = text(entry.uuid)
+      if (!uuid) continue
+      const stats =
+        entry.stats && typeof entry.stats === 'object'
+          ? (entry.stats as Record<string, unknown>)
+          : undefined
+      const wins = lmsWinsFromStats(stats) || intStat(entry.lms_wins)
+      if (wins <= 0) continue
+      if (wins > bestLms) {
+        bestLms = wins
+        lmsCandidates.length = 0
+        lmsCandidates.push({ uuid, wins })
+      } else if (wins === bestLms) {
+        lmsCandidates.push({ uuid, wins })
+      }
+    }
+    if (bestLms > 0 && lmsCandidates.length === 1) {
+      const { uuid, wins } = lmsCandidates[0]!
+      pushAward(playerGrants, uuid, lmsWinnerAward(season, wins))
+      counts.lms += 1
+    }
   }
 }

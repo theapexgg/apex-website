@@ -106,6 +106,19 @@ export function lmsWinnerAward(season: number, wins: number): AwardDocument {
   }
 }
 
+/** Past-season specials that cannot be derived from live stats or archives. */
+export const HISTORICAL_PLAYER_AWARDS: Array<{ ign: string; award: AwardDocument }> = [
+  {
+    ign: 'Valendria',
+    award: {
+      id: lmsWinnerId(1),
+      label: 'LMS Winner',
+      detail: 'Last Man Standing winner of Season 1',
+      tier: 'gold',
+    },
+  },
+]
+
 export function intStat(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0
 }
