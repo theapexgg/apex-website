@@ -207,7 +207,7 @@ export default function Home() {
               <div className="section-eyebrow">Realms</div>
               <div className="section-title">Teams &amp; Clash</div>
               <p className="section-sub">
-                Teams is the prize map. Clash is arenas — warm up without touching Team Top.
+                Competitive Teams is the prize map. KitPvP is Clash — warm up without touching Team Top.
               </p>
             </div>
             <Link className="view-all" to="/map">

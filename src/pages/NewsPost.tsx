@@ -48,7 +48,7 @@ export default function NewsPostPage() {
               datePublished: post.data.date,
               dateModified: post.data.date,
               mainEntityOfPage: `${SITE_URL}/news/${post.data.slug}`,
-              image: [`${SITE_URL}/og.jpg`],
+              image: [`${SITE_URL}/icon-512.png`],
               author: {
                 '@type': 'Organization',
                 name: 'APEX Network',

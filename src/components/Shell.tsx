@@ -67,7 +67,7 @@ function Footer() {
             <img src="/logo.png" alt="" width="46" height="46" loading="lazy" />
             <span className="footer-name">THE APEX</span>
           </div>
-          <p>Competitive KitPvP.</p>
+          <p>Competitive Teams and KitPvP. Prize seasons, hosted in Europe.</p>
         </div>
         <div className="footer-links">
           <div className="footer-col">

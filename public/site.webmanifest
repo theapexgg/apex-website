@@ -1,7 +1,7 @@
 {
   "name": "APEX Network",
   "short_name": "APEX",
-  "description": "Competitive KitPvP.",
+  "description": "Competitive Teams and KitPvP. Prize seasons, hosted in Europe.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

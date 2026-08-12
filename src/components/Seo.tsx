@@ -2,7 +2,9 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { SITE_URL } from '../config'
 
-const OG_IMAGE = `${SITE_URL}/og.jpg`
+export const SITE_NAME = 'APEX Network'
+export const OG_TITLE = 'THE APEX'
+const OG_IMAGE = `${SITE_URL}/icon-512.png`
 const JSON_LD_ID = 'apex-page-jsonld'
 
 function setMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -58,11 +60,16 @@ export function usePageMeta(title: string, description?: string, options?: PageM
   useEffect(() => {
     document.title = title
     const url = `${SITE_URL}${pathname === '/' ? '/' : pathname}`
+    const shareTitle = title === SITE_NAME ? OG_TITLE : title
     setCanonical(url)
-    setMeta('property', 'og:title', title)
+    setMeta('property', 'og:title', shareTitle)
     setMeta('property', 'og:url', url)
     setMeta('property', 'og:image', OG_IMAGE)
-    setMeta('name', 'twitter:title', title)
+    setMeta('property', 'og:image:type', 'image/png')
+    setMeta('property', 'og:image:width', '512')
+    setMeta('property', 'og:image:height', '512')
+    setMeta('name', 'twitter:card', 'summary')
+    setMeta('name', 'twitter:title', shareTitle)
     setMeta('name', 'twitter:image', OG_IMAGE)
     setMeta(
       'name',
@@ -89,7 +96,9 @@ export function usePageMeta(title: string, description?: string, options?: PageM
 }
 
 /** Short social-card copy (Discord/X). Keep aligned with index.html og/twitter description. */
-export const DEFAULT_SHARE_DESCRIPTION = 'Competitive KitPvP.'
+export const DEFAULT_SHARE_DESCRIPTION =
+  'Competitive Teams and KitPvP. Prize seasons, hosted in Europe.'
 
 /** Home document description — keep aligned with index.html name=description. */
-export const DEFAULT_PAGE_DESCRIPTION = 'THE APEX — Competitive KitPvP.'
+export const DEFAULT_PAGE_DESCRIPTION =
+  'THE APEX — Competitive Teams and KitPvP. Prize seasons, hosted in Europe.'

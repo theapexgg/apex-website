@@ -100,7 +100,7 @@ export const VOTE_SITES: VoteSite[] = [
  * Keep website field = https://www.theapex.gg
  */
 export const LISTING_COPY = {
-  title: 'THE APEX | Competitive KitPvP',
+  title: 'THE APEX | Competitive Teams & KitPvP',
   motd: 'APEX ┃ Competitive KitPvP » Season 3 · $1,200 Prize Pool — Aug 21',
   website: SITE_URL,
   ip: SERVER_IP,
@@ -108,7 +108,7 @@ export const LISTING_COPY = {
   tags: ['KitPvP', 'PvP', 'Competitive', 'Teams', 'Europe'],
   /** Full description — Season 3, Teams (not Clans). */
   description: [
-    'THE APEX — Competitive KitPvP.',
+    'THE APEX — Competitive Teams and KitPvP. Prize seasons, hosted in Europe.',
     '',
     'Season 3 opens Friday, August 21 at 20:00 CEST.',
     '',
@@ -132,7 +132,7 @@ export const LISTING_COPY = {
   ].join('\n'),
   /** Shorter blurb for sites with tight character limits. */
   shortDescription:
-    'THE APEX — Competitive KitPvP. Season 3 — Aug 21. 8-man Teams, $1,200 prize pool. play.theapex.gg',
+    'THE APEX — Competitive Teams and KitPvP. Prize seasons, hosted in Europe. Season 3 — Aug 21. play.theapex.gg',
 }
 
 /** Monthly voter rewards, rank 1 → 3. */
@@ -210,13 +210,13 @@ export const REALMS: Realm[] = [
   {
     name: 'TEAMS',
     tagline: 'Season map',
-    description: 'The 4-week prize map. 8-man teams, kills + objectives, Team Top takes the pool.',
+    description: 'Competitive Teams — the 4-week prize map. 8-man, kills + objectives, Team Top takes the pool.',
     facts: ['4 Week Map', '8 Man Teams', 'KoTH & Outposts', 'Prize Payouts'],
   },
   {
     name: 'CLASH',
-    tagline: 'Arenas',
-    description: 'Duels and FFA between map fights. Separate stats — nothing here hits Team Top.',
+    tagline: 'KitPvP',
+    description: 'KitPvP arenas. Duels and FFA between map fights. Separate stats — nothing here hits Team Top.',
     facts: ['Instant Action', 'Duels & FFA', 'No Point Risk', 'Practice Kits'],
   },
 ]
