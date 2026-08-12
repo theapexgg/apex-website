@@ -186,7 +186,7 @@ export class PlayerService {
         const clanName = clan?.name?.trim()
         const clanTag = clan?.tag?.trim() || clanName
         if (!clanName || !clanTag) return null
-        return { name: clanName, tag: clanTag, role: role || 'MEMBER' }
+        return { name: clanName, tag: clanTag, role: role === 'RECRUIT' ? 'MEMBER' : role || 'MEMBER' }
       })(),
       monthlyVotes,
       ranks,

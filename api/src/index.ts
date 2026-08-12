@@ -19,6 +19,7 @@ import { LeaderboardService } from './services/leaderboard-service.js'
 import { PlayerService } from './services/player-service.js'
 import { SeasonService } from './services/season-service.js'
 import { TeamService } from './services/team-service.js'
+import { VotePartyService } from './services/vote-party-service.js'
 
 const mongo = new MongoDatabase()
 await mongo.connect()
@@ -54,6 +55,7 @@ const leaderboardService = new LeaderboardService(
   teamService,
   networkcoreRepository,
 )
+const votePartyService = new VotePartyService(networkcoreRepository, playerRepository)
 const seasonService = new SeasonService(mongo)
 const awardsGrantService = new AwardsGrantService(mongo, seasonService, awardsRepository, teamRepository)
 const authService = new AuthService(
@@ -75,6 +77,7 @@ const router = new Router(
   teamPageRepository,
   teamRepository,
   awardsGrantService,
+  votePartyService,
 )
 const limiter = new RateLimiter(config.rateLimit, 60000)
 

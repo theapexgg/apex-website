@@ -123,7 +123,7 @@ export class SeasonService {
           const row = m as Record<string, unknown>
           return {
             name: text(row.name) || text(row.uuid) || 'Unknown',
-            role: text(row.role) || 'MEMBER',
+            role: text(row.role) === 'RECRUIT' ? 'MEMBER' : text(row.role) || 'MEMBER',
           }
         })
         .sort((a, b) => roleOrder(a.role) - roleOrder(b.role) || a.name.localeCompare(b.name))
@@ -282,7 +282,7 @@ export class SeasonService {
           return {
             name: text(clan.name) || text(clan.tag),
             tag: text(clan.tag) || text(clan.name),
-            role: text(m.role) || 'MEMBER',
+            role: text(m.role) === 'RECRUIT' ? 'MEMBER' : text(m.role) || 'MEMBER',
           }
         }
       }

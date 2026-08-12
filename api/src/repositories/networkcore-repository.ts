@@ -1,6 +1,7 @@
 import type { Collection, Filter } from 'mongodb'
 import { config } from '../config.js'
 import type { MongoDatabase } from '../database/mongo.js'
+import type { VotePartyDocument } from '../types.js'
 
 export interface NetworkPlayerActivityDocument {
   _id: string
@@ -123,6 +124,13 @@ export class NetworkCoreRepository {
       name: doc.name || doc._id,
       value: intValue(doc.playtimeSeconds),
     }))
+  }
+
+  async findVoteParty(): Promise<VotePartyDocument | null> {
+    return this.mongo
+      .dbNamed(config.networkcoreDatabase)
+      .collection<VotePartyDocument>('server_meta')
+      .findOne({ _id: 'vote_party' })
   }
 
   /** Active BAN or BLACKLIST, matching NetworkCore's activeFilter. */

@@ -9,7 +9,7 @@ import { usePageMeta } from '../components/Seo'
 import { SEASON } from '../config'
 import { getSeasons, getTeam } from '../lib/api'
 import { saveTeamPage } from '../lib/auth'
-import { formatKdr, formatMonthYear, formatNumber, skinBodyUrl, skinHeadUrl } from '../lib/format'
+import { displayClanRole, formatKdr, formatMonthYear, formatNumber, skinBodyUrl, skinHeadUrl } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import type { TeamMember, TeamProfile } from '../types'
 
@@ -79,7 +79,7 @@ function RosterList({
                 {m.role === 'LEADER' && <span className="tp-roster-tag">Throne</span>}
                 {m.role === 'CAPTAIN' && <span className="tp-roster-tag">Captain</span>}
               </div>
-              <span className={`tp-roster-role${isLead ? ' lead' : ''}`}>{m.role}</span>
+              <span className={`tp-roster-role${isLead ? ' lead' : ''}`}>{displayClanRole(m.role)}</span>
             </Link>
           </li>
         )
@@ -251,7 +251,7 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
                       key={m.name}
                       className={`tp-stack-face${m.role === 'LEADER' ? ' lead' : ''}`}
                       to={`/players/${encodeURIComponent(m.name)}${seasonQs}`}
-                      title={`${m.name} · ${m.role}`}
+                      title={`${m.name} · ${displayClanRole(m.role)}`}
                       style={{ zIndex: 8 - i } as CSSProperties}
                     >
                       <img src={skinHeadUrl(m.name, 48)} alt="" width="48" height="48" loading="lazy" />
@@ -397,7 +397,7 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
                 {squad.length > 0 || command.length === 0 ? (
                   <RosterList members={command.length > 0 ? squad : roster} startIndex={command.length} seasonQs={seasonQs} />
                 ) : (
-                  <p className="tp-empty">Open slots — recruits land here.</p>
+                  <p className="tp-empty">Open slots — members land here.</p>
                 )}
               </div>
             </div>

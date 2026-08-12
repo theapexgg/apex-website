@@ -7,8 +7,8 @@
 }
 
 html {
-  /* Site is designed dense; 110% base makes it read right at default browser zoom. */
-  font-size: 110%;
+  /* ~94% on 15" laptops, 110% on 27" / 1920px+ so the UI doesn't feel zoomed-in. */
+  font-size: clamp(93.75%, calc(0.54vw + 45%), 110%);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
 }
@@ -312,6 +312,8 @@ section.block:last-of-type {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
+  position: relative;
+  isolation: isolate;
   padding: clamp(0.65rem, 1.6vw, 0.9rem) clamp(1.4rem, 3.5vw, 2.1rem);
   font-family: var(--font-head);
   font-weight: 600;
@@ -319,39 +321,28 @@ section.block:last-of-type {
   text-transform: uppercase;
   font-size: clamp(0.75rem, 1.4vw, 0.88rem);
   clip-path: var(--clip-cta);
-  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, color 0.2s ease,
-    border-color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .btn-gold {
-  border: 1px solid var(--gold);
+  border: 0;
   background: rgba(201, 154, 63, 0.08);
   color: var(--text);
 }
 .btn-gold:hover {
   background: rgba(201, 154, 63, 0.16);
-  box-shadow: 0 0 26px rgba(244, 207, 120, 0.18);
-  transform: translateY(-1px);
 }
 
 .btn-solid {
   border: 0;
   background: var(--bg-raise);
   color: var(--accent-bright);
-  box-shadow:
-    inset 0 0 0 1px rgba(244, 207, 120, 0.48),
-    0 10px 28px rgba(0, 0, 0, 0.35);
 }
 .btn-solid:hover {
   color: #fff8e6;
   background: rgba(201, 154, 63, 0.1);
-  box-shadow:
-    inset 0 0 0 1px var(--gold-bright),
-    0 0 28px rgba(244, 207, 120, 0.16),
-    0 14px 32px rgba(0, 0, 0, 0.42);
-  transform: translateY(-1px);
 }
 
 .btn-outline {

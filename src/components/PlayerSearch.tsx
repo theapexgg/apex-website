@@ -120,6 +120,7 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
               key={r.name}
               type="button"
               role="option"
+  
               aria-selected={i === active}
               className={`search-row${i === active ? ' is-active' : ''}`}
               onClick={() => go(r.name)}

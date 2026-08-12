@@ -55,3 +55,13 @@ export interface MonthlyVotesDocument {
   updatedAt?: number
   players?: Record<string, { name?: string; count?: number }>
 }
+
+/** NetworkCore (preferred) or ApexCore `server_meta` `_id: vote_party`. */
+export interface VotePartyDocument {
+  _id: string
+  count?: number
+  goal?: number
+  popId?: number
+  updatedAt?: number
+  lastPopAt?: number
+}

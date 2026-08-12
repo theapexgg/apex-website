@@ -143,6 +143,14 @@ export interface LeaderboardsResponse {
   killstreaks: StatRowResponse[]
 }
 
+export interface VotePartyResponse {
+  count: number
+  goal: number
+  remaining: number
+  progress: number
+  updatedAt: number
+}
+
 export interface MetricBoardResponse {
   metric: string
   updatedAt: number

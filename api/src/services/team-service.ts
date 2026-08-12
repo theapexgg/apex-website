@@ -98,7 +98,10 @@ export class TeamService {
         deaths: intValue(team.deaths),
         kothWins: intValue(team.kothWins),
         maxMembers: intValue(team.maxMembers) || 8,
-        members: members.map(({ name: memberName, role }) => ({ name: memberName, role })),
+        members: members.map(({ name: memberName, role }) => ({
+          name: memberName,
+          role: role === 'RECRUIT' ? 'MEMBER' : role,
+        })),
         rank: await this.teams.rank(numberValue(team.points)),
         awards: ordered.featured ? [ordered.featured, ...ordered.awards] : ordered.awards,
         featuredAward: ordered.featured,

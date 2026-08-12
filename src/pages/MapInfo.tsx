@@ -32,7 +32,7 @@ const SCORE = [
 
 const JOIN = [
   { step: '01', title: 'Connect', detail: 'Copy the IP and hop on.' },
-  { step: '02', title: 'Origin', detail: 'Join the prize map — not Clash.' },
+  { step: '02', title: 'Teams', detail: 'Join the prize map — not Clash.' },
   { step: '03', title: 'Team up', detail: '/team create · or grab a roster in Discord.' },
 ]
 
@@ -49,7 +49,7 @@ function activeMilestoneId(): MilestoneId {
 export default function MapInfo() {
   usePageMeta(
     'Map Info | APEX Network',
-    `Season ${NEXT_SEASON.number} Origin — ${SEASON.mapWeeks}-week map, ${SEASON.teamSize}-man teams, $${formatNumber(SEASON.prizePool)} prize pool.`,
+    `Season ${NEXT_SEASON.number} Teams — ${SEASON.mapWeeks}-week map, ${SEASON.teamSize}-man teams, $${formatNumber(SEASON.prizePool)} prize pool.`,
   )
 
   const live = isSeasonLive()
@@ -96,7 +96,7 @@ export default function MapInfo() {
   return (
     <>
       <div className="page-hero map-hero">
-        <div className="section-eyebrow">Season {NEXT_SEASON.number} · Origin</div>
+        <div className="section-eyebrow">Season {NEXT_SEASON.number} · Teams</div>
         <h1>The Map</h1>
         <p className="page-sub map-hero-sub">
           {SEASON.mapWeeks} weeks · {SEASON.teamSize}-man · ${formatNumber(SEASON.prizePool)} · {NEXT_SEASON.sotwShort} →{' '}
@@ -138,7 +138,7 @@ export default function MapInfo() {
             <div className="section-head">
               <div>
                 <div className="section-eyebrow">Realms</div>
-                <div className="section-title">Origin / Clash</div>
+                <div className="section-title">Teams / Clash</div>
               </div>
             </div>
             <div className="map-realm-tabs" role="tablist" aria-label="Realms">

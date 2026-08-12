@@ -1,4 +1,4 @@
-import { API_BASE, SEASON } from '../config'
+import { API_BASE, SEASON, VOTE_PARTY_GOAL } from '../config'
 import type {
   Leaderboards,
   NewsPost,
@@ -7,6 +7,7 @@ import type {
   StatRow,
   TeamProfile,
   TeamRow,
+  VoteParty,
   VoteRow,
 } from '../types'
 import { PLAYERS, PLAYER_AWARDS } from '../data/players'
@@ -84,6 +85,22 @@ export function getSeasons(): Promise<SeasonsInfo> {
 export function getLeaderboards(season?: number): Promise<Leaderboards> {
   if (API_BASE) return apiClient.get<Leaderboards>(`/api/leaderboards${seasonQuery(season)}`)
   return delay(mockLeaderboards())
+}
+
+function mockVoteParty(): VoteParty {
+  const count = 23
+  return {
+    count,
+    goal: VOTE_PARTY_GOAL,
+    remaining: VOTE_PARTY_GOAL - count,
+    progress: count / VOTE_PARTY_GOAL,
+    updatedAt: Date.now(),
+  }
+}
+
+export function getVoteParty(): Promise<VoteParty> {
+  if (API_BASE) return apiClient.get<VoteParty>('/api/vote-party')
+  return delay(mockVoteParty())
 }
 
 export function searchPlayers(query: string, limit = 8): Promise<PlayerSummary[]> {

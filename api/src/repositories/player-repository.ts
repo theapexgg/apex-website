@@ -1,6 +1,6 @@
 import type { Collection, Filter, Sort } from 'mongodb'
 import type { MongoDatabase } from '../database/mongo.js'
-import type { MonthlyVotesDocument, PublicClanDocument, PublicPlayerDocument } from '../types.js'
+import type { MonthlyVotesDocument, PublicClanDocument, PublicPlayerDocument, VotePartyDocument } from '../types.js'
 
 const playerProjection = {
   _id: 1,
@@ -155,6 +155,11 @@ export class PlayerRepository {
 
   async monthlyVotes(): Promise<MonthlyVotesDocument | null> {
     return this.mongo.db().collection<MonthlyVotesDocument>('server_meta').findOne({ _id: 'monthly_votes' })
+  }
+
+  /** Legacy per-map vote party — used if NetworkCore has no document yet. */
+  async findVoteParty(): Promise<VotePartyDocument | null> {
+    return this.mongo.db().collection<VotePartyDocument>('server_meta').findOne({ _id: 'vote_party' })
   }
 
   async namesByUuid(uuids: string[]): Promise<Map<string, string>> {

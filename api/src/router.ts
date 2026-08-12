@@ -16,6 +16,7 @@ import type { LeaderboardService } from './services/leaderboard-service.js'
 import type { PlayerService } from './services/player-service.js'
 import type { SeasonService } from './services/season-service.js'
 import type { TeamService } from './services/team-service.js'
+import type { VotePartyService } from './services/vote-party-service.js'
 
 const WRITE_METHODS = new Set(['POST', 'PATCH', 'PUT', 'DELETE'])
 
@@ -46,6 +47,7 @@ export class Router {
     private readonly teamPages: TeamPageRepository,
     private readonly teamRepo: TeamRepository,
     private readonly awardsGrant: AwardsGrantService,
+    private readonly voteParty: VotePartyService,
   ) {}
 
   async route(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -169,6 +171,10 @@ export class Router {
         return
       }
       sendJson(req, res, 200, { ...team, season: resolved.season })
+      return
+    }
+    if (path[1] === 'vote-party' && path.length === 2) {
+      sendJson(req, res, 200, await this.voteParty.status())
       return
     }
     if (path[1] === 'leaderboards' && path.length === 2) {

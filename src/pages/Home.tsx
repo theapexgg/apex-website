@@ -205,9 +205,9 @@ export default function Home() {
           <div className="section-head">
             <div>
               <div className="section-eyebrow">Realms</div>
-              <div className="section-title">Origin &amp; Clash</div>
+              <div className="section-title">Teams &amp; Clash</div>
               <p className="section-sub">
-                Origin is the prize map. Clash is arenas — warm up without touching Team Top.
+                Teams is the prize map. Clash is arenas — warm up without touching Team Top.
               </p>
             </div>
             <Link className="view-all" to="/map">

@@ -142,6 +142,9 @@ export const VOTE_REWARDS = [
   { rank: 3, credit: 20 },
 ]
 
+/** Network-wide vote party goal — matches ApexCore `vote.party-goal`. */
+export const VOTE_PARTY_GOAL = 50
+
 /** End-of-map Team Top payouts. Cash + store credit per placement. */
 export const PRIZES = [
   { place: 'Team Top 1', cash: 200, credit: 150 },
@@ -202,10 +205,10 @@ export interface Realm {
   facts: string[]
 }
 
-/** TODO(launch): tune realm copy/facts to match live Origin & Clash rulesets. */
+/** TODO(launch): tune realm copy/facts to match live Teams & Clash rulesets. */
 export const REALMS: Realm[] = [
   {
-    name: 'ORIGIN',
+    name: 'TEAMS',
     tagline: 'Season map',
     description: 'The 4-week prize map. 8-man teams, kills + objectives, Team Top takes the pool.',
     facts: ['4 Week Map', '8 Man Teams', 'KoTH & Outposts', 'Prize Payouts'],

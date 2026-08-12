@@ -19,6 +19,14 @@ export interface VoteRow {
   votes: number
 }
 
+export interface VoteParty {
+  count: number
+  goal: number
+  remaining: number
+  progress: number
+  updatedAt: number
+}
+
 export interface StatRow {
   rank: number
   name: string

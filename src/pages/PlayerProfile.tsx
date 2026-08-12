@@ -11,7 +11,7 @@ import { SEASON } from '../config'
 import { findStaff } from '../data/staff'
 import { getPlayer, getSeasons } from '../lib/api'
 import { saveAwardPrefs } from '../lib/auth'
-import { formatKdr, formatMonthYear, formatNumber, formatPlaytime, formatTimeAgo, skinBodyUrl } from '../lib/format'
+import { displayClanRole, formatKdr, formatMonthYear, formatNumber, formatPlaytime, formatTimeAgo, skinBodyUrl } from '../lib/format'
 import { buildModeBreakdown, type ModeBreakdown } from '../lib/player-stats'
 import { useAsync } from '../lib/useAsync'
 import type { PlayerProfile } from '../types'
@@ -172,7 +172,7 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
               ) : null}
               {p.clan ? (
                 <Link className="chip gold" to={`/teams/${encodeURIComponent(p.clan.tag)}${seasonQs}`}>
-                  {p.clan.name} · {p.clan.role}
+                  {p.clan.name} · {displayClanRole(p.clan.role)}
                 </Link>
               ) : (
                 <span className="chip">No Team</span>

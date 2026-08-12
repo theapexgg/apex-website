@@ -41,6 +41,9 @@ export const config = {
   playerCacheMs: intEnv('PLAYER_CACHE_MS', 10000, 1000, 120000),
   searchCacheMs: intEnv('SEARCH_CACHE_MS', 15000, 1000, 120000),
   leaderboardCacheMs: intEnv('LEADERBOARD_CACHE_MS', 15000, 1000, 120000),
+  /** Vote party meter — short so /vote stays close to in-game. */
+  votePartyCacheMs: intEnv('VOTE_PARTY_CACHE_MS', 5000, 1000, 30000),
+  votePartyGoal: intEnv('VOTE_PARTY_GOAL', 50, 1, 1000),
   teamCacheMs: intEnv('TEAM_CACHE_MS', 15000, 1000, 120000),
   /** How long Team Top up/down arrows compare against a frozen rank snapshot. */
   trendWindowMs: intEnv('TREND_WINDOW_MS', 600_000, 60_000, 3_600_000),

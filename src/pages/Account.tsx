@@ -4,7 +4,7 @@ import { usePageMeta } from '../components/Seo'
 import { useAuth } from '../components/AuthProvider'
 import { discordInviteUrl, setPassword } from '../lib/auth'
 import { ApiError } from '../lib/http'
-import { skinHeadUrl } from '../lib/format'
+import { displayClanRole, skinHeadUrl } from '../lib/format'
 
 export default function Account() {
   usePageMeta('Account | THE APEX', 'Manage your THE APEX website account.')
@@ -88,7 +88,7 @@ export default function Account() {
             <li>Discord: {me.discordLinked ? 'Linked' : 'Not linked'}</li>
             {me.clan ? (
               <li>
-                Team: <Link to={`/teams/${encodeURIComponent(me.clan.tag)}`}>{me.clan.tag}</Link> ({me.clan.role})
+                Team: <Link to={`/teams/${encodeURIComponent(me.clan.tag)}`}>{me.clan.tag}</Link> ({displayClanRole(me.clan.role)})
               </li>
             ) : (
               <li>Team: none</li>

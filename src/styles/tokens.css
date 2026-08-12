@@ -33,10 +33,10 @@
   --font-head: 'Oswald', sans-serif;
   --font-body: 'General Sans', 'Oswald', sans-serif;
 
-  /* Rhythm */
-  --pad-x: clamp(1.25rem, 5vw, 3.5rem);
+  /* Rhythm — fluid so 15–16" laptops stay dense; 27" still hits the max */
+  --pad-x: clamp(1.15rem, 4vw, 3.5rem);
   --content-max: 1300px;
-  --section-gap: clamp(4.5rem, 9vw, 7.5rem);
+  --section-gap: clamp(3.25rem, 6.5vw, 7.5rem);
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -44,4 +44,12 @@
   /* Cut corners (Apex CTA language) */
   --clip-cta: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   --clip-sm: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+/* 15–16" laptops (and similar): tighten vertical rhythm so the page isn't billboard-sized */
+@media (max-width: 1680px) {
+  :root {
+    --pad-x: clamp(1.15rem, 3.5vw, 2.35rem);
+    --section-gap: clamp(2.75rem, 5.5vw, 5.25rem);
+  }
 }

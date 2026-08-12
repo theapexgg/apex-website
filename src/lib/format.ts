@@ -2,6 +2,11 @@ export function formatNumber(n: number): string {
   return n.toLocaleString('en-US')
 }
 
+/** Clan ranks from the game; recruits display as regular members. */
+export function displayClanRole(role: string): string {
+  return role === 'RECRUIT' ? 'MEMBER' : role
+}
+
 export function formatKdr(n: number): string {
   return n.toFixed(2)
 }
