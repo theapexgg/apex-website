@@ -34,8 +34,8 @@
 .staff-card,
 .article--frame,
 .pp-rail,
-.map-mile,
-.map-mile-detail {
+.map-realm,
+.map-prize {
   border: 0 !important;
   background: var(--bg-raise) !important;
   clip-path: var(--clip-cta);
@@ -59,8 +59,7 @@
 .award-card:hover,
 .staff-card:hover,
 .pp-rail:hover,
-.map-mile:hover,
-.map-mile-detail:hover {
+.map-realm:hover {
   transform: translateY(-2px);
   box-shadow:
     inset 0 0 0 1px var(--cf-inset-hot),

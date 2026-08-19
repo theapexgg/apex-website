@@ -240,6 +240,7 @@ export class SeasonService {
       name: text(row.name) || 'Unknown',
       uuid: text(row.uuid),
       value: intValue(row.value),
+      trend: 'flat' as const,
     }))
   }
 

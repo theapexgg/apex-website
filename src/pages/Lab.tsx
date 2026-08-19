@@ -8,7 +8,7 @@ const NEWS = [
     tag: 'Launch',
     date: 'Aug 9',
     title: 'Season 3 Launches Friday, August 21',
-    body: 'SOTW · 20:00 CEST · $1,200 prize pool · 8-man Teams.',
+    body: 'SOTW · 20:00 CEST · Top 3 paid weekly · 8-man Teams.',
   },
   {
     tag: 'Update',
@@ -102,7 +102,7 @@ export default function Lab() {
         <div className="lab-device lab-device--clip">
           <div className="clip-hdr">
             <div className="clip-bar">
-              <span>Season 3 · $1,200 · {NEXT_SEASON.sotwShort}</span>
+              <span>Season 3 · $150 cash weekly · {NEXT_SEASON.sotwShort}</span>
               <span className="clip-bar-link">Visit Store →</span>
             </div>
             <div className="clip-hdr-main">
@@ -205,19 +205,19 @@ export default function Lab() {
                 <div className="clip-sec-head">
                   <div>
                     <p className="clip-eyebrow">Season Payouts</p>
-                    <h4>$1,200 Prize Pool</h4>
+                    <h4>Paid Every Monday</h4>
                   </div>
                 </div>
                 <div className="clip-prize">
                   <div className="clip-card">
-                    <p className="clip-bucket-label">End of Map</p>
-                    <p className="clip-bucket-val">$600 + credit</p>
-                    <p className="clip-bucket-note">Team Top · {NEXT_SEASON.eotwShort}</p>
+                    <p className="clip-bucket-label">First place</p>
+                    <p className="clip-bucket-val">$150 cash</p>
+                    <p className="clip-bucket-note">Every Monday</p>
                   </div>
                   <div className="clip-card">
-                    <p className="clip-bucket-label">Weekly Sprints</p>
-                    <p className="clip-bucket-val">$600 total</p>
-                    <p className="clip-bucket-note">Every Monday · 4 weeks</p>
+                    <p className="clip-bucket-label">Second &amp; third</p>
+                    <p className="clip-bucket-val">$150 credit</p>
+                    <p className="clip-bucket-note">$100 / $50 weekly</p>
                   </div>
                 </div>
               </div>

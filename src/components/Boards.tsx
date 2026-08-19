@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { IS_LIVE_DATA, LEADERBOARD_REFRESH_MS, VOTE_REWARDS } from '../config'
 import { formatNumber, skinBust3dUrl, skinHeadUrl } from '../lib/format'
-import type { StatRow, TeamRow, VoteRow } from '../types'
+import type { StatRow, TeamRow, Trend, VoteRow } from '../types'
 
 function rankClass(rank: number): string {
   return rank <= 3 ? ` rank-${rank}` : ''
@@ -78,7 +78,7 @@ export function BoardError({ message = 'Leaderboard unavailable' }: { message?: 
 
 const trendGlyph = { up: '\u25B2', down: '\u25BC', flat: '\u2014' } as const
 
-function TrendMark({ trend, className = '' }: { trend: TeamRow['trend']; className?: string }) {
+export function TrendMark({ trend, className = '' }: { trend: Trend; className?: string }) {
   const label = trend === 'up' ? 'Moved up' : trend === 'down' ? 'Moved down' : 'Unchanged'
   return (
     <span className={`trend ${trend}${className ? ` ${className}` : ''}`} title={label} aria-label={label}>
@@ -94,6 +94,7 @@ function PlayerChampion({
   unit,
   label,
   badge,
+  trend,
   seasonQs = '',
 }: {
   name: string
@@ -102,6 +103,7 @@ function PlayerChampion({
   /** Eyebrow copy, e.g. "Most Votes" / "Most Kills" */
   label: string
   badge?: string
+  trend?: Trend
   seasonQs?: string
 }) {
   return (
@@ -115,6 +117,7 @@ function PlayerChampion({
       <div className="champ-id">
         <div className="champ-eyebrow">
           <span className="champ-medal">#1</span> {label}
+          {trend ? <TrendMark trend={trend} className="trend-lg" /> : null}
         </div>
         <div className="champ-name">
           {name}
@@ -152,6 +155,7 @@ function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: strin
       <div className="champ-id">
         <div className="champ-eyebrow">
           <span className="champ-medal">#1</span> Most Points
+          <TrendMark trend={team.trend} className="trend-lg" />
         </div>
         <div className="champ-name">{team.name}</div>
         <div className="champ-sub">
@@ -163,7 +167,6 @@ function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: strin
           {formatNumber(team.points)}
           <span>Points</span>
         </div>
-        <TrendMark trend={team.trend} className="trend-lg" />
       </div>
     </Link>
   )
@@ -196,7 +199,10 @@ export function TeamBoard({
           key={t.tag}
           style={{ '--fill': `${Math.round((t.points / max) * 100)}%` } as CSSProperties}
         >
-          <div className="board-rank">{t.rank}</div>
+          <div className="board-rank">
+            {t.rank}
+            <TrendMark trend={t.trend} />
+          </div>
           {t.leader ? (
             <img
               className="skin-head"
@@ -234,7 +240,6 @@ export function TeamBoard({
             {formatNumber(t.points)}
             <span>Points</span>
           </div>
-          <TrendMark trend={t.trend} />
         </Link>
       ))}
     </div>
@@ -329,6 +334,7 @@ export function StatBoard({
           value={first.value}
           unit={unit}
           label={unit === 'Best Streak' ? 'Most Streak' : `Most ${unit}`}
+          trend={first.trend ?? 'flat'}
           seasonQs={seasonQs}
         />
       )}
@@ -339,7 +345,10 @@ export function StatBoard({
           key={r.name}
           style={{ '--fill': `${Math.round((r.value / max) * 100)}%` } as CSSProperties}
         >
-          <div className="board-rank">{r.rank}</div>
+          <div className="board-rank">
+            {r.rank}
+            <TrendMark trend={r.trend ?? 'flat'} />
+          </div>
           <img className="skin-head" src={skinHeadUrl(r.name)} alt="" width="28" height="28" loading="lazy" />
           <div className="board-name">{r.name}</div>
           <div className="board-value">

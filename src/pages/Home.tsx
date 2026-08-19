@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BoardError, BoardSkeleton, StatBoard, TeamBoard, VoteBoard } from '../components/Boards'
+import {
+  BoardError,
+  BoardSkeleton,
+  nextGlobalRefreshAt,
+  StatBoard,
+  TeamBoard,
+  VoteBoard,
+} from '../components/Boards'
 import { IpBox } from '../components/CopyIp'
 import { LaunchLine } from '../components/Countdown'
 import { Reveal } from '../components/Reveal'
@@ -9,9 +16,10 @@ import {
   DISCORD_URL,
   isSeasonLive,
   NEXT_SEASON,
-  PRIZES,
   REALMS,
   SEASON,
+  SEASON_CREDIT,
+  WEEKLY_CASH,
   WEEKLY_PRIZES,
 } from '../config'
 import { getLeaderboards, getNews } from '../lib/api'
@@ -21,8 +29,19 @@ import { useAsync } from '../lib/useAsync'
 export default function Home() {
   usePageMeta('APEX Network', DEFAULT_PAGE_DESCRIPTION)
 
-  const boards = useAsync(getLeaderboards, 'home-boards')
+  const [refreshTick, setRefreshTick] = useState(0)
+  const boards = useAsync(getLeaderboards, `home-boards-${refreshTick}`)
   const news = useAsync(getNews, 'home-news')
+
+  useEffect(() => {
+    let target = nextGlobalRefreshAt()
+    const id = window.setInterval(() => {
+      if (Date.now() < target) return
+      setRefreshTick((n) => n + 1)
+      target = nextGlobalRefreshAt()
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [])
 
   // Flips the hero from countdown to "live" the second SOTW hits, without a reload.
   const [live, setLive] = useState(isSeasonLive)
@@ -37,8 +56,7 @@ export default function Home() {
     return () => window.clearInterval(id)
   }, [live])
 
-  const topPrize = PRIZES[0]
-  const weeklyPurse = WEEKLY_PRIZES.perWeek.first + WEEKLY_PRIZES.perWeek.second
+  const seasonCash = WEEKLY_CASH * WEEKLY_PRIZES.weeks
 
   return (
     <>
@@ -171,24 +189,26 @@ export default function Home() {
           <div className="prize-lure">
             <div className="prize-lure-copy">
               <div className="section-eyebrow">Season {NEXT_SEASON.number}</div>
-              <div className="prize-lure-pool">${formatNumber(SEASON.prizePool)}</div>
-              <p className="prize-lure-lead">$1,200 to teams via Team Top and weekly sprints.</p>
+              <div className="prize-lure-pool">${WEEKLY_CASH}</div>
+              <p className="prize-lure-lead">
+                Cash to first place every Monday for {SEASON.mapWeeks} weeks, with store credit for second and third.
+              </p>
             </div>
             <ul className="prize-lure-hooks">
+              {WEEKLY_PRIZES.podium.map((p) => (
+                <li key={p.place}>
+                  <span className="prize-lure-k">
+                    {p.place === 1 ? 'First place' : p.place === 2 ? 'Second place' : 'Third place'}
+                  </span>
+                  <strong>
+                    ${p.amount} {p.kind === 'cash' ? 'cash' : 'credit'}
+                  </strong>
+                </li>
+              ))}
               <li>
-                <span className="prize-lure-k">Team Top #1</span>
+                <span className="prize-lure-k">Season totals</span>
                 <strong>
-                  ${topPrize.cash} + ${topPrize.credit}
-                </strong>
-              </li>
-              <li>
-                <span className="prize-lure-k">Every Monday</span>
-                <strong>${weeklyPurse} sprint purse</strong>
-              </li>
-              <li>
-                <span className="prize-lure-k">Map window</span>
-                <strong>
-                  {NEXT_SEASON.sotwShort} → {NEXT_SEASON.eotwShort}
+                  ${formatNumber(seasonCash)} cash · ${formatNumber(SEASON_CREDIT)} credit
                 </strong>
               </li>
             </ul>

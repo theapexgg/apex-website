@@ -8,6 +8,7 @@ import {
   RefreshBadge,
   StatBoard,
   TeamBoard,
+  TrendMark,
   VoteBoard,
 } from '../components/Boards'
 import { Reveal } from '../components/Reveal'
@@ -30,7 +31,6 @@ type SideKey = (typeof SIDE_TABS)[number]['key']
 function TeamPodium({ teams, seasonQs }: { teams: TeamRow[]; seasonQs: string }) {
   if (teams.length < 3) return null
   const ordered = [teams[1], teams[0], teams[2]]
-  const trendGlyph = { up: '\u25B2', down: '\u25BC', flat: '\u2014' } as const
   return (
     <div className="podium">
       {ordered.map((t) => (
@@ -41,12 +41,7 @@ function TeamPodium({ teams, seasonQs }: { teams: TeamRow[]; seasonQs: string })
         >
           <div className="podium-rank">
             #{t.rank}
-            <span
-              className={`trend ${t.trend}`}
-              title={t.trend === 'up' ? 'Moved up' : t.trend === 'down' ? 'Moved down' : 'Unchanged'}
-            >
-              {trendGlyph[t.trend]}
-            </span>
+            <TrendMark trend={t.trend} />
           </div>
           <div className="podium-skin">
             {t.leader ? (
@@ -107,8 +102,8 @@ export default function LeaderboardsPage() {
         <div className="section-eyebrow">Season {season}{isLive ? '' : ' Archive'}</div>
         <h1>Leaderboards</h1>
         <p className="page-sub">
-          Team Top decides the prize pool. Kills and killstreaks are pure bragging rights. Votes pay store
-          credit monthly.
+          Team Top is the live map ranking. Weekly sprints pay the top three every Monday — $150 cash to first, store
+          credit to second and third. Kills and killstreaks are bragging rights. Votes pay store credit monthly.
         </p>
         {seasons.data && <SeasonSwitcher current={seasons.data.current} available={seasons.data.available} />}
       </div>
@@ -119,7 +114,7 @@ export default function LeaderboardsPage() {
             <div className="boards-main">
               <div className="section-head">
                 <div>
-                  <div className="section-eyebrow">$1,200 Prize Pool</div>
+                  <div className="section-eyebrow">Season ranking</div>
                   <div className="section-title">Team Top</div>
                 </div>
                 {isLive ? <RefreshBadge loading={boards.loading} /> : <DataBadge />}

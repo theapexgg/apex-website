@@ -2801,433 +2801,288 @@ a.tp-pillar:hover {
 
 /* ══ Map page ═══════════════════════════════════════════════════════════ */
 
+.map-hero {
+  padding-bottom: 0.35rem;
+}
+
 .map-hero .page-sub.map-hero-sub {
-  max-width: 36rem;
+  max-width: 38rem;
 }
 
-.map-join {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) auto;
-  gap: clamp(1.25rem, 3vw, 2rem);
-  align-items: end;
-  padding: clamp(1.25rem, 2.5vw, 1.75rem);
-  background: var(--bg-raise);
-  clip-path: var(--clip-cta);
-  box-shadow: var(--cf-shadow, 0 14px 36px rgba(0, 0, 0, 0.42));
-}
-
-.map-join-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.75rem;
-}
-
-.map-join-step {
-  display: grid;
-  grid-template-columns: 2.2rem 1fr;
-  gap: 0.75rem;
-  align-items: start;
-}
-
-.map-join-n {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  line-height: 1;
-  color: var(--accent);
-}
-
-.map-join-title {
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: 0.92rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.map-join-detail {
-  margin-top: 0.2rem;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-
-.map-join-cta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  align-items: stretch;
-}
-
-.map-split {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: clamp(1.1rem, 2.5vw, 1.75rem);
-  align-items: start;
-}
-
-.map-panel {
-  padding: clamp(1.2rem, 2.4vw, 1.6rem);
-  background: var(--bg-raise);
-  clip-path: var(--clip-cta);
-  box-shadow: var(--cf-shadow, 0 14px 36px rgba(0, 0, 0, 0.42));
-}
-
-.map-panel .section-head {
-  margin-bottom: 1rem;
-}
-
-.map-realm-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.map-realm-tab {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--text-muted);
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 0.7rem 0.85rem;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
-}
-
-.map-realm-tab.is-active {
-  border-color: var(--gold-dim);
-  color: var(--accent-bright);
-  background: rgba(201, 154, 63, 0.08);
-}
-
-.map-realm-tag {
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 0.45rem;
-}
-
-.map-realm-desc {
-  margin: 0 0 0.9rem;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: var(--text);
-}
-
-.map-score {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.15rem;
-}
-
-.map-score li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.7rem 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.86rem;
-  color: var(--text-muted);
-}
-
-.map-score li:last-child {
-  border-bottom: none;
-}
-
-.map-score strong {
-  font-family: var(--font-head);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text);
-}
-
-.map-purse-head {
-  align-items: end;
-  gap: clamp(1rem, 2.5vw, 1.75rem);
-}
-
-.map-purse-title {
+.map-hero-cta {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.55rem 0.85rem;
-  margin-top: 0.15rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
 }
 
-.map-purse-pool {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 7vw, 4.4rem);
-  line-height: 0.92;
-  background: linear-gradient(180deg, #fffaf0 0%, var(--accent-bright) 30%, var(--accent) 70%, #a89b7e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+/* Weekly podium — three tiers, read at a glance, no click required */
 
-.map-purse-line {
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.map-purse-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-}
-
-.map-purse-pill {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.55rem 0.85rem;
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.map-purse-pill em {
-  font-style: normal;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  letter-spacing: 0;
-  text-transform: none;
-  background: linear-gradient(180deg, #fffaf0 0%, var(--accent-bright) 45%, var(--accent) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.map-miles {
+.map-podium {
   display: grid;
-  gap: 1.1rem;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: clamp(0.75rem, 1.8vw, 1.15rem);
 }
 
-.map-miles-track {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.5rem;
-  isolation: isolate;
+.map-prize {
+  padding: clamp(1.25rem, 2.6vw, 1.75rem);
+  background: var(--bg-raise);
+  clip-path: var(--clip-cta);
+  box-shadow:
+    inset 0 0 0 1px var(--cf-inset, rgba(201, 154, 63, 0.3)),
+    var(--cf-shadow, 0 14px 36px rgba(0, 0, 0, 0.42));
 }
 
-/* Soft season runway behind the tabs */
-.map-miles-track::before {
-  content: '';
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 50%;
-  height: 2px;
-  transform: translateY(-50%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(201, 154, 63, 0.35) 12%,
-    rgba(244, 207, 120, 0.55) 50%,
-    rgba(201, 154, 63, 0.35) 88%,
-    transparent
-  );
-  z-index: 0;
-  pointer-events: none;
-}
-
-.map-mile {
-  appearance: none;
-  position: relative;
-  z-index: 1;
-  overflow: hidden;
-  color: inherit;
-  text-align: left;
-  padding: 1rem 0.75rem;
-  min-height: 4.6rem;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.4rem;
-}
-
-.map-mile.is-active {
-  background: rgba(201, 154, 63, 0.14) !important;
+.map-prize.is-first {
+  background:
+    radial-gradient(ellipse 80% 90% at 10% 0%, rgba(244, 207, 120, 0.14), transparent 60%),
+    var(--bg-raise);
   box-shadow:
     inset 0 0 0 1px rgba(244, 207, 120, 0.55),
-    0 0 22px rgba(244, 207, 120, 0.1),
-    var(--cf-shadow) !important;
+    0 0 34px rgba(244, 207, 120, 0.1),
+    var(--cf-shadow, 0 14px 36px rgba(0, 0, 0, 0.42));
 }
 
-.map-mile.is-active::before {
-  content: '';
-  position: absolute;
-  top: 0.55rem;
-  right: 0.55rem;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--accent-bright);
-  box-shadow: 0 0 8px rgba(244, 207, 120, 0.55);
-  animation: pulse 1.8s ease-in-out infinite;
+.map-prize-place {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
 }
 
-.map-mile--gold.is-active,
-.map-mile.is-finale.is-active {
-  background:
-    radial-gradient(ellipse 90% 120% at 12% 0%, rgba(244, 207, 120, 0.2), transparent 55%),
-    rgba(201, 154, 63, 0.16) !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(244, 207, 120, 0.7),
-    0 0 28px rgba(244, 207, 120, 0.14),
-    var(--cf-shadow) !important;
+.map-prize.is-first .map-prize-place {
+  color: var(--accent);
 }
 
-/* Quiet diagonal shine on Team Top / Finale when active */
-.map-mile--gold.is-active::after,
-.map-mile.is-finale.is-active::after {
-  content: '';
-  position: absolute;
-  top: -30%;
-  left: -45%;
-  width: 38%;
-  height: 160%;
-  background: linear-gradient(
-    105deg,
-    transparent 0%,
-    rgba(244, 207, 120, 0.02) 42%,
-    rgba(244, 207, 120, 0.1) 50%,
-    rgba(244, 207, 120, 0.02) 58%,
-    transparent 100%
-  );
-  transform: skewX(-16deg) translateX(0);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 0;
-  animation: champShine 9s ease-in-out infinite;
+.map-prize-amount {
+  margin: 0.45rem 0 0.3rem;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 4.6vw, 3.1rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--text);
 }
 
-.map-mile.is-active:hover {
-  background: rgba(201, 154, 63, 0.18) !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(244, 207, 120, 0.65),
-    0 0 26px rgba(244, 207, 120, 0.14),
-    var(--cf-shadow-hot) !important;
+.map-prize.is-first .map-prize-amount {
+  font-size: clamp(2.6rem, 6vw, 4rem);
+  color: var(--accent-bright);
 }
 
-.map-mile--gold.is-active:hover,
-.map-mile.is-finale.is-active:hover {
-  background:
-    radial-gradient(ellipse 90% 120% at 12% 0%, rgba(244, 207, 120, 0.24), transparent 55%),
-    rgba(201, 154, 63, 0.2) !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(244, 207, 120, 0.8),
-    0 0 32px rgba(244, 207, 120, 0.18),
-    var(--cf-shadow-hot) !important;
+.map-prize-kind {
+  font-size: 0.95rem;
+  color: var(--text-muted);
 }
 
-.map-mile-k {
-  position: relative;
-  z-index: 1;
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
+.map-prize.is-first .map-prize-kind {
+  color: var(--text);
+}
+
+.map-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.8vw, 1.15rem);
+  margin-top: clamp(0.75rem, 1.8vw, 1.15rem);
+}
+
+.map-total {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1.05rem 1.15rem;
+  background: rgba(201, 154, 63, 0.06);
+  clip-path: var(--clip-sm);
+  box-shadow: inset 0 0 0 1px rgba(201, 154, 63, 0.22);
+}
+
+.map-total-value {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.4rem;
+  letter-spacing: 0.02em;
+  color: var(--accent-bright);
+}
+
+.map-total-label {
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* Sprint schedule — a readable list, not a tab strip */
+
+.map-weeks {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.map-week {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1.05rem clamp(1.1rem, 2.2vw, 1.5rem);
+  background: var(--bg-raise);
+  clip-path: var(--clip-sm);
+  box-shadow: inset 0 0 0 1px var(--cf-inset, rgba(201, 154, 63, 0.24));
+}
+
+.map-week.is-next {
+  background: rgba(201, 154, 63, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(244, 207, 120, 0.5);
+}
+
+.map-week.is-start {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.map-week-tag {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--accent);
 }
 
-.map-mile-v {
-  position: relative;
-  z-index: 1;
+.map-week-title {
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.map-week-range {
+  margin-top: 0.2rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.map-week-payout {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   font-family: var(--font-head);
   font-weight: 600;
   font-size: 1.05rem;
   letter-spacing: 0.02em;
-  color: var(--text);
-}
-
-.map-mile.is-active .map-mile-k {
-  color: var(--accent);
-}
-
-.map-mile.is-active .map-mile-v,
-.map-mile.is-finale .map-mile-v,
-.map-mile--gold .map-mile-v {
   color: var(--accent-bright);
+  white-space: nowrap;
 }
 
-.map-mile-detail {
-  display: flex;
-  justify-content: space-between;
-  gap: 1.5rem;
-  align-items: start;
-  flex-wrap: wrap;
-  padding: clamp(1.2rem, 2.4vw, 1.65rem);
-  animation: mapMileDetailIn 0.35s var(--ease-out, ease-out) both;
-}
-
-@keyframes mapMileDetailIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.map-mile-detail-title {
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: clamp(1.1rem, 2vw, 1.3rem);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.map-mile-detail-meta {
-  margin-top: 0.4rem;
-  font-size: 0.82rem;
+.map-week.is-start .map-week-payout {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.95rem;
   color: var(--text-muted);
 }
 
-.map-mile-detail-lines {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.45rem;
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: clamp(1rem, 1.8vw, 1.15rem);
-  letter-spacing: 0.04em;
-  text-align: right;
-  background: linear-gradient(180deg, #fffaf0 0%, var(--accent-bright) 40%, var(--accent) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.map-week-pill {
+  padding: 0.2rem 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--accent-bright);
+  clip-path: var(--clip-sm);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .map-mile.is-active::before {
-    animation: none;
-  }
-  .map-mile--gold.is-active::after,
-  .map-mile.is-finale.is-active::after {
-    animation: none;
-    opacity: 0;
-  }
-  .map-mile-detail {
-    animation: none;
-  }
+.map-after {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 58ch;
+}
+
+.map-play {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  align-items: start;
+}
+
+.map-scoring {
+  margin: 0;
+  display: grid;
+  gap: 0;
+}
+
+.map-scoring-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.map-scoring-row:last-child {
+  border-bottom: none;
+}
+
+.map-scoring dt {
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.map-scoring dd {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  color: var(--accent-bright);
+  white-space: nowrap;
+}
+
+.map-realms {
+  display: grid;
+  gap: clamp(0.9rem, 2vw, 1.2rem);
+}
+
+.map-realm {
+  padding: clamp(1.15rem, 2.4vw, 1.55rem);
+  background: var(--bg-raise);
+  clip-path: var(--clip-cta);
+  box-shadow:
+    inset 0 0 0 1px var(--cf-inset, rgba(201, 154, 63, 0.34)),
+    var(--cf-shadow, 0 14px 36px rgba(0, 0, 0, 0.42));
+}
+
+.map-realm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.85rem;
+  margin-bottom: 0.6rem;
+}
+
+.map-realm h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+}
+
+.map-realm p {
+  margin: 0 0 0.95rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.map-realm-tag {
+  font-size: 0.88rem;
+  color: var(--text-muted);
 }
 
 .map-changelog {
@@ -3435,14 +3290,11 @@ a.tp-pillar:hover {
   .rank-grid { grid-template-columns: 1fr; }
   .roster { grid-template-columns: 1fr; }
   .event-grid { grid-template-columns: 1fr; }
-  .map-join { grid-template-columns: 1fr; align-items: start; }
-  .map-join-cta { flex-direction: row; flex-wrap: wrap; }
-  .map-split { grid-template-columns: 1fr; }
-  .map-miles-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .map-miles-track::before { display: none; }
-  .map-purse-head { align-items: start; }
-  .map-mile-detail { flex-direction: column; }
-  .map-mile-detail-lines { text-align: left; }
+  .map-podium { grid-template-columns: 1fr; }
+  .map-totals { grid-template-columns: 1fr; }
+  .map-play { grid-template-columns: 1fr; }
+  .map-week { grid-template-columns: 6.5rem minmax(0, 1fr); }
+  .map-week-payout { grid-column: 2; }
   .staff-grid { grid-template-columns: repeat(2, 1fr); }
   .news-item { grid-template-columns: 1fr; gap: 0.5rem; }
   .news-item .ni-arrow { display: none; }
@@ -3457,6 +3309,8 @@ a.tp-pillar:hover {
 @media (max-width: 560px) {
   .staff-grid { grid-template-columns: 1fr 1fr; }
   .board-row { gap: 0.6rem; }
+  .map-week { grid-template-columns: 1fr; gap: 0.5rem; }
+  .map-week-payout { grid-column: 1; }
 }
 
 /* ══ Auth stage (login / register) — ash / iron, no gold ═══════════════ */

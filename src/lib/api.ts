@@ -7,6 +7,7 @@ import type {
   StatRow,
   TeamProfile,
   TeamRow,
+  Trend,
   VoteParty,
   VoteRow,
 } from '../types'
@@ -56,15 +57,17 @@ function mockLeaderboards(): Leaderboards {
     .slice(0, 10)
     .map((p, i) => ({ rank: i + 1, name: p.name, votes: p.monthlyVotes }))
 
+  const sampleTrend = (i: number): Trend => (i % 3 === 1 ? 'up' : i % 3 === 2 ? 'down' : 'flat')
+
   const kills: StatRow[] = PLAYERS.slice()
     .sort((a, b) => b.kills - a.kills)
     .slice(0, 10)
-    .map((p, i) => ({ rank: i + 1, name: p.name, value: p.kills }))
+    .map((p, i) => ({ rank: i + 1, name: p.name, value: p.kills, trend: sampleTrend(i) }))
 
   const killstreaks: StatRow[] = PLAYERS.slice()
     .sort((a, b) => b.bestStreak - a.bestStreak)
     .slice(0, 10)
-    .map((p, i) => ({ rank: i + 1, name: p.name, value: p.bestStreak }))
+    .map((p, i) => ({ rank: i + 1, name: p.name, value: p.bestStreak, trend: sampleTrend(i + 1) }))
 
   return { updatedAt: Date.now(), teams, votes, kills, killstreaks }
 }

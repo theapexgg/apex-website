@@ -542,13 +542,13 @@
 .site-hdr-nav-tools a,
 .site-hdr-nav-auth {
   position: relative;
-  font-family: var(--font-head);
+  font-family: var(--font-body);
   font-style: normal;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 500;
   line-height: 1.2;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--text-muted);
   padding: 1.05rem 0.1rem 1.15rem;
   text-decoration: none;
@@ -654,10 +654,10 @@
   border: 0;
   border-radius: 0;
   color: #fff8eb;
-  font-family: var(--font-head);
+  font-family: var(--font-body);
   font-size: 0.88rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   line-height: 1;
   background-color: #100c08;
   background-image:
@@ -673,11 +673,11 @@
 .hdr-search input::placeholder {
   color: var(--text-muted);
   -webkit-text-fill-color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-family: var(--font-head);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-family: var(--font-body);
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 500;
   opacity: 1;
 }
 .hdr-search input::-moz-placeholder {

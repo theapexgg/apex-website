@@ -1,7 +1,7 @@
 {
   "name": "APEX Network",
   "short_name": "APEX",
-  "description": "Competitive Teams and KitPvP. Prize seasons, hosted in Europe.",
+  "description": "A competitive Teams and KitPvP network. Prize seasons, hosted in Europe. 1.8.9 — play.theapex.gg",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

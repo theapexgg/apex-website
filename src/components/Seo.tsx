@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { SITE_URL } from '../config'
+import { MC_VERSION, SERVER_IP, SITE_URL } from '../config'
 
 export const SITE_NAME = 'APEX Network'
 export const OG_TITLE = 'THE APEX'
@@ -97,8 +97,8 @@ export function usePageMeta(title: string, description?: string, options?: PageM
 
 /** Short social-card copy (Discord/X). Keep aligned with index.html og/twitter description. */
 export const DEFAULT_SHARE_DESCRIPTION =
-  'Competitive Teams and KitPvP. Prize seasons, hosted in Europe.'
+  `A competitive Teams and KitPvP network. Prize seasons, hosted in Europe. ${MC_VERSION} — ${SERVER_IP}`
 
 /** Home document description — keep aligned with index.html name=description. */
 export const DEFAULT_PAGE_DESCRIPTION =
-  'THE APEX — Competitive Teams and KitPvP. Prize seasons, hosted in Europe.'
+  `THE APEX is a competitive Teams and KitPvP network. Prize seasons, hosted in Europe. ${MC_VERSION} — ${SERVER_IP}`

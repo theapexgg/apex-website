@@ -126,6 +126,7 @@ export interface StatRowResponse {
   name: string
   uuid: string
   value: number
+  trend?: Trend
 }
 
 export interface VoteRowResponse {

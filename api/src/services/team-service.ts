@@ -22,44 +22,64 @@ function iso(value: unknown): string | undefined {
   return new Date(value).toISOString()
 }
 
+type RankTrendState = {
+  settledRank: number
+  movedAt: number | null
+}
+
 /**
- * Rank movement for Team Top arrows.
- * Freezes a baseline snapshot for `windowMs` (default 10m), then compares live
- * ranks against that snapshot so ▲/▼ stay visible while the race is on —
- * instead of resetting every leaderboard cache rebuild.
+ * Rank movement arrows for Team Top / kills / killstreaks.
+ * Remembers each entry's last settled rank and keeps ▲/▼ for `windowMs`
+ * after the move is first observed.
  */
-export class TeamTrendTracker {
-  private baseline = new Map<string, number>()
-  private baselineAt = 0
+export class RankTrendTracker {
+  private readonly state = new Map<string, RankTrendState>()
 
   constructor(private readonly windowMs: number) {}
 
-  apply(rows: Array<{ tag: string; rank: number }>): Map<string, Trend> {
-    const now = Date.now()
+  apply(rows: Array<{ key: string; rank: number }>, now = Date.now()): Map<string, Trend> {
     const normalized = rows
       .map((row) => ({
-        key: row.tag.trim().toLowerCase(),
+        key: row.key.trim().toLowerCase(),
         rank: row.rank,
       }))
       .filter((row) => row.key.length > 0)
 
-    const seedBaseline = () => {
-      this.baseline = new Map(normalized.map((row) => [row.key, row.rank]))
-      this.baselineAt = now
-    }
-
-    if (this.baseline.size === 0 || now - this.baselineAt >= this.windowMs) {
-      seedBaseline()
-      return new Map(normalized.map((row) => [row.key, 'flat' as Trend]))
-    }
-
+    const seen = new Set<string>()
     const trends = new Map<string, Trend>()
+
     for (const row of normalized) {
-      const before = this.baseline.get(row.key)
-      const trend: Trend =
-        before === undefined ? 'flat' : row.rank < before ? 'up' : row.rank > before ? 'down' : 'flat'
-      trends.set(row.key, trend)
+      seen.add(row.key)
+      const current = this.state.get(row.key)
+
+      if (!current) {
+        this.state.set(row.key, { settledRank: row.rank, movedAt: null })
+        trends.set(row.key, 'flat')
+        continue
+      }
+
+      if (row.rank === current.settledRank) {
+        current.movedAt = null
+        trends.set(row.key, 'flat')
+        continue
+      }
+
+      if (current.movedAt === null) current.movedAt = now
+
+      if (now - current.movedAt >= this.windowMs) {
+        current.settledRank = row.rank
+        current.movedAt = null
+        trends.set(row.key, 'flat')
+        continue
+      }
+
+      trends.set(row.key, row.rank < current.settledRank ? 'up' : 'down')
     }
+
+    for (const key of this.state.keys()) {
+      if (!seen.has(key)) this.state.delete(key)
+    }
+
     return trends
   }
 }

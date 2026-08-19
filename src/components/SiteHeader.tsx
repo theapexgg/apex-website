@@ -161,8 +161,8 @@ export function SiteHeader({ onToggleDrawer, drawerOpen }: { onToggleDrawer: () 
   }
 
   const announcement = isSeasonLive()
-    ? `Season ${NEXT_SEASON.number} · $1,200 Prize Pool`
-    : `Season ${NEXT_SEASON.number} · $1,200 · ${NEXT_SEASON.sotwShort}`
+    ? `Season ${NEXT_SEASON.number} · $150 cash weekly · Top 3 paid`
+    : `Season ${NEXT_SEASON.number} · $150 cash weekly · ${NEXT_SEASON.sotwShort}`
 
   const indicatorStyle = {
     '--x': `${indicator.x}px`,

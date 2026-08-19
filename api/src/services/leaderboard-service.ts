@@ -5,7 +5,7 @@ import type { NetworkCoreRepository } from '../repositories/networkcore-reposito
 import type { PlayerRepository } from '../repositories/player-repository.js'
 import type { TeamRepository } from '../repositories/team-repository.js'
 import type { PublicPlayerDocument } from '../types.js'
-import { TeamService, TeamTrendTracker } from './team-service.js'
+import { RankTrendTracker, TeamService } from './team-service.js'
 
 const metricFields: Record<string, keyof PublicPlayerDocument> = {
   kills: 'kills',
@@ -20,9 +20,23 @@ function valueOf(doc: PublicPlayerDocument, field: keyof PublicPlayerDocument): 
   return typeof value === 'number' && Number.isFinite(value) ? value : 0
 }
 
+function paintTrends<T extends { rank: number }>(
+  tracker: RankTrendTracker,
+  rows: T[],
+  keyOf: (row: T) => string,
+): Array<T & { trend: 'up' | 'down' | 'flat' }> {
+  const trendMap = tracker.apply(rows.map((row) => ({ key: keyOf(row), rank: row.rank })))
+  return rows.map((row) => ({
+    ...row,
+    trend: trendMap.get(keyOf(row).trim().toLowerCase()) || 'flat',
+  }))
+}
+
 export class LeaderboardService {
   private readonly cache = new AsyncCache<unknown>(config.cacheMaxEntries)
-  private readonly trends = new TeamTrendTracker(config.trendWindowMs)
+  private readonly teamTrends = new RankTrendTracker(config.trendWindowMs)
+  private readonly killTrends = new RankTrendTracker(config.trendWindowMs)
+  private readonly streakTrends = new RankTrendTracker(config.trendWindowMs)
 
   constructor(
     private readonly players: PlayerRepository,
@@ -65,35 +79,32 @@ export class LeaderboardService {
 
     const field = metricFields[metric]
     if (!field) return null
-    return this.cache.get(`board:${metric}:${limit}`, config.leaderboardCacheMs, async () => {
+    const payload = (await this.cache.get(`board:${metric}:${limit}`, config.leaderboardCacheMs, async () => {
       const docs = await this.players.topBy(field, limit)
       return {
         metric,
         updatedAt: Date.now(),
         rows: docs.map((doc, index) => ({ rank: index + 1, name: doc.name || doc._id, uuid: doc._id, value: valueOf(doc, field) })),
       }
-    }) as Promise<MetricBoardResponse>
+    })) as MetricBoardResponse
+    if (metric === 'kills') {
+      return { ...payload, rows: paintTrends(this.killTrends, payload.rows, (row) => row.uuid || row.name) }
+    }
+    if (metric === 'killstreaks') {
+      return { ...payload, rows: paintTrends(this.streakTrends, payload.rows, (row) => row.uuid || row.name) }
+    }
+    return payload
   }
 
   async all(): Promise<LeaderboardsResponse> {
-    return this.cache.get('boards:all', config.leaderboardCacheMs, async () => {
+    const payload = (await this.cache.get('boards:all', config.leaderboardCacheMs, async () => {
       const [killsDocs, streakDocs, teams, votes] = await Promise.all([
         this.players.topBy('kills', 10),
         this.players.topBy('bestStreak', 10),
         this.teams.top(10),
         this.players.monthlyVotes(),
       ])
-      const rankedTeams = teams.map((team, index) => ({
-        tag: (team.tag || team.name || team._id || '').toString(),
-        rank: index + 1,
-      }))
-      const trendMap = this.trends.apply(rankedTeams)
-      const teamRows = await Promise.all(
-        teams.map((team, index) => {
-          const key = (team.tag || team.name || team._id || '').toString().trim().toLowerCase()
-          return this.teamService.row(team, index + 1, trendMap.get(key) || 'flat')
-        }),
-      )
+      const teamRows = await Promise.all(teams.map((team, index) => this.teamService.row(team, index + 1, 'flat')))
       const voteRows = Object.entries(votes?.players || {})
         .map(([uuid, entry]) => ({ uuid, name: entry.name || uuid, votes: Math.max(0, Math.trunc(entry.count || 0)) }))
         .filter((entry) => entry.votes > 0)
@@ -107,6 +118,13 @@ export class LeaderboardService {
         kills: killsDocs.map((doc, index) => ({ rank: index + 1, name: doc.name || doc._id, uuid: doc._id, value: valueOf(doc, 'kills') })),
         killstreaks: streakDocs.map((doc, index) => ({ rank: index + 1, name: doc.name || doc._id, uuid: doc._id, value: valueOf(doc, 'bestStreak') })),
       }
-    }) as Promise<LeaderboardsResponse>
+    })) as LeaderboardsResponse
+
+    return {
+      ...payload,
+      teams: paintTrends(this.teamTrends, payload.teams, (team) => team.tag),
+      kills: paintTrends(this.killTrends, payload.kills, (row) => row.uuid || row.name),
+      killstreaks: paintTrends(this.streakTrends, payload.killstreaks, (row) => row.uuid || row.name),
+    }
   }
 }

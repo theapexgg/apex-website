@@ -9,6 +9,9 @@ export const SITE_URL = 'https://www.theapex.gg'
 /** Minecraft join address (also used in titles & social cards). */
 export const SERVER_IP = 'play.theapex.gg'
 
+/** Java client version the network is built for. */
+export const MC_VERSION = '1.8.9'
+
 export const DISCORD_URL = 'https://discord.gg/theapex'
 
 /** Discord guild id — used for live presence count in the header widget. */
@@ -62,8 +65,8 @@ export const NEXT_SEASON = {
   /** Compact label for the top announcement bar. */
   sotwShort: 'Aug 21',
   /**
-   * End of map — last sprint Monday + Team Top cashout.
-   * 4 weeks from SOTW (Fri Aug 21) lands on Mon Sep 21.
+   * Last weekly payout (Mon Sep 21). Map stays up after this;
+   * season reset follows shortly — not a cashout date.
    */
   eotw: new Date('2026-09-21T00:00:00+02:00'),
   eotwLabel: 'Monday, September 21',
@@ -101,14 +104,14 @@ export const VOTE_SITES: VoteSite[] = [
  */
 export const LISTING_COPY = {
   title: 'THE APEX | Competitive Teams & KitPvP',
-  motd: 'APEX ┃ Competitive KitPvP » Season 3 · $1,200 Prize Pool — Aug 21',
+  motd: 'APEX ┃ Competitive KitPvP » Season 3 · $150 / week + $600 credit — Aug 21',
   website: SITE_URL,
   ip: SERVER_IP,
   discord: DISCORD_URL,
   tags: ['KitPvP', 'PvP', 'Competitive', 'Teams', 'Europe'],
   /** Full description — Season 3, Teams (not Clans). */
   description: [
-    'THE APEX — Competitive Teams and KitPvP. Prize seasons, hosted in Europe.',
+    'THE APEX is a competitive Teams and KitPvP network. Prize seasons, hosted in Europe. 1.8.9 — play.theapex.gg',
     '',
     'Season 3 opens Friday, August 21 at 20:00 CEST.',
     '',
@@ -120,11 +123,12 @@ export const LISTING_COPY = {
     '• Combat tag: 15 seconds',
     '• 4 outposts · 4 daily KoTHs',
     '',
-    'PRIZE POOL — $1,200',
-    'Team Top 1 — $200 + $150 store credit',
-    'Team Top 2 — $75 + $100 store credit',
-    'Team Top 3 — $25 + $50 store credit',
-    'Weekly sprints — $110 / $40 to top two teams each week (4 weeks)',
+    'WEEKLY SPRINTS — paid every Monday (4 weeks)',
+    '  #1 — $150 USD',
+    '  #2 — $100 store credit',
+    '  #3 — $50 store credit',
+    'Store credit totals $600 across the season.',
+    'After the last weekly payout (Sep 21) the map stays up. Season reset shortly after.',
     '',
     'IP: play.theapex.gg',
     'Website: https://www.theapex.gg',
@@ -132,7 +136,7 @@ export const LISTING_COPY = {
   ].join('\n'),
   /** Shorter blurb for sites with tight character limits. */
   shortDescription:
-    'THE APEX — Competitive Teams and KitPvP. Prize seasons, hosted in Europe. Season 3 — Aug 21. play.theapex.gg',
+    'THE APEX is a competitive Teams and KitPvP network. Prize seasons, hosted in Europe. 1.8.9 — play.theapex.gg. Season 3 — Aug 21.',
 }
 
 /** Monthly voter rewards, rank 1 → 3. */
@@ -145,23 +149,34 @@ export const VOTE_REWARDS = [
 /** Network-wide vote party goal — matches ApexCore `vote.party-goal`. */
 export const VOTE_PARTY_GOAL = 50
 
-/** End-of-map Team Top payouts. Cash + store credit per placement. */
-export const PRIZES = [
-  { place: 'Team Top 1', cash: 200, credit: 150 },
-  { place: 'Team Top 2', cash: 75, credit: 100 },
-  { place: 'Team Top 3', cash: 25, credit: 50 },
-]
-
-/** Weekly sprint payouts — the rest of the $1,200 pool beyond end-of-map. #1 PayPal, #2 store credit. */
+/**
+ * Weekly sprint podium, paid every Monday.
+ * #1 is cash (USD); #2 and #3 are store credit.
+ */
 export const WEEKLY_PRIZES = {
   weeks: 4,
-  perWeek: { first: 110, second: 40 },
-}
+  podium: [
+    { place: 1, amount: 150, kind: 'cash' },
+    { place: 2, amount: 100, kind: 'credit' },
+    { place: 3, amount: 50, kind: 'credit' },
+  ],
+} as const
+
+/** Cash to #1 each Monday. */
+export const WEEKLY_CASH = WEEKLY_PRIZES.podium[0].amount
+
+/** Store credit per week across #2 and #3 — $600 over the season. */
+export const WEEKLY_CREDIT = WEEKLY_PRIZES.podium
+  .filter((p) => p.kind === 'credit')
+  .reduce((sum, p) => sum + p.amount, 0)
+
+/** Store credit paid throughout the season — not an end-of-map cashout. */
+export const SEASON_CREDIT = WEEKLY_CREDIT * WEEKLY_PRIZES.weeks
 
 /**
  * Season 3 sprint windows. Points reset Monday 00:00 CEST.
  * Soft-start from SOTW Friday — first crown is the following Monday after a full race week.
- * Each row’s `payout` is when that week’s $110 / $40 is paid.
+ * Each row’s `payoutIso` is when that week’s podium is paid.
  */
 export const SPRINT_SCHEDULE = [
   {
@@ -170,7 +185,6 @@ export const SPRINT_SCHEDULE = [
     date: 'Aug 31',
     range: 'Aug 21 – Aug 30',
     payoutIso: '2026-08-31',
-    final: false,
   },
   {
     week: 2,
@@ -178,7 +192,6 @@ export const SPRINT_SCHEDULE = [
     date: 'Sep 7',
     range: 'Aug 31 – Sep 6',
     payoutIso: '2026-09-07',
-    final: false,
   },
   {
     week: 3,
@@ -186,7 +199,6 @@ export const SPRINT_SCHEDULE = [
     date: 'Sep 14',
     range: 'Sep 7 – Sep 13',
     payoutIso: '2026-09-14',
-    final: false,
   },
   {
     week: 4,
@@ -194,7 +206,6 @@ export const SPRINT_SCHEDULE = [
     date: 'Sep 21',
     range: 'Sep 14 – Sep 20',
     payoutIso: '2026-09-21',
-    final: true,
   },
 ] as const
 
@@ -210,8 +221,8 @@ export const REALMS: Realm[] = [
   {
     name: 'TEAMS',
     tagline: 'Season map',
-    description: 'Competitive Teams — the 4-week prize map. 8-man, kills + objectives, Team Top takes the pool.',
-    facts: ['4 Week Map', '8 Man Teams', 'KoTH & Outposts', 'Prize Payouts'],
+    description: 'Competitive Teams — the prize map. 8-man rosters, kills and objectives, top three paid every Monday.',
+    facts: ['4 Week Sprints', '8 Man Teams', '$150 cash weekly', '$600 credit'],
   },
   {
     name: 'CLASH',

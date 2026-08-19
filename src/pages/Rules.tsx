@@ -54,7 +54,7 @@ const SECTIONS: RuleSection[] = [
         body: 'Offensive or impersonating team names / tags get force-renamed. Repeat = punish.',
       },
     ],
-    warn: `Team Top payouts require a clean roster. Members banned for cheating or boosting during the map can knock the team out of prize eligibility.`,
+    warn: `Prize payouts require a clean roster. Members banned for cheating or boosting during the map can knock the team out of prize eligibility.`,
   },
   {
     id: 'combat',

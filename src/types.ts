@@ -32,6 +32,7 @@ export interface StatRow {
   name: string
   uuid?: string
   value: number
+  trend?: Trend
 }
 
 export interface Leaderboards {
