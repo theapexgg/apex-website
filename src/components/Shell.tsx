@@ -11,6 +11,7 @@ const NAV = [
   { to: '/vote', label: 'Vote' },
   { to: '/news', label: 'News' },
   { to: '/map', label: 'Map' },
+  { to: '/payouts', label: 'Payouts' },
   { to: '/rules', label: 'Rules' },
 ]
 
@@ -75,6 +76,7 @@ function Footer() {
             <Link to="/leaderboards">Leaderboards</Link>
             <Link to="/players">Players</Link>
             <Link to="/map">Map</Link>
+            <Link to="/payouts">Payouts</Link>
             <Link to="/news">News</Link>
           </div>
           <div className="footer-col">

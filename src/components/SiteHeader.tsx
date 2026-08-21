@@ -19,6 +19,7 @@ const NAV = [
   { to: '/vote', label: 'Vote' },
   { to: '/news', label: 'News' },
   { to: '/map', label: 'Map' },
+  { to: '/payouts', label: 'Payouts' },
   { to: '/rules', label: 'Rules' },
 ]
 

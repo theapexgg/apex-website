@@ -17,7 +17,6 @@ import {
   isSeasonLive,
   NEXT_SEASON,
   REALMS,
-  SEASON,
   SEASON_CREDIT,
   WEEKLY_CASH,
   WEEKLY_PRIZES,
@@ -191,7 +190,8 @@ export default function Home() {
               <div className="section-eyebrow">Season {NEXT_SEASON.number}</div>
               <div className="prize-lure-pool">${WEEKLY_CASH}</div>
               <p className="prize-lure-lead">
-                Cash to first place every Monday for {SEASON.mapWeeks} weeks, with store credit for second and third.
+                Cash to first place every Monday on the Prize map. OP stays online between seasons and pays store credit
+                so grind can catch buy.
               </p>
             </div>
             <ul className="prize-lure-hooks">
@@ -212,8 +212,8 @@ export default function Home() {
                 </strong>
               </li>
             </ul>
-            <Link className="btn btn-gold prize-lure-cta" to="/map#payouts">
-              Full payouts &amp; milestones
+            <Link className="btn btn-gold prize-lure-cta" to="/payouts">
+              Full payouts &amp; realms
             </Link>
           </div>
         </Reveal>
@@ -225,13 +225,13 @@ export default function Home() {
           <div className="section-head">
             <div>
               <div className="section-eyebrow">Realms</div>
-              <div className="section-title">Teams &amp; Clash</div>
+              <div className="section-title">Teams &amp; OP</div>
               <p className="section-sub">
-                Competitive Teams is the prize map. KitPvP is Clash — warm up without touching Team Top.
+                Prize map for IRL cash. OP stays online between seasons and pays store credit so grind can catch buy.
               </p>
             </div>
-            <Link className="view-all" to="/map">
-              Map Details &rarr;
+            <Link className="view-all" to="/payouts">
+              Payouts &rarr;
             </Link>
           </div>
           <div className="realms-grid">

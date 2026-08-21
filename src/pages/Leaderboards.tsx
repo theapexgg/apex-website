@@ -102,8 +102,8 @@ export default function LeaderboardsPage() {
         <div className="section-eyebrow">Season {season}{isLive ? '' : ' Archive'}</div>
         <h1>Leaderboards</h1>
         <p className="page-sub">
-          Team Top is the live map ranking. Weekly sprints pay the top three every Monday — $150 cash to first, store
-          credit to second and third. Kills and killstreaks are bragging rights. Votes pay store credit monthly.
+          Team Top on the Prize map is the live ranking. Weekly sprints pay the top three every Monday — $150 cash to
+          first, store credit to second and third. The OP realm pays store credit only. Votes pay store credit monthly.
         </p>
         {seasons.data && <SeasonSwitcher current={seasons.data.current} available={seasons.data.available} />}
       </div>

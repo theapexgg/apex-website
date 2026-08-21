@@ -65,8 +65,8 @@ export const NEXT_SEASON = {
   /** Compact label for the top announcement bar. */
   sotwShort: 'Aug 21',
   /**
-   * Last weekly payout (Mon Sep 21). Map stays up after this;
-   * season reset follows shortly — not a cashout date.
+   * Last weekly payout (Mon Sep 21). Prize map stays up briefly after this;
+   * OP realm stays online between seasons. Prize map resets for the next season.
    */
   eotw: new Date('2026-09-21T00:00:00+02:00'),
   eotwLabel: 'Monday, September 21',
@@ -128,7 +128,12 @@ export const LISTING_COPY = {
     '  #2 — $100 store credit',
     '  #3 — $50 store credit',
     'Store credit totals $600 across the season.',
-    'After the last weekly payout (Sep 21) the map stays up. Season reset shortly after.',
+    'After the last weekly payout (Sep 21) the prize map resets for the next season. OP stays online between maps.',
+    '',
+    'OP REALM — always online',
+    '• Fun OP KitPvP',
+    '• Top Team pays store credit (no IRL cash)',
+    '• Grind credit → store power → compete on Prize',
     '',
     'IP: play.theapex.gg',
     'Website: https://www.theapex.gg',
@@ -216,18 +221,34 @@ export interface Realm {
   facts: string[]
 }
 
-/** TODO(launch): tune realm copy/facts to match live Teams & Clash rulesets. */
+/**
+ * Network realms. Prize map cycles every ~4 weeks; OP stays online between seasons
+ * so there is always somewhere to fight — and a store-credit path onto Prize.
+ */
 export const REALMS: Realm[] = [
   {
     name: 'TEAMS',
-    tagline: 'Season map',
-    description: 'Competitive Teams — the prize map. 8-man rosters, kills and objectives, top three paid every Monday.',
-    facts: ['4 Week Sprints', '8 Man Teams', '$150 cash weekly', '$600 credit'],
+    tagline: 'Prize map',
+    description:
+      'Competitive Teams — the IRL payout map. 8-man rosters, kills and objectives, top three paid every Monday for four weeks.',
+    facts: ['4 Week Sprints', '8 Man Teams', '$150 cash weekly', 'Real stakes'],
   },
   {
-    name: 'CLASH',
-    tagline: 'KitPvP',
-    description: 'KitPvP arenas. Duels and FFA between map fights. Separate stats — nothing here hits Team Top.',
-    facts: ['Instant Action', 'Duels & FFA', 'No Point Risk', 'Practice Kits'],
+    name: 'OP',
+    tagline: 'Always online',
+    description:
+      'Fun OP KitPvP that never goes down when the prize map resets. Top Team pays store credit — grind your way to ranks and keys, then show up on Prize.',
+    facts: ['Always online', 'OP loadouts', 'Top Team credit', 'No IRL cash'],
   },
 ]
+
+/**
+ * OP realm Top Team — store credit only (no IRL cash).
+ * Amounts stay generous; tune when the realm goes live.
+ */
+export const OP_TOP_TEAM = {
+  payout: 'Store credit',
+  cadence: 'Weekly Top Team',
+  blurb:
+    'Finish high on OP Team Top and earn store credit. Use it for ranks, keys, and gear so your clan can compete on the Prize map — even if you never open your wallet.',
+} as const

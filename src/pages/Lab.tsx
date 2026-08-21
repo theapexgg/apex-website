@@ -227,7 +227,7 @@ export default function Lab() {
               <div className="clip-sec-head">
                 <div>
                   <p className="clip-eyebrow">The Network</p>
-                  <h4>Teams &amp; Clash</h4>
+                  <h4>Teams &amp; OP</h4>
                 </div>
                 <span className="clip-more">Map Details →</span>
               </div>

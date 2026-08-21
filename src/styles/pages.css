@@ -2880,6 +2880,134 @@ a.tp-pillar:hover {
   color: var(--text);
 }
 
+/* /payouts — two realm tracks */
+
+.payout-tracks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(0.85rem, 2vw, 1.25rem);
+}
+
+.payout-track {
+  padding: clamp(1.35rem, 2.8vw, 1.85rem);
+  background: var(--bg-raise);
+  clip-path: var(--clip-cta);
+  box-shadow:
+    inset 0 0 0 1px var(--cf-inset, rgba(201, 154, 63, 0.3)),
+    var(--cf-shadow, 0 14px 36px rgba(0, 0, 0, 0.42));
+}
+
+.payout-track.is-prize {
+  background:
+    radial-gradient(ellipse 80% 90% at 10% 0%, rgba(244, 207, 120, 0.12), transparent 60%),
+    var(--bg-raise);
+  box-shadow:
+    inset 0 0 0 1px rgba(244, 207, 120, 0.5),
+    0 0 28px rgba(244, 207, 120, 0.08),
+    var(--cf-shadow, 0 14px 36px rgba(0, 0, 0, 0.42));
+}
+
+.payout-track-tag {
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.payout-track-title {
+  margin: 0.45rem 0 0.55rem;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.payout-track-lead {
+  margin: 0 0 1.1rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.payout-track-lead strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.payout-track-facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.payout-track-facts li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.payout-track-facts li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.35rem;
+  height: 0.35rem;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.payout-op-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.8vw, 1.15rem);
+}
+
+.payout-op-card {
+  padding: 1.15rem 1.2rem;
+  background: rgba(201, 154, 63, 0.06);
+  clip-path: var(--clip-sm);
+  box-shadow: inset 0 0 0 1px rgba(201, 154, 63, 0.22);
+}
+
+.payout-op-label {
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.payout-op-value {
+  margin: 0.4rem 0 0.55rem;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.45rem;
+  letter-spacing: 0.02em;
+  color: var(--accent-bright);
+}
+
+.payout-op-card p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.payout-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
 .map-totals {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3292,6 +3420,8 @@ a.tp-pillar:hover {
   .event-grid { grid-template-columns: 1fr; }
   .map-podium { grid-template-columns: 1fr; }
   .map-totals { grid-template-columns: 1fr; }
+  .payout-tracks { grid-template-columns: 1fr; }
+  .payout-op-grid { grid-template-columns: 1fr; }
   .map-play { grid-template-columns: 1fr; }
   .map-week { grid-template-columns: 6.5rem minmax(0, 1fr); }
   .map-week-payout { grid-column: 2; }

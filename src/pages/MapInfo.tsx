@@ -20,11 +20,14 @@ import { formatNumber } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
 const SCORING = [
-  { label: 'Kill', value: '+5 points' },
-  { label: 'Death', value: '−5 points' },
-  { label: 'KoTH', value: '4 per day' },
-  { label: 'Hardpoint', value: '6 per day' },
-  { label: 'Outposts', value: '4 corners' },
+  { label: 'Kill', value: '+1' },
+  { label: 'Death', value: '−5' },
+  { label: 'KoTH', value: '6 a day' },
+  { label: 'Hardpoint', value: '5 a day' },
+  { label: 'Outposts', value: '5 on the map' },
+  { label: 'Target', value: '150' },
+  { label: 'Bloodbath', value: 'rotates with Target' },
+  { label: 'Minigames', value: '200 on win' },
   { label: 'Sprint reset', value: 'Monday 00:00' },
 ]
 
@@ -59,8 +62,8 @@ export default function MapInfo() {
         <div className="section-eyebrow">Season {NEXT_SEASON.number} · Teams</div>
         <h1>The Map</h1>
         <p className="page-sub map-hero-sub">
-          Four sprint weeks. The top three teams get paid every Monday — ${WEEKLY_CASH} cash to first place, store
-          credit to second and third.
+          Four sprint weeks on the Prize map. Top three paid every Monday — ${WEEKLY_CASH} cash to first, store credit
+          to second and third. OP stays online when this map resets.
         </p>
         <div className="map-hero-cta">
           <IpBox />
@@ -78,7 +81,8 @@ export default function MapInfo() {
               <div className="section-title">Every Monday</div>
               <p className="section-sub">
                 Sprint points reset Monday at 00:00 CEST. Whoever leads when the week closes gets paid — no season-long
-                waiting.
+                waiting. Full realm split (Prize vs OP) lives on{' '}
+                <Link to="/payouts">/payouts</Link>.
               </p>
             </div>
           </div>
@@ -144,8 +148,9 @@ export default function MapInfo() {
           </ol>
 
           <p className="map-after">
-            Week {lastSprint.week} is the last payout. The map keeps running after that — a season reset follows shortly
-            after.
+            Week {lastSprint.week} is the last Prize payout. The prize map winds down and resets for the next season —
+            OP stays online the whole time. See{' '}
+            <Link to="/payouts">payouts</Link> for both tracks.
           </p>
         </Reveal>
       </section>

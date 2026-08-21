@@ -13,6 +13,7 @@ const Players = lazy(() => import('./pages/Players'))
 const PlayerProfilePage = lazy(() => import('./pages/PlayerProfile'))
 const TeamProfilePage = lazy(() => import('./pages/TeamProfile'))
 const MapInfo = lazy(() => import('./pages/MapInfo'))
+const Payouts = lazy(() => import('./pages/Payouts'))
 const Staff = lazy(() => import('./pages/Staff'))
 const Legal = lazy(() => import('./pages/Legal'))
 const Lab = lazy(() => import('./pages/Lab'))
@@ -42,6 +43,7 @@ export default function App() {
                 <Route path="players/:name" element={<PlayerProfilePage />} />
                 <Route path="teams/:tag" element={<TeamProfilePage />} />
                 <Route path="map" element={<MapInfo />} />
+                <Route path="payouts" element={<Payouts />} />
                 <Route path="staff" element={<Staff />} />
                 <Route path="login" element={<Login />} />
                 <Route path="register" element={<Register />} />
