@@ -42,7 +42,7 @@ const PRIVACY = {
     },
     {
       h: '3. Third Parties',
-      p: 'Payments are processed by our store provider (e.g. Tebex) — we never see full payment details. Skin images are served by public avatar services from your public Minecraft profile. Discord linking stores only your Discord ID against your Minecraft UUID, with your consent, to deliver rewards.',
+      p: 'Payments are processed by our store provider (e.g. Tebex) — we never see full payment details. Skin images are served by MCStats from your public Minecraft profile. Discord linking stores only your Discord ID against your Minecraft UUID, with your consent, to deliver rewards.',
     },
     {
       h: '4. Retention & Removal',

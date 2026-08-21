@@ -118,8 +118,9 @@ export class TeamService {
         deaths: intValue(team.deaths),
         kothWins: intValue(team.kothWins),
         maxMembers: intValue(team.maxMembers) || 8,
-        members: members.map(({ name: memberName, role }) => ({
+        members: members.map(({ name: memberName, uuid, role }) => ({
           name: memberName,
+          uuid,
           role: role === 'RECRUIT' ? 'MEMBER' : role,
         })),
         rank: await this.teams.rank(numberValue(team.points)),
@@ -167,6 +168,7 @@ export class TeamService {
       points: Math.round(numberValue(team.points)),
       trend,
       ...(leader ? { leader } : {}),
+      ...(leaderUuid ? { leaderUuid } : {}),
       membersPreview,
     }
   }

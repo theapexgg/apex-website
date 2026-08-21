@@ -87,9 +87,10 @@ export function TrendMark({ trend, className = '' }: { trend: Trend; className?:
   )
 }
 
-/** #1 spotlight with a bust render (head + torso) — the podium treatment for player boards. */
+/** #1 spotlight with a full-body render — the podium treatment for player boards. */
 function PlayerChampion({
   name,
+  uuid,
   value,
   unit,
   label,
@@ -98,6 +99,7 @@ function PlayerChampion({
   seasonQs = '',
 }: {
   name: string
+  uuid?: string
   value: number
   unit: string
   /** Eyebrow copy, e.g. "Most Votes" / "Most Kills" */
@@ -112,7 +114,7 @@ function PlayerChampion({
         1
       </span>
       <div className="champ-skin">
-        <img src={skinBust3dUrl(name, 160)} alt={`${name} skin`} width="80" height="80" loading="lazy" />
+        <img src={skinBust3dUrl(uuid || name, 160)} alt={`${name} skin`} width="80" height="80" loading="lazy" />
       </div>
       <div className="champ-id">
         <div className="champ-eyebrow">
@@ -132,7 +134,7 @@ function PlayerChampion({
   )
 }
 
-/** #1 spotlight for the team board — 3D leader head when known, tag emblem otherwise. */
+/** #1 spotlight for the team board — full-body leader skin when known, tag emblem otherwise. */
 function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: string }) {
   return (
     <Link className="champ champ--team" to={`/teams/${encodeURIComponent(team.tag)}${seasonQs}`}>
@@ -142,7 +144,7 @@ function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: strin
       <div className="champ-skin champ-skin--head">
         {team.leader ? (
           <img
-            src={skinBust3dUrl(team.leader, 140)}
+            src={skinBust3dUrl(team.leaderUuid || team.leader, 140)}
             alt={`${team.leader} skin`}
             width="76"
             height="76"
@@ -206,7 +208,7 @@ export function TeamBoard({
           {t.leader ? (
             <img
               className="skin-head"
-              src={skinHeadUrl(t.leader)}
+              src={skinHeadUrl(t.leaderUuid || t.leader)}
               alt=""
               width="28"
               height="28"
@@ -276,6 +278,7 @@ export function VoteBoard({
       {useSpotlight && (
         <PlayerChampion
           name={first.name}
+          uuid={first.uuid}
           value={first.votes}
           unit="Votes"
           label="Most Votes"
@@ -331,6 +334,7 @@ export function StatBoard({
       {useSpotlight && (
         <PlayerChampion
           name={first.name}
+          uuid={first.uuid}
           value={first.value}
           unit={unit}
           label={unit === 'Best Streak' ? 'Most Streak' : `Most ${unit}`}
@@ -349,7 +353,7 @@ export function StatBoard({
             {r.rank}
             <TrendMark trend={r.trend ?? 'flat'} />
           </div>
-          <img className="skin-head" src={skinHeadUrl(r.name)} alt="" width="28" height="28" loading="lazy" />
+          <img className="skin-head" src={skinHeadUrl(r.uuid || r.name)} alt="" width="28" height="28" loading="lazy" />
           <div className="board-name">{r.name}</div>
           <div className="board-value">
             {formatNumber(r.value)}

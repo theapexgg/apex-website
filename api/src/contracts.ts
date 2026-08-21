@@ -75,6 +75,7 @@ export interface PlayerProfileResponse {
 
 export interface TeamMemberResponse {
   name: string
+  uuid?: string
   role: string
 }
 
@@ -118,6 +119,8 @@ export interface TeamRowResponse {
   points: number
   trend: Trend
   leader?: string
+  /** Mojang UUID for the leader — preferred for skin renders. */
+  leaderUuid?: string
   membersPreview: string[]
 }
 

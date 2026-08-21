@@ -44,7 +44,7 @@ export default function Staff() {
                 >
                   <div className="staff-skin">
                     <img
-                      src={skinBust3dUrl(s.name, 220)}
+                      src={skinBust3dUrl(s.uuid || s.name, 220)}
                       alt={`${s.name} skin`}
                       width="140"
                       height="140"

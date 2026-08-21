@@ -214,6 +214,7 @@ export class SeasonService {
       const tag = text(row.tag) || name
       const memberCount = intValue(row.memberCount) || (Array.isArray(row.members) ? row.members.length : 0)
       const leader = text(row.leaderName)
+      const leaderUuid = text(row.leaderUuid)
       return {
         rank: intValue(row.rank) || index + 1,
         name,
@@ -223,6 +224,7 @@ export class SeasonService {
         points: Math.round(numberValue(row.points)),
         trend: 'flat' as const,
         ...(leader ? { leader } : {}),
+        ...(leaderUuid ? { leaderUuid } : {}),
         membersPreview: Array.isArray(row.members)
           ? row.members
               .map((m) => text((m as Record<string, unknown>).name))

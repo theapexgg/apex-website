@@ -9,6 +9,7 @@ export interface TeamRow {
   points: number
   trend: Trend
   leader?: string
+  leaderUuid?: string
   membersPreview?: string[]
 }
 
@@ -117,6 +118,7 @@ export interface PlayerProfile {
 
 export interface TeamMember {
   name: string
+  uuid?: string
   role: 'LEADER' | 'CAPTAIN' | 'MEMBER' | 'RECRUIT'
 }
 
@@ -152,6 +154,8 @@ export interface NewsPost {
 
 export interface StaffMember {
   name: string
+  /** Mojang UUID — required for skins.mcstats.com renders. */
+  uuid?: string
   role: string
   group: 'Management' | 'Staff'
 }

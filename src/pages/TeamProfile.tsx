@@ -68,7 +68,7 @@ function RosterList({
             >
               <img
                 className="skin-head tp-roster-head"
-                src={skinHeadUrl(m.name, 40)}
+                src={skinHeadUrl(m.uuid || m.name, 40)}
                 alt=""
                 width="40"
                 height="40"
@@ -167,7 +167,7 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
               <div className="profile-skin-stage">
                 <img
                   className="profile-skin"
-                  src={skinBodyUrl(leader.name, 200)}
+                  src={skinBodyUrl(leader.uuid || leader.name, 200)}
                   alt=""
                   width="200"
                   height="480"
@@ -254,7 +254,7 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
                       title={`${m.name} · ${displayClanRole(m.role)}`}
                       style={{ zIndex: 8 - i } as CSSProperties}
                     >
-                      <img src={skinHeadUrl(m.name, 48)} alt="" width="48" height="48" loading="lazy" />
+                      <img src={skinHeadUrl(m.uuid || m.name, 48)} alt="" width="48" height="48" loading="lazy" />
                     </Link>
                   ))}
                 </div>

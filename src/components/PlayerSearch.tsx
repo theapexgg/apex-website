@@ -125,7 +125,7 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
               className={`search-row${i === active ? ' is-active' : ''}`}
               onClick={() => go(r.name)}
             >
-              <img className="skin-head" src={skinHeadUrl(r.name)} alt="" width="28" height="28" loading="lazy" />
+              <img className="skin-head" src={skinHeadUrl(r.uuid || r.name)} alt="" width="28" height="28" loading="lazy" />
               {r.name}
             </button>
           ))}

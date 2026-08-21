@@ -69,7 +69,7 @@ export default function Account() {
     <main className="page auth-page">
       <div className="auth-card auth-card-wide">
         <div className="auth-identity">
-          <img src={skinHeadUrl(me.ign, 64)} alt="" width={64} height={64} className="skin-head" />
+          <img src={skinHeadUrl(me.uuid || me.ign, 64)} alt="" width={64} height={64} className="skin-head" />
           <div>
             <h1>{me.ign}</h1>
             <p className="auth-lead">Website account</p>

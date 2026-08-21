@@ -319,7 +319,7 @@ export default function Lab() {
             </div>
             <div className="clip-profile">
               <div className="clip-card clip-profile-hero">
-                <img className="clip-skin" src="https://mc-heads.net/avatar/Steve/64" alt="" width="64" height="64" />
+                <img className="clip-skin" src="https://skins.mcstats.com/face/steve?size=64" alt="" width="64" height="64" />
                 <div>
                   <h5>VoltageLead</h5>
                   <p>

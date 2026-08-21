@@ -45,7 +45,7 @@ function TeamPodium({ teams, seasonQs }: { teams: TeamRow[]; seasonQs: string })
           </div>
           <div className="podium-skin">
             {t.leader ? (
-              <img src={skinBust3dUrl(t.leader, 160)} alt={`${t.leader} skin`} loading="lazy" />
+              <img src={skinBust3dUrl(t.leaderUuid || t.leader, 160)} alt={`${t.leader} skin`} loading="lazy" />
             ) : (
               <span className="podium-emblem">{t.tag.slice(0, 2)}</span>
             )}

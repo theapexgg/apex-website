@@ -46,33 +46,49 @@ export function formatTimeAgo(iso: string, now = Date.now()): string {
   return `${days}D`
 }
 
-export function skinHeadUrl(name: string, size = 28): string {
-  return `https://mc-heads.net/avatar/${encodeURIComponent(name)}/${size}`
+/** skins.mcstats.com — prefers Mojang UUID; also accepts shorthands like `steve`. */
+const SKIN_BASE = 'https://skins.mcstats.com'
+
+/** Face sizes allowed by MCStats (powers of two). */
+const FACE_SIZES = [16, 32, 64, 128, 256] as const
+
+function skinId(id: string): string {
+  return encodeURIComponent(id.trim())
 }
 
-export function skinBodyUrl(name: string, width = 160): string {
-  return `https://mc-heads.net/body/${encodeURIComponent(name)}/${width}`
+function snapFaceSize(size: number): number {
+  return FACE_SIZES.reduce((best, n) => (Math.abs(n - size) < Math.abs(best - size) ? n : best))
 }
 
-/** Isometric 3D head render. */
-export function skinHeadIsoUrl(name: string, size = 84): string {
-  return `https://mc-heads.net/head/${encodeURIComponent(name)}/${size}`
+/** 2D face — pass UUID when available. */
+export function skinHeadUrl(id: string, size = 32): string {
+  return `${SKIN_BASE}/face/${skinId(id)}?size=${snapFaceSize(size)}`
 }
 
-/** Flat bust render — head, torso, and arms (square image). */
-export function skinBustUrl(name: string, size = 120): string {
-  return `https://minotar.net/bust/${encodeURIComponent(name)}/${size}`
+/** Full-body front render (MCStats). `width` kept for call-site compat; scale caps at 2. */
+export function skinBodyUrl(id: string, _width = 160): string {
+  return `${SKIN_BASE}/body/front/${skinId(id)}?scale=2`
+}
+
+/** Isometric 3D head (skull) render. */
+export function skinHeadIsoUrl(id: string, _size = 84): string {
+  return `${SKIN_BASE}/skull/${skinId(id)}`
+}
+
+/** Upper-body bust — same Full Body front crop language as champions/staff. */
+export function skinBustUrl(id: string, _size = 120): string {
+  return `${SKIN_BASE}/body/front/${skinId(id)}?scale=2`
 }
 
 /**
- * 3D waist-up bust — same isometric language as skinHeadIsoUrl, but upper body.
- * Used on staff cards and player champions.
+ * Full-body front render — used on staff cards, champions, and podiums.
+ * Prefer UUID over username (MCStats rejects plain names).
  */
-export function skinBust3dUrl(name: string, size = 180): string {
-  return `https://vzge.me/bust/${size}/${encodeURIComponent(name)}`
+export function skinBust3dUrl(id: string, _size = 180): string {
+  return `${SKIN_BASE}/body/front/${skinId(id)}?scale=2`
 }
 
-/** Isometric 3D full-body render (mc-heads, same family as /head). */
-export function skinBodyIsoUrl(name: string, size = 180): string {
-  return `https://mc-heads.net/body/${encodeURIComponent(name)}/${size}`
+/** Full-body front (alias of skinBodyUrl). */
+export function skinBodyIsoUrl(id: string, _size = 180): string {
+  return `${SKIN_BASE}/body/front/${skinId(id)}?scale=2`
 }
