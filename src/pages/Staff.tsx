@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 import { Reveal } from '../components/Reveal'
 import { usePageMeta } from '../components/Seo'
+import { SkinImg } from '../components/SkinImg'
 import { DISCORD_URL } from '../config'
 import { STAFF } from '../data/staff'
-import { skinBust3dUrl } from '../lib/format'
 
 export default function Staff() {
   usePageMeta('Staff | APEX Network', 'The team behind THE APEX, plus how to reach support, report players, and appeal punishments.')
@@ -43,11 +43,12 @@ export default function Staff() {
                   to={`/players/${encodeURIComponent(s.name)}`}
                 >
                   <div className="staff-skin">
-                    <img
-                      src={skinBust3dUrl(s.uuid || s.name, 220)}
+                    <SkinImg
+                      id={s.uuid || s.name}
+                      kind="bust"
                       alt={`${s.name} skin`}
-                      width="140"
-                      height="140"
+                      width={128}
+                      height={207}
                       loading="lazy"
                     />
                   </div>

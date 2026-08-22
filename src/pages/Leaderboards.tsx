@@ -16,9 +16,11 @@ import { SeasonSwitcher } from '../components/SeasonSwitcher'
 import { usePageMeta } from '../components/Seo'
 import { SEASON } from '../config'
 import { getLeaderboards, getSeasons } from '../lib/api'
-import { formatNumber, skinBust3dUrl } from '../lib/format'
+import { formatNumber } from '../lib/format'
+import { rememberSkinUuid } from '../lib/skin'
 import { useAsync } from '../lib/useAsync'
 import type { TeamRow } from '../types'
+import { SkinImg } from '../components/SkinImg'
 
 const SIDE_TABS = [
   { key: 'kills', label: 'Kills', unit: 'Kills' },
@@ -45,7 +47,14 @@ function TeamPodium({ teams, seasonQs }: { teams: TeamRow[]; seasonQs: string })
           </div>
           <div className="podium-skin">
             {t.leader ? (
-              <img src={skinBust3dUrl(t.leaderUuid || t.leader, 160)} alt={`${t.leader} skin`} loading="lazy" />
+              <SkinImg
+                id={t.leaderUuid || t.leader}
+                kind="bust"
+                alt={`${t.leader} skin`}
+                width={88}
+                height={142}
+                loading="lazy"
+              />
             ) : (
               <span className="podium-emblem">{t.tag.slice(0, 2)}</span>
             )}
@@ -77,6 +86,14 @@ export default function LeaderboardsPage() {
   const raw = params.get('board') ?? 'kills'
   const side: SideKey = (SIDE_TABS.some((t) => t.key === raw) ? raw : 'kills') as SideKey
   const boards = useAsync(() => getLeaderboards(season), `full-boards-${season}-${refreshTick}`)
+
+  useEffect(() => {
+    const data = boards.data
+    if (!data) return
+    for (const row of data.kills) rememberSkinUuid(row.name, row.uuid)
+    for (const row of data.killstreaks) rememberSkinUuid(row.name, row.uuid)
+    for (const row of data.votes) rememberSkinUuid(row.name, row.uuid)
+  }, [boards.data])
 
   useEffect(() => {
     if (!isLive) return

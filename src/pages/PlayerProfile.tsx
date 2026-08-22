@@ -146,10 +146,10 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
           <div className="profile-skin-stage">
             <img
               className="profile-skin"
-              src={skinBodyUrl(p.uuid || p.name, 180)}
+              src={skinBodyUrl(p.uuid || p.name)}
               alt=""
-              width="180"
-              height="432"
+              width="224"
+              height="362"
               loading="eager"
             />
           </div>

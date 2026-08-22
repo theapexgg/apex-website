@@ -23,6 +23,7 @@ import {
 } from '../config'
 import { getLeaderboards, getNews } from '../lib/api'
 import { formatDate, formatNumber } from '../lib/format'
+import { rememberSkinUuid } from '../lib/skin'
 import { useAsync } from '../lib/useAsync'
 
 export default function Home() {
@@ -31,6 +32,14 @@ export default function Home() {
   const [refreshTick, setRefreshTick] = useState(0)
   const boards = useAsync(getLeaderboards, `home-boards-${refreshTick}`)
   const news = useAsync(getNews, 'home-news')
+
+  useEffect(() => {
+    const data = boards.data
+    if (!data) return
+    for (const row of data.kills) rememberSkinUuid(row.name, row.uuid)
+    for (const row of data.killstreaks) rememberSkinUuid(row.name, row.uuid)
+    for (const row of data.votes) rememberSkinUuid(row.name, row.uuid)
+  }, [boards.data])
 
   useEffect(() => {
     let target = nextGlobalRefreshAt()

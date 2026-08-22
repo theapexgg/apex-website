@@ -1,8 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { IS_LIVE_DATA, LEADERBOARD_REFRESH_MS, VOTE_REWARDS } from '../config'
-import { formatNumber, skinBust3dUrl, skinHeadUrl } from '../lib/format'
+import { formatNumber } from '../lib/format'
+import { rememberSkinUuid } from '../lib/skin'
 import type { StatRow, TeamRow, Trend, VoteRow } from '../types'
+import { SkinImg } from './SkinImg'
 
 function rankClass(rank: number): string {
   return rank <= 3 ? ` rank-${rank}` : ''
@@ -114,7 +116,14 @@ function PlayerChampion({
         1
       </span>
       <div className="champ-skin">
-        <img src={skinBust3dUrl(uuid || name, 160)} alt={`${name} skin`} width="80" height="80" loading="lazy" />
+        <SkinImg
+          id={uuid || name}
+          kind="bust"
+          alt={`${name} skin`}
+          width={70}
+          height={113}
+          loading="lazy"
+        />
       </div>
       <div className="champ-id">
         <div className="champ-eyebrow">
@@ -143,11 +152,12 @@ function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: strin
       </span>
       <div className="champ-skin champ-skin--head">
         {team.leader ? (
-          <img
-            src={skinBust3dUrl(team.leaderUuid || team.leader, 140)}
+          <SkinImg
+            id={team.leaderUuid || team.leader}
+            kind="bust"
             alt={`${team.leader} skin`}
-            width="76"
-            height="76"
+            width={70}
+            height={113}
             loading="lazy"
           />
         ) : (
@@ -206,12 +216,14 @@ export function TeamBoard({
             <TrendMark trend={t.trend} />
           </div>
           {t.leader ? (
-            <img
+            <SkinImg
               className="skin-head"
-              src={skinHeadUrl(t.leaderUuid || t.leader)}
+              id={t.leaderUuid || t.leader}
+              kind="face"
+              size={32}
               alt=""
-              width="28"
-              height="28"
+              width={28}
+              height={28}
               loading="lazy"
             />
           ) : (
@@ -268,6 +280,7 @@ export function VoteBoard({
       </div>
     )
   }
+  for (const row of votes) rememberSkinUuid(row.name, row.uuid)
   const first = votes[0]
   const useSpotlight = spotlight && first.rank === 1
   const rows = useSpotlight ? votes.slice(1) : votes
@@ -325,6 +338,7 @@ export function StatBoard({
   seasonQs?: string
 }) {
   if (rows.length === 0) return <BoardError message="No stats recorded yet" />
+  for (const row of rows) rememberSkinUuid(row.name, row.uuid)
   const first = rows[0]
   const useSpotlight = spotlight && first.rank === 1
   const list = useSpotlight ? rows.slice(1) : rows
@@ -353,7 +367,16 @@ export function StatBoard({
             {r.rank}
             <TrendMark trend={r.trend ?? 'flat'} />
           </div>
-          <img className="skin-head" src={skinHeadUrl(r.uuid || r.name)} alt="" width="28" height="28" loading="lazy" />
+          <SkinImg
+            className="skin-head"
+            id={r.uuid || r.name}
+            kind="face"
+            size={32}
+            alt=""
+            width={28}
+            height={28}
+            loading="lazy"
+          />
           <div className="board-name">{r.name}</div>
           <div className="board-value">
             {formatNumber(r.value)}

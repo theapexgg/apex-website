@@ -524,9 +524,11 @@
   position: relative;
   z-index: 1;
   width: 88px;
-  height: 132px;
+  height: auto;
+  aspect-ratio: 224 / 362;
   object-fit: contain;
   object-position: bottom center;
+  image-rendering: auto;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
   transition: transform 0.3s var(--ease-out);
 }
@@ -535,7 +537,7 @@
 }
 .podium-card.p1 .podium-skin img {
   width: 108px;
-  height: 160px;
+  height: auto;
 }
 .podium-card:hover .podium-skin img {
   transform: translateY(-4px) scale(1.03);
@@ -1476,8 +1478,13 @@
 .profile-skin {
   position: relative;
   z-index: 1;
-  width: clamp(120px, 15vw, 168px);
-  image-rendering: pixelated;
+  /* MCStats full-body is ~224×362 — keep native ratio (old mc-heads attrs were 1:2.4 and squashed it). */
+  width: clamp(140px, 17vw, 200px);
+  height: auto;
+  aspect-ratio: 224 / 362;
+  object-fit: contain;
+  object-position: bottom center;
+  image-rendering: auto;
   filter:
     drop-shadow(0 0 0.5px rgba(234, 228, 214, 0.45))
     drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
@@ -2142,7 +2149,7 @@
 }
 
 .tp-throne .profile-skin {
-  width: clamp(128px, 15.5vw, 176px);
+  width: clamp(148px, 17vw, 210px);
 }
 
 /* Soft floor wash only — same idea as player profiles, metal-tinted by rank */
@@ -3333,9 +3340,11 @@ a.tp-pillar:hover {
   z-index: 1;
   display: block;
   width: 128px;
-  height: 192px;
+  height: auto;
+  aspect-ratio: 224 / 362;
   object-fit: contain;
   object-position: bottom center;
+  image-rendering: auto;
   filter:
     drop-shadow(0 0 0.6px rgba(234, 228, 214, 0.55))
     drop-shadow(0 0 10px rgba(201, 154, 63, 0.28))

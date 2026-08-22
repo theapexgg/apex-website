@@ -400,10 +400,12 @@ a.champ:hover {
   position: relative;
   z-index: 1;
   display: block;
-  width: 72px;
-  height: 120px;
+  width: 70px;
+  height: auto;
+  aspect-ratio: 224 / 362;
   object-fit: contain;
   object-position: bottom center;
+  image-rendering: auto;
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5));
   transition: transform 0.35s var(--ease-out);
 }
@@ -518,11 +520,11 @@ a.champ:hover .champ-skin img {
   }
   .champ-skin img {
     width: 58px;
-    height: 96px;
+    height: auto;
   }
   .champ-skin--head img {
     width: 58px;
-    height: 96px;
+    height: auto;
   }
   .champ-num {
     right: 2.5rem;
@@ -573,6 +575,14 @@ a.champ:hover .champ-skin img {
   font-size: 0.85rem;
 }
 
+.skin-img-pending {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  min-width: 28px;
+  min-height: 28px;
+  background: rgba(234, 228, 214, 0.06);
+}
 .skin-head {
   width: 28px;
   height: 28px;

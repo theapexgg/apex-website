@@ -6,10 +6,11 @@ import { useAuth } from '../components/AuthProvider'
 import { Reveal } from '../components/Reveal'
 import { SeasonSwitcher } from '../components/SeasonSwitcher'
 import { usePageMeta } from '../components/Seo'
+import { SkinImg } from '../components/SkinImg'
 import { SEASON } from '../config'
 import { getSeasons, getTeam } from '../lib/api'
 import { saveTeamPage } from '../lib/auth'
-import { displayClanRole, formatKdr, formatMonthYear, formatNumber, skinBodyUrl, skinHeadUrl } from '../lib/format'
+import { displayClanRole, formatKdr, formatMonthYear, formatNumber } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import type { TeamMember, TeamProfile } from '../types'
 
@@ -66,12 +67,14 @@ function RosterList({
               className={`tp-roster-row${m.role === 'LEADER' ? ' is-leader' : ''}`}
               to={`/players/${encodeURIComponent(m.name)}${seasonQs}`}
             >
-              <img
+              <SkinImg
                 className="skin-head tp-roster-head"
-                src={skinHeadUrl(m.uuid || m.name, 40)}
+                id={m.uuid || m.name}
+                kind="face"
+                size={32}
                 alt=""
-                width="40"
-                height="40"
+                width={40}
+                height={40}
                 loading="lazy"
               />
               <div className="tp-roster-id">
@@ -165,12 +168,13 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
           {leader ? (
             <div className={`tp-throne tone-${tone}`}>
               <div className="profile-skin-stage">
-                <img
+                <SkinImg
                   className="profile-skin"
-                  src={skinBodyUrl(leader.uuid || leader.name, 200)}
+                  id={leader.uuid || leader.name}
+                  kind="body"
                   alt=""
-                  width="200"
-                  height="480"
+                  width={224}
+                  height={362}
                   loading="eager"
                 />
               </div>
@@ -254,7 +258,15 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
                       title={`${m.name} · ${displayClanRole(m.role)}`}
                       style={{ zIndex: 8 - i } as CSSProperties}
                     >
-                      <img src={skinHeadUrl(m.uuid || m.name, 48)} alt="" width="48" height="48" loading="lazy" />
+                      <SkinImg
+                        id={m.uuid || m.name}
+                        kind="face"
+                        size={64}
+                        alt=""
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                      />
                     </Link>
                   ))}
                 </div>
