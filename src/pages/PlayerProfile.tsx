@@ -7,11 +7,12 @@ import { PlayerCombatChart, PlayerCombatChartSkeleton } from '../components/Play
 import { Reveal } from '../components/Reveal'
 import { SeasonSwitcher } from '../components/SeasonSwitcher'
 import { usePageMeta } from '../components/Seo'
+import { SkinView3D } from '../components/SkinView3D'
 import { SEASON } from '../config'
 import { findStaff } from '../data/staff'
 import { getPlayer, getSeasons } from '../lib/api'
 import { saveAwardPrefs } from '../lib/auth'
-import { displayClanRole, formatKdr, formatMonthYear, formatNumber, formatPlaytime, formatTimeAgo, skinBodyUrl } from '../lib/format'
+import { displayClanRole, formatKdr, formatMonthYear, formatNumber, formatPlaytime, formatTimeAgo } from '../lib/format'
 import { buildModeBreakdown, type ModeBreakdown } from '../lib/player-stats'
 import { useAsync } from '../lib/useAsync'
 import type { PlayerProfile } from '../types'
@@ -144,14 +145,7 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
       <section className="pp-preview">
         <div className="pp-preview-main">
           <div className="profile-skin-stage">
-            <img
-              className="profile-skin"
-              src={skinBodyUrl(p.uuid || p.name)}
-              alt=""
-              width="224"
-              height="362"
-              loading="eager"
-            />
+            <SkinView3D className="profile-skin" id={p.uuid || p.name} variant="stage" />
           </div>
 
           <div className="pp-identity">

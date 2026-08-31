@@ -7,6 +7,7 @@ import { Reveal } from '../components/Reveal'
 import { SeasonSwitcher } from '../components/SeasonSwitcher'
 import { usePageMeta } from '../components/Seo'
 import { SkinImg } from '../components/SkinImg'
+import { SkinView3D } from '../components/SkinView3D'
 import { SEASON } from '../config'
 import { getSeasons, getTeam } from '../lib/api'
 import { saveTeamPage } from '../lib/auth'
@@ -168,15 +169,7 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
           {leader ? (
             <div className={`tp-throne tone-${tone}`}>
               <div className="profile-skin-stage">
-                <SkinImg
-                  className="profile-skin"
-                  id={leader.uuid || leader.name}
-                  kind="body"
-                  alt=""
-                  width={224}
-                  height={362}
-                  loading="eager"
-                />
+                <SkinView3D className="profile-skin" id={leader.uuid || leader.name} variant="stage" />
               </div>
               <div className="tp-throne-caption">
                 <span>Led by</span>

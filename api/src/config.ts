@@ -46,7 +46,7 @@ export const config = {
   votePartyGoal: intEnv('VOTE_PARTY_GOAL', 50, 1, 1000),
   teamCacheMs: intEnv('TEAM_CACHE_MS', 15000, 1000, 120000),
   /** How long Team Top up/down arrows stay after a rank move is observed. */
-  trendWindowMs: intEnv('TREND_WINDOW_MS', 600_000, 60_000, 3_600_000),
+  trendWindowMs: intEnv('TREND_WINDOW_MS', 3_600_000, 60_000, 7_200_000),
   /** Shared secret for ApexCore + Discord bot internal calls. */
   internalApiSecret: process.env.INTERNAL_API_SECRET?.trim() || '',
   /** Auto-grant accolades from live/archive stats. 0 disables the interval. */

@@ -37,7 +37,7 @@ export const TURNSTILE_SITE_KEY = (runtimeEnv?.VITE_TURNSTILE_SITE_KEY ?? '').tr
 export const DISCORD_CALLBACK_PATH = '/auth/discord/callback'
 
 /** How often the leaderboards page re-fetches and shows “Updating in …”. */
-export const LEADERBOARD_REFRESH_MS = 5 * 60 * 1000
+export const LEADERBOARD_REFRESH_MS = 60 * 60 * 1000
 
 /**
  * Live competitive season (current map data).

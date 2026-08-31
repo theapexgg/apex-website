@@ -47,8 +47,8 @@ export default function Staff() {
                       id={s.uuid || s.name}
                       kind="bust"
                       alt={`${s.name} skin`}
-                      width={128}
-                      height={207}
+                      width={144}
+                      height={233}
                       loading="lazy"
                     />
                   </div>

@@ -5,6 +5,7 @@ import { formatNumber } from '../lib/format'
 import { rememberSkinUuid } from '../lib/skin'
 import type { StatRow, TeamRow, Trend, VoteRow } from '../types'
 import { SkinImg } from './SkinImg'
+import { SkinView3D } from './SkinView3D'
 
 function rankClass(rank: number): string {
   return rank <= 3 ? ` rank-${rank}` : ''
@@ -37,8 +38,12 @@ function formatRefreshLeft(ms: number): string {
   if (ms <= 0) return 'Updating…'
   const totalSec = Math.ceil(ms / 1000)
   if (totalSec < 60) return `Updating in ${totalSec}s`
-  const mins = Math.ceil(totalSec / 60)
-  return `Updating in ${mins}m`
+  const totalMin = Math.ceil(totalSec / 60)
+  if (totalMin < 60) return `Updating in ${totalMin}m`
+  const hours = Math.floor(totalMin / 60)
+  const mins = totalMin % 60
+  if (mins === 0) return `Updating in ${hours}h`
+  return `Updating in ${hours}h ${mins}m`
 }
 
 /** Wall-clock countdown to the next global leaderboard refresh slot. */
@@ -116,14 +121,7 @@ function PlayerChampion({
         1
       </span>
       <div className="champ-skin">
-        <SkinImg
-          id={uuid || name}
-          kind="bust"
-          alt={`${name} skin`}
-          width={70}
-          height={113}
-          loading="lazy"
-        />
+        <SkinView3D id={uuid || name} variant="compact" alt={`${name} skin`} />
       </div>
       <div className="champ-id">
         <div className="champ-eyebrow">
@@ -152,14 +150,7 @@ function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: strin
       </span>
       <div className="champ-skin champ-skin--head">
         {team.leader ? (
-          <SkinImg
-            id={team.leaderUuid || team.leader}
-            kind="bust"
-            alt={`${team.leader} skin`}
-            width={70}
-            height={113}
-            loading="lazy"
-          />
+          <SkinView3D id={team.leaderUuid || team.leader} variant="compact" alt={`${team.leader} skin`} />
         ) : (
           <span className="champ-emblem">{team.tag.slice(0, 2)}</span>
         )}

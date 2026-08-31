@@ -1,12 +1,12 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { BoardError, BoardSkeleton, TeamBoard } from '../components/Boards'
-import { IpBox } from '../components/CopyIp'
+import { DataBadge, RefreshBadge, nextGlobalRefreshAt } from '../components/Boards'
+import { MapRace, formatPayoutClock } from '../components/MapRace'
 import { Reveal } from '../components/Reveal'
 import { usePageMeta } from '../components/Seo'
+import { SkinImg } from '../components/SkinImg'
 import {
-  DISCORD_URL,
-  isSeasonLive,
+  IS_LIVE_DATA,
   NEXT_SEASON,
   REALMS,
   SEASON,
@@ -18,6 +18,7 @@ import {
 import { getLeaderboards, getNews } from '../lib/api'
 import { formatNumber } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
+import type { TeamRow } from '../types'
 
 const SCORING = [
   { label: 'Kill', value: '+1' },
@@ -44,34 +45,59 @@ export default function MapInfo() {
     `Season ${NEXT_SEASON.number} Teams — $${WEEKLY_CASH} cash to first place every Monday, plus $${formatNumber(SEASON_CREDIT)} store credit across the season.`,
   )
 
-  const live = isSeasonLive()
-  const boards = useAsync(getLeaderboards, 'map-boards')
+  const [now, setNow] = useState(() => Date.now())
+  const [refreshTick, setRefreshTick] = useState(0)
+  const boards = useAsync(getLeaderboards, `map-boards-${refreshTick}`)
   const news = useAsync(getNews, 'map-news')
 
-  const top5 = boards.data?.teams.slice(0, 5) ?? []
+  useEffect(() => {
+    let target = nextGlobalRefreshAt()
+    const id = window.setInterval(() => {
+      const t = Date.now()
+      setNow(t)
+      if (t < target) return
+      setRefreshTick((n) => n + 1)
+      target = nextGlobalRefreshAt(t)
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const teams = boards.data?.teams ?? []
   const changelog = useMemo(() => (news.data ?? []).slice(0, 3), [news.data])
 
-  const nextWeek = useMemo(() => {
-    const now = Date.now()
-    return SPRINT_SCHEDULE.find((s) => now < payoutTime(s.payoutIso))?.week ?? null
-  }, [])
+  const nextSprint = SPRINT_SCHEDULE.find((s) => now < payoutTime(s.payoutIso))
+  const nextWeek = nextSprint?.week ?? null
+  const payoutLeft = nextSprint ? formatPayoutClock(payoutTime(nextSprint.payoutIso) - now) : null
+  const sotwDone = now >= NEXT_SEASON.sotw.getTime()
+  const seasonStart = NEXT_SEASON.sotw.getTime()
+  const seasonEnd = payoutTime(lastSprint.payoutIso)
+  const seasonPct = Math.max(0, Math.min(100, ((now - seasonStart) / Math.max(seasonEnd - seasonStart, 1)) * 100))
 
   return (
     <>
       <div className="page-hero map-hero">
-        <div className="section-eyebrow">Season {NEXT_SEASON.number} · Teams</div>
+        <div className="section-eyebrow">
+          Season {NEXT_SEASON.number} · {nextWeek != null ? `Week ${nextWeek}` : 'Teams'}
+        </div>
         <h1>The Map</h1>
         <p className="page-sub map-hero-sub">
-          Four sprint weeks on the Prize map. Top three paid every Monday — ${WEEKLY_CASH} cash to first, store credit
-          to second and third. OP stays online when this map resets.
+          Four sprint weeks. Top three paid every Monday — ${WEEKLY_CASH} cash to first, store credit to second and
+          third. OP stays online when this map resets.
         </p>
-        <div className="map-hero-cta">
-          <IpBox />
-          <a className="btn btn-gold" href={DISCORD_URL} target="_blank" rel="noreferrer">
-            Discord
-          </a>
-        </div>
       </div>
+
+      <section className="block map-race-block" id="track">
+        <Reveal className="section-inner">
+          <MapRace
+            teams={teams}
+            loading={boards.loading}
+            error={boards.error}
+            week={nextWeek}
+            clock={payoutLeft}
+            badge={IS_LIVE_DATA ? <RefreshBadge loading={boards.loading} /> : <DataBadge />}
+          />
+        </Reveal>
+      </section>
 
       <section className="block" id="payouts">
         <Reveal className="section-inner">
@@ -80,21 +106,53 @@ export default function MapInfo() {
               <div className="section-eyebrow">Payouts</div>
               <div className="section-title">Every Monday</div>
               <p className="section-sub">
-                Sprint points reset Monday at 00:00 CEST. Whoever leads when the week closes gets paid — no season-long
-                waiting. Full realm split (Prize vs OP) lives on{' '}
-                <Link to="/payouts">/payouts</Link>.
+                Sprint points reset Monday at 00:00 CEST. Whoever leads when the week closes gets paid. Full realm split
+                lives on <Link to="/payouts">/payouts</Link>.
               </p>
             </div>
           </div>
 
           <div className="map-podium">
-            {WEEKLY_PRIZES.podium.map((p, i) => (
-              <div className={`map-prize${p.place === 1 ? ' is-first' : ''}`} key={p.place}>
-                <div className="map-prize-place">{PLACE_LABEL[i]} place</div>
-                <div className="map-prize-amount">${p.amount}</div>
-                <div className="map-prize-kind">{p.kind === 'cash' ? 'Cash (USD)' : 'Store credit'}</div>
-              </div>
-            ))}
+            {WEEKLY_PRIZES.podium.map((p, i) => {
+              const holder: TeamRow | undefined = teams[i]
+              const inner = (
+                <>
+                  <div className="map-prize-place">{PLACE_LABEL[i]} place</div>
+                  <div className="map-prize-amount">${p.amount}</div>
+                  <div className="map-prize-kind">{p.kind === 'cash' ? 'Cash (USD)' : 'Store credit'}</div>
+                  {holder && (
+                    <div className="map-prize-holder">
+                      {holder.leader ? (
+                        <SkinImg
+                          className="map-prize-head"
+                          id={holder.leaderUuid || holder.leader}
+                          kind="face"
+                          size={32}
+                          alt=""
+                          width={28}
+                          height={28}
+                        />
+                      ) : (
+                        <span className="map-lane-mono" aria-hidden="true">
+                          {holder.tag.slice(0, 2)}
+                        </span>
+                      )}
+                      <span className="map-prize-holder-name">{holder.name}</span>
+                    </div>
+                  )}
+                </>
+              )
+              const className = `map-prize${p.place === 1 ? ' is-first' : ''}`
+              return holder ? (
+                <Link className={className} to={`/teams/${encodeURIComponent(holder.tag)}`} key={p.place}>
+                  {inner}
+                </Link>
+              ) : (
+                <div className={className} key={p.place}>
+                  {inner}
+                </div>
+              )
+            })}
           </div>
 
           <div className="map-totals">
@@ -123,34 +181,32 @@ export default function MapInfo() {
             </div>
           </div>
 
-          <ol className="map-weeks">
-            <li className="map-week is-start">
-              <div className="map-week-tag">Start</div>
-              <div className="map-week-main">
-                <div className="map-week-title">Start of the World</div>
-                <div className="map-week-range">{NEXT_SEASON.sotwLabel}</div>
-              </div>
-              <div className="map-week-payout">Map opens</div>
+          <ol className="map-sprint" style={{ '--done': `${seasonPct}%` } as CSSProperties}>
+            <li className={`map-sprint-node${sotwDone ? ' is-done' : ' is-live'}`}>
+              <div className="map-sprint-dot" />
+              <div className="map-sprint-tag">Start</div>
+              <div className="map-sprint-title">{NEXT_SEASON.sotwShort}</div>
             </li>
-            {SPRINT_SCHEDULE.map((s) => (
-              <li className={`map-week${nextWeek === s.week ? ' is-next' : ''}`} key={s.week}>
-                <div className="map-week-tag">Week {s.week}</div>
-                <div className="map-week-main">
-                  <div className="map-week-title">Paid {s.weekday} {s.date}</div>
-                  <div className="map-week-range">Race window {s.range}</div>
-                </div>
-                <div className="map-week-payout">
-                  ${WEEKLY_CASH} + credit
-                  {nextWeek === s.week && <span className="map-week-pill">Next</span>}
-                </div>
-              </li>
-            ))}
+            {SPRINT_SCHEDULE.map((s) => {
+              const paid = now >= payoutTime(s.payoutIso)
+              const current = nextWeek === s.week
+              return (
+                <li
+                  className={`map-sprint-node${paid ? ' is-done' : ''}${current ? ' is-live' : ''}`}
+                  key={s.week}
+                >
+                  <div className="map-sprint-dot" />
+                  <div className="map-sprint-tag">Week {s.week}</div>
+                  <div className="map-sprint-title">Paid {s.date}</div>
+                  {current && <span className="map-week-pill">Now</span>}
+                </li>
+              )
+            })}
           </ol>
 
           <p className="map-after">
             Week {lastSprint.week} is the last Prize payout. The prize map winds down and resets for the next season —
-            OP stays online the whole time. See{' '}
-            <Link to="/payouts">payouts</Link> for both tracks.
+            OP stays online the whole time. See <Link to="/payouts">payouts</Link> for both tracks.
           </p>
         </Reveal>
       </section>
@@ -202,30 +258,6 @@ export default function MapInfo() {
           </div>
         </Reveal>
       </section>
-
-      {live && (
-        <section className="block">
-          <Reveal className="section-inner">
-            <div className="section-head">
-              <div>
-                <div className="section-eyebrow">Live</div>
-                <div className="section-title">Top 5 Teams</div>
-              </div>
-              <Link className="view-all" to="/leaderboards">
-                Full boards &rarr;
-              </Link>
-            </div>
-            {boards.loading && <BoardSkeleton rows={5} />}
-            {boards.error && <BoardError />}
-            {!boards.loading && !boards.error && top5.length > 0 && (
-              <TeamBoard teams={top5} spotlight={false} maxValue={top5[0]?.points} />
-            )}
-            {!boards.loading && !boards.error && top5.length === 0 && (
-              <BoardError message="No teams ranked yet" />
-            )}
-          </Reveal>
-        </section>
-      )}
 
       <section className="block">
         <Reveal className="section-inner">

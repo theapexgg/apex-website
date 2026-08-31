@@ -85,3 +85,21 @@ export function skinSrcForUuid(kind: SkinKind, uuid: string, size?: number): str
   if (kind === 'bust') return skinBust3dUrl(uuid, size)
   return skinBodyUrl(uuid, size)
 }
+
+/** Raw 64×64 (or 64×32) skin PNG for WebGL. Username or UUID — tried in order. */
+export function skinTextureCandidates(id: string): string[] {
+  const raw = id.trim()
+  if (!raw) return []
+  const urls = [
+    `https://mc-heads.net/skin/${encodeURIComponent(raw)}`,
+    `https://crafthead.net/skin/${encodeURIComponent(raw)}`,
+  ]
+  if (isSkinUuid(raw)) {
+    urls.unshift(`https://crafatar.com/skins/${encodeURIComponent(raw)}`)
+  }
+  return urls
+}
+
+export function capeTextureUrl(uuid: string): string {
+  return `https://crafatar.com/capes/${encodeURIComponent(uuid.trim())}`
+}

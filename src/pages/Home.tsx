@@ -18,9 +18,11 @@ import {
   NEXT_SEASON,
   REALMS,
   SEASON_CREDIT,
+  SPRINT_SCHEDULE,
   WEEKLY_CASH,
   WEEKLY_PRIZES,
 } from '../config'
+import { formatPayoutClock } from '../components/MapRace'
 import { getLeaderboards, getNews } from '../lib/api'
 import { formatDate, formatNumber } from '../lib/format'
 import { rememberSkinUuid } from '../lib/skin'
@@ -53,6 +55,7 @@ export default function Home() {
 
   // Flips the hero from countdown to "live" the second SOTW hits, without a reload.
   const [live, setLive] = useState(isSeasonLive)
+  const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (live) return
     const id = window.setInterval(() => {
@@ -64,7 +67,18 @@ export default function Home() {
     return () => window.clearInterval(id)
   }, [live])
 
+  useEffect(() => {
+    if (!live) return
+    const id = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [live])
+
   const seasonCash = WEEKLY_CASH * WEEKLY_PRIZES.weeks
+  const nextSprint = SPRINT_SCHEDULE.find((s) => now < new Date(`${s.payoutIso}T00:00:00+02:00`).getTime())
+  const nextWeek = nextSprint?.week ?? null
+  const payoutLeft = nextSprint
+    ? formatPayoutClock(new Date(`${nextSprint.payoutIso}T00:00:00+02:00`).getTime() - now)
+    : null
 
   return (
     <>
@@ -73,12 +87,26 @@ export default function Home() {
         <div className="hero-stage">
           {live ? (
             <>
-              <p className="launch-kicker">Season {NEXT_SEASON.number}</p>
+              <p className="launch-kicker">
+                Season {NEXT_SEASON.number}
+                {nextWeek != null ? ` · Week ${nextWeek}` : ''}
+              </p>
               <h1 className="launch-live-title">
                 <span className="dot" aria-hidden="true" />
-                Live Now
+                On the Track
               </h1>
-              <p className="launch-date">The map is open — join and claim your points</p>
+              <p className="launch-date">
+                {payoutLeft ? (
+                  <>
+                    Monday in <strong>{payoutLeft}</strong>
+                    {' · '}${WEEKLY_CASH} cash to first
+                  </>
+                ) : (
+                  <>Top three paid every Monday · ${WEEKLY_CASH} cash to first</>
+                )}
+                {' · '}
+                <Link to="/map">See the race</Link>
+              </p>
             </>
           ) : (
             <>

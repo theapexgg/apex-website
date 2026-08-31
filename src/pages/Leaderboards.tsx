@@ -20,7 +20,7 @@ import { formatNumber } from '../lib/format'
 import { rememberSkinUuid } from '../lib/skin'
 import { useAsync } from '../lib/useAsync'
 import type { TeamRow } from '../types'
-import { SkinImg } from '../components/SkinImg'
+import { SkinView3D } from '../components/SkinView3D'
 
 const SIDE_TABS = [
   { key: 'kills', label: 'Kills', unit: 'Kills' },
@@ -47,14 +47,7 @@ function TeamPodium({ teams, seasonQs }: { teams: TeamRow[]; seasonQs: string })
           </div>
           <div className="podium-skin">
             {t.leader ? (
-              <SkinImg
-                id={t.leaderUuid || t.leader}
-                kind="bust"
-                alt={`${t.leader} skin`}
-                width={88}
-                height={142}
-                loading="lazy"
-              />
+              <SkinView3D id={t.leaderUuid || t.leader} variant="compact" alt={`${t.leader} skin`} />
             ) : (
               <span className="podium-emblem">{t.tag.slice(0, 2)}</span>
             )}
