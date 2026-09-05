@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { IS_LIVE_DATA, LEADERBOARD_REFRESH_MS, VOTE_REWARDS } from '../config'
 import { formatNumber } from '../lib/format'
-import { rememberSkinUuid } from '../lib/skin'
+import { rememberSkinUuid, preferredSkinId } from '../lib/skin'
 import type { StatRow, TeamRow, Trend, VoteRow } from '../types'
 import { SkinImg } from './SkinImg'
 import { SkinView3D } from './SkinView3D'
@@ -121,7 +121,7 @@ function PlayerChampion({
         1
       </span>
       <div className="champ-skin">
-        <SkinView3D id={uuid || name} variant="compact" alt={`${name} skin`} />
+        <SkinView3D id={preferredSkinId(uuid, name)} variant="compact" alt={`${name} skin`} />
       </div>
       <div className="champ-id">
         <div className="champ-eyebrow">
@@ -150,7 +150,7 @@ function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: strin
       </span>
       <div className="champ-skin champ-skin--head">
         {team.leader ? (
-          <SkinView3D id={team.leaderUuid || team.leader} variant="compact" alt={`${team.leader} skin`} />
+          <SkinView3D id={preferredSkinId(team.leaderUuid, team.leader)} variant="compact" alt={`${team.leader} skin`} />
         ) : (
           <span className="champ-emblem">{team.tag.slice(0, 2)}</span>
         )}
@@ -209,7 +209,7 @@ export function TeamBoard({
           {t.leader ? (
             <SkinImg
               className="skin-head"
-              id={t.leaderUuid || t.leader}
+              id={preferredSkinId(t.leaderUuid, t.leader)}
               kind="face"
               size={32}
               alt=""
@@ -360,7 +360,7 @@ export function StatBoard({
           </div>
           <SkinImg
             className="skin-head"
-            id={r.uuid || r.name}
+            id={preferredSkinId(r.uuid, r.name)}
             kind="face"
             size={32}
             alt=""

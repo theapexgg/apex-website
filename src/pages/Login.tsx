@@ -2,8 +2,8 @@ import { useId, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { usePageMeta } from '../components/Seo'
 import { useAuth } from '../components/AuthProvider'
+import { SkinImg } from '../components/SkinImg'
 import { fetchMe, getDiscordAuthUrl, loginWithPassword } from '../lib/auth'
-import { skinHeadUrl } from '../lib/format'
 import { ApiError } from '../lib/http'
 
 const DiscordMark = () => (
@@ -159,7 +159,7 @@ export default function Login() {
               >
                 <div className={`auth-float-face${ignOk ? ' is-live' : ''}`} aria-hidden="true">
                   {ignOk ? (
-                    <img key={ignTrim} src={skinHeadUrl(ignTrim, 40)} alt="" width={40} height={40} />
+                    <SkinImg key={ignTrim} id={ignTrim} kind="face" size={64} alt="" width={40} height={40} />
                   ) : (
                     <span className="auth-float-face-empty" />
                   )}

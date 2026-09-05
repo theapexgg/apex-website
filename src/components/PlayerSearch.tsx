@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { searchPlayers } from '../lib/api'
-import { skinHeadUrl } from '../lib/format'
+import { preferredSkinId, rememberSkinUuid } from '../lib/skin'
 import type { PlayerSummary } from '../types'
+import { SkinImg } from './SkinImg'
 
 const SearchIcon = () => (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
     <circle cx="11" cy="11" r="7" />
     <line x1="21" y1="21" x2="16.5" y2="16.5" />
   </svg>
@@ -25,10 +26,13 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
   const [active, setActive] = useState(-1)
   const [searched, setSearched] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
 
+  const q = query.trim()
+  const searching = q.length > 0 && !searched
+
   useEffect(() => {
-    const q = query.trim()
     if (!q) {
       setResults([])
       setSearched(false)
@@ -39,9 +43,10 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
       searchPlayers(q)
         .then((r) => {
           if (cancelled) return
+          for (const row of r) rememberSkinUuid(row.name, row.uuid)
           setResults(r)
           setSearched(true)
-          setActive(-1)
+          setActive(r.length ? 0 : -1)
         })
         .catch(() => {
           if (cancelled) return
@@ -49,12 +54,12 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
           setSearched(true)
           setActive(-1)
         })
-    }, 180)
+    }, 160)
     return () => {
       cancelled = true
       window.clearTimeout(id)
     }
-  }, [query])
+  }, [q])
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -70,6 +75,14 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
     navigate(`/players/${encodeURIComponent(name)}`)
   }
 
+  const clear = () => {
+    setQuery('')
+    setResults([])
+    setSearched(false)
+    setActive(-1)
+    inputRef.current?.focus()
+  }
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
@@ -80,14 +93,15 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
     } else if (e.key === 'Enter') {
       const pick = results[active] ?? results[0]
       if (pick) go(pick.name)
-      else if (query.trim()) go(query.trim())
+      else if (q) go(q)
     } else if (e.key === 'Escape') {
-      setOpen(false)
+      if (open) setOpen(false)
+      else if (query) clear()
     }
   }
 
   const isHeader = variant === 'header'
-  const showPop = open && query.trim().length > 0
+  const showPop = open && q.length > 0
 
   const field = (
     <>
@@ -95,40 +109,64 @@ export function PlayerSearch({ variant, placeholder = 'Find player', autoFocus }
         <SearchIcon />
       </span>
       <input
-        type="text"
+        ref={inputRef}
+        type="search"
         value={query}
         placeholder={placeholder}
         autoFocus={autoFocus}
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        maxLength={16}
+        enterKeyHint="search"
         aria-label="Search players"
+        aria-expanded={showPop}
+        aria-controls="player-search-results"
         onChange={(e) => {
           setQuery(e.target.value)
           setOpen(true)
+          setSearched(false)
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
       />
+      {query ? (
+        <button type="button" className="search-clear" onClick={clear} aria-label="Clear search">
+          ×
+        </button>
+      ) : null}
     </>
   )
 
   return (
     <div ref={rootRef} className={isHeader ? 'hdr-search' : 'search-hero'}>
-      {isHeader ? <div className="hdr-search-shell">{field}</div> : field}
+      {isHeader ? <div className="hdr-search-shell">{field}</div> : <div className="search-hero-shell">{field}</div>}
       {showPop && (
-        <div className="search-pop" role="listbox">
-          {results.map((r, i) => (
-            <button
-              key={r.name}
-              type="button"
-              role="option"
-  
-              aria-selected={i === active}
-              className={`search-row${i === active ? ' is-active' : ''}`}
-              onClick={() => go(r.name)}
-            >
-              <img className="skin-head" src={skinHeadUrl(r.uuid || r.name)} alt="" width="28" height="28" loading="lazy" />
-              {r.name}
-            </button>
-          ))}
+        <div id="player-search-results" className="search-pop" role="listbox">
+          {searching && <div className="search-empty">Searching…</div>}
+          {!searching &&
+            results.map((r, i) => (
+              <button
+                key={r.name}
+                type="button"
+                role="option"
+                aria-selected={i === active}
+                className={`search-row${i === active ? ' is-active' : ''}`}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => go(r.name)}
+              >
+                <SkinImg
+                  className="skin-head"
+                  id={preferredSkinId(r.uuid, r.name)}
+                  kind="face"
+                  size={32}
+                  alt=""
+                  width={28}
+                  height={28}
+                />
+                <span className="search-row-name">{r.name}</span>
+              </button>
+            ))}
           {searched && results.length === 0 && <div className="search-empty">No players found</div>}
         </div>
       )}

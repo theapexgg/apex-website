@@ -17,6 +17,7 @@ import {
 } from '../config'
 import { getLeaderboards, getNews } from '../lib/api'
 import { formatNumber } from '../lib/format'
+import { preferredSkinId } from '../lib/skin'
 import { useAsync } from '../lib/useAsync'
 import type { TeamRow } from '../types'
 
@@ -125,7 +126,7 @@ export default function MapInfo() {
                       {holder.leader ? (
                         <SkinImg
                           className="map-prize-head"
-                          id={holder.leaderUuid || holder.leader}
+                          id={preferredSkinId(holder.leaderUuid, holder.leader)}
                           kind="face"
                           size={32}
                           alt=""

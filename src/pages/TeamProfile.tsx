@@ -12,6 +12,7 @@ import { SEASON } from '../config'
 import { getSeasons, getTeam } from '../lib/api'
 import { saveTeamPage } from '../lib/auth'
 import { displayClanRole, formatKdr, formatMonthYear, formatNumber } from '../lib/format'
+import { preferredSkinId } from '../lib/skin'
 import { useAsync } from '../lib/useAsync'
 import type { TeamMember, TeamProfile } from '../types'
 
@@ -70,7 +71,7 @@ function RosterList({
             >
               <SkinImg
                 className="skin-head tp-roster-head"
-                id={m.uuid || m.name}
+                id={preferredSkinId(m.uuid, m.name)}
                 kind="face"
                 size={32}
                 alt=""
@@ -169,7 +170,7 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
           {leader ? (
             <div className={`tp-throne tone-${tone}`}>
               <div className="profile-skin-stage">
-                <SkinView3D className="profile-skin" id={leader.uuid || leader.name} variant="stage" />
+                <SkinView3D className="profile-skin" id={preferredSkinId(leader.uuid, leader.name)} variant="stage" />
               </div>
               <div className="tp-throne-caption">
                 <span>Led by</span>
@@ -252,7 +253,7 @@ function TeamBody({ t, season, isLive }: { t: TeamProfile; season: number; isLiv
                       style={{ zIndex: 8 - i } as CSSProperties}
                     >
                       <SkinImg
-                        id={m.uuid || m.name}
+                        id={preferredSkinId(m.uuid, m.name)}
                         kind="face"
                         size={64}
                         alt=""

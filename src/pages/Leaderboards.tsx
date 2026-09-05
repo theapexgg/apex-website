@@ -17,7 +17,7 @@ import { usePageMeta } from '../components/Seo'
 import { SEASON } from '../config'
 import { getLeaderboards, getSeasons } from '../lib/api'
 import { formatNumber } from '../lib/format'
-import { rememberSkinUuid } from '../lib/skin'
+import { rememberSkinUuid, preferredSkinId } from '../lib/skin'
 import { useAsync } from '../lib/useAsync'
 import type { TeamRow } from '../types'
 import { SkinView3D } from '../components/SkinView3D'
@@ -47,7 +47,7 @@ function TeamPodium({ teams, seasonQs }: { teams: TeamRow[]; seasonQs: string })
           </div>
           <div className="podium-skin">
             {t.leader ? (
-              <SkinView3D id={t.leaderUuid || t.leader} variant="compact" alt={`${t.leader} skin`} />
+              <SkinView3D id={preferredSkinId(t.leaderUuid, t.leader)} variant="compact" alt={`${t.leader} skin`} />
             ) : (
               <span className="podium-emblem">{t.tag.slice(0, 2)}</span>
             )}

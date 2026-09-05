@@ -1,7 +1,6 @@
 import { useEffect, useState, type ImgHTMLAttributes } from 'react'
 import {
   cachedSkinUuid,
-  isSkinUuid,
   resolveSkinUuid,
   skinSrcForUuid,
   type SkinKind,
@@ -21,7 +20,7 @@ type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
  */
 export function SkinImg({ id, kind = 'face', size, alt = '', ...rest }: Props) {
   const raw = id?.trim() || ''
-  const immediate = raw ? cachedSkinUuid(raw) || (isSkinUuid(raw) ? raw : '') : ''
+  const immediate = raw ? cachedSkinUuid(raw) || '' : ''
   const [uuid, setUuid] = useState(immediate)
 
   useEffect(() => {
@@ -29,7 +28,7 @@ export function SkinImg({ id, kind = 'face', size, alt = '', ...rest }: Props) {
       setUuid('')
       return
     }
-    const known = cachedSkinUuid(raw) || (isSkinUuid(raw) ? raw : '')
+    const known = cachedSkinUuid(raw)
     if (known) {
       setUuid(known)
       return

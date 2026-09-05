@@ -156,7 +156,7 @@
   border-bottom: none;
 }
 a.board-row:hover {
-  background: rgba(201, 154, 63, 0.05);
+  background: var(--bg-hover);
 }
 
 .board-row.has-avatar {
@@ -171,16 +171,15 @@ a.board-row:hover {
   bottom: 0;
   height: 2px;
   width: var(--fill, 0%);
-  background: linear-gradient(90deg, rgba(201, 154, 63, 0.12), rgba(201, 154, 63, 0.55));
+  background: rgba(255, 255, 255, 0.12);
   pointer-events: none;
   transition: width 0.6s var(--ease-out);
 }
 .board-row {
   position: relative;
 }
-.board-row.rank-2::after,
-.board-row.rank-3::after {
-  background: linear-gradient(90deg, rgba(201, 154, 63, 0.16), var(--gold));
+.board-row.rank-1::after {
+  background: rgba(244, 207, 120, 0.45);
 }
 
 /* Member IGN chips inside team rows — leader highlighted */
@@ -291,25 +290,14 @@ a.board-row:hover {
   align-items: center;
   padding: 1.15rem clamp(1.05rem, 2vw, 1.45rem);
   border-bottom: 1px solid var(--line-strong);
-  background:
-    radial-gradient(ellipse 85% 130% at 12% 15%, rgba(244, 207, 120, 0.16), transparent 60%),
-    linear-gradient(90deg, rgba(201, 154, 63, 0.08), transparent 28%),
-    linear-gradient(180deg, rgba(201, 154, 63, 0.07), rgba(0, 0, 0, 0.24));
+  background: transparent;
   box-shadow: inset 2px 0 0 rgba(244, 207, 120, 0.35);
   overflow: hidden;
   transition: background 0.2s ease, box-shadow 0.2s ease;
   z-index: 0;
 }
-/* Top gold rule */
 .champ::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--gold), var(--gold-bright), var(--gold), transparent);
-  opacity: 0.9;
-  z-index: 2;
-  pointer-events: none;
+  display: none;
 }
 /* Slow diagonal shine sweep — quiet pass, not a strobe */
 .champ::after {
@@ -331,13 +319,10 @@ a.board-row:hover {
   opacity: 0;
   pointer-events: none;
   z-index: 1;
-  animation: champShine 9s ease-in-out infinite;
+  display: none;
 }
 a.champ:hover {
-  background:
-    radial-gradient(ellipse 85% 130% at 12% 15%, rgba(244, 207, 120, 0.22), transparent 60%),
-    linear-gradient(90deg, rgba(201, 154, 63, 0.12), transparent 30%),
-    linear-gradient(180deg, rgba(201, 154, 63, 0.1), rgba(0, 0, 0, 0.24));
+  background: var(--bg-hover);
   box-shadow: inset 2px 0 0 rgba(244, 207, 120, 0.55);
 }
 
@@ -391,8 +376,7 @@ a.champ:hover {
   inset: auto 0% 0% 0%;
   height: 36%;
   border-radius: 50%;
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(244, 207, 120, 0.22), rgba(201, 154, 63, 0.1) 45%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.08), transparent 72%);
   filter: blur(6px);
   pointer-events: none;
 }
@@ -828,12 +812,7 @@ a.champ:hover .champ-skin img {
   overflow: hidden;
 }
 .prize-bucket::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--gold), var(--gold-bright), var(--gold), transparent);
-  opacity: 0.7;
+  display: none;
 }
 
 .bucket-head {
@@ -843,7 +822,7 @@ a.champ:hover .champ-skin img {
   gap: 1rem;
   padding: clamp(1.1rem, 2.2vw, 1.5rem) clamp(1.1rem, 2.2vw, 1.5rem) clamp(0.9rem, 2vw, 1.2rem);
   border-bottom: 1px solid var(--line);
-  background: radial-gradient(ellipse 90% 120% at 15% 0%, rgba(201, 154, 63, 0.08), transparent 60%);
+  background: transparent;
 }
 .bucket-label {
   font-family: var(--font-head);
@@ -948,9 +927,7 @@ a.champ:hover .champ-skin img {
 .prize-calendar {
   margin-top: clamp(1.25rem, 2.8vw, 1.85rem);
   border: 1px solid var(--line);
-  background:
-    radial-gradient(ellipse 70% 80% at 100% 0%, rgba(201, 154, 63, 0.06), transparent 50%),
-    var(--bg-card);
+  background: var(--bg-card);
   overflow: hidden;
 }
 .prize-calendar-head {

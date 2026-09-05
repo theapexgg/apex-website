@@ -13,6 +13,7 @@ import { findStaff } from '../data/staff'
 import { getPlayer, getSeasons } from '../lib/api'
 import { saveAwardPrefs } from '../lib/auth'
 import { displayClanRole, formatKdr, formatMonthYear, formatNumber, formatPlaytime, formatTimeAgo } from '../lib/format'
+import { preferredSkinId } from '../lib/skin'
 import { buildModeBreakdown, type ModeBreakdown } from '../lib/player-stats'
 import { useAsync } from '../lib/useAsync'
 import type { PlayerProfile } from '../types'
@@ -145,7 +146,7 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
       <section className="pp-preview">
         <div className="pp-preview-main">
           <div className="profile-skin-stage">
-            <SkinView3D className="profile-skin" id={p.uuid || p.name} variant="stage" />
+            <SkinView3D className="profile-skin" id={preferredSkinId(p.uuid, p.name)} variant="stage" />
           </div>
 
           <div className="pp-identity">

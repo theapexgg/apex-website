@@ -2,9 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { usePageMeta } from '../components/Seo'
 import { useAuth } from '../components/AuthProvider'
+import { SkinImg } from '../components/SkinImg'
 import { discordInviteUrl, setPassword } from '../lib/auth'
 import { ApiError } from '../lib/http'
-import { displayClanRole, skinHeadUrl } from '../lib/format'
+import { displayClanRole } from '../lib/format'
+import { preferredSkinId } from '../lib/skin'
 
 export default function Account() {
   usePageMeta('Account | THE APEX', 'Manage your THE APEX website account.')
@@ -69,7 +71,7 @@ export default function Account() {
     <main className="page auth-page">
       <div className="auth-card auth-card-wide">
         <div className="auth-identity">
-          <img src={skinHeadUrl(me.uuid || me.ign, 64)} alt="" width={64} height={64} className="skin-head" />
+          <SkinImg id={preferredSkinId(me.uuid, me.ign)} kind="face" size={64} alt="" width={64} height={64} className="skin-head" />
           <div>
             <h1>{me.ign}</h1>
             <p className="auth-lead">Website account</p>

@@ -14,11 +14,8 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(ellipse 90% 55% at 50% -15%, rgba(201, 154, 63, 0.09), transparent 58%),
-    radial-gradient(ellipse 45% 35% at 12% 78%, rgba(94, 70, 29, 0.14), transparent 62%),
-    radial-gradient(ellipse 40% 30% at 88% 72%, rgba(140, 100, 45, 0.1), transparent 60%),
-    var(--bg);
+  background: linear-gradient(180deg, #121214 0%, #0a0a0c 32%);
+  background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   overflow-x: hidden;
@@ -63,6 +60,7 @@ canvas.embers {
   height: 100%;
   z-index: 1;
   pointer-events: none;
+  display: none;
 }
 /* Logo-cluster canvas lives inside the header, not the viewport */
 canvas.embers.embers--logo {
@@ -75,10 +73,10 @@ canvas.embers.embers--logo {
   bottom: 0;
   width: 42vw;
   max-width: 560px;
-  background: radial-gradient(ellipse at 50% 50%, rgba(201, 154, 63, 0.09), transparent 72%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.035), transparent 72%);
   filter: blur(40px);
   z-index: 0;
-  opacity: 0.85;
+  opacity: 0.55;
   animation: drift 22s ease-in-out infinite alternate;
 }
 .smoke.left { left: -10vw; }
@@ -110,7 +108,7 @@ canvas.embers.embers--logo {
   height: min(70vw, 720px);
   top: -12%;
   left: 18%;
-  background: radial-gradient(circle, rgba(244, 207, 120, 0.16), rgba(201, 154, 63, 0.05) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.04), transparent 70%);
   animation: auraFloatA 28s ease-in-out infinite alternate;
 }
 
@@ -119,7 +117,7 @@ canvas.embers.embers--logo {
   height: min(55vw, 560px);
   bottom: 5%;
   right: -8%;
-  background: radial-gradient(circle, rgba(201, 154, 63, 0.14), rgba(94, 70, 29, 0.06) 50%, transparent 72%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.03), transparent 72%);
   animation: auraFloatB 34s ease-in-out infinite alternate;
 }
 
@@ -128,7 +126,7 @@ canvas.embers.embers--logo {
   height: min(48vw, 480px);
   bottom: 18%;
   left: -6%;
-  background: radial-gradient(circle, rgba(140, 100, 45, 0.12), transparent 68%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.025), transparent 68%);
   animation: auraFloatC 26s ease-in-out infinite alternate;
 }
 
@@ -174,9 +172,9 @@ canvas.embers.embers--logo {
   background: linear-gradient(
     105deg,
     transparent 0%,
-    rgba(244, 207, 120, 0.025) 38%,
-    rgba(244, 207, 120, 0.07) 50%,
-    rgba(244, 207, 120, 0.025) 62%,
+    rgba(244, 207, 120, 0.012) 38%,
+    rgba(244, 207, 120, 0.03) 50%,
+    rgba(244, 207, 120, 0.012) 62%,
     transparent 100%
   );
   transform: skewX(-16deg) translateX(0);
@@ -209,10 +207,10 @@ canvas.embers.embers--logo {
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  opacity: 0.4;
+  opacity: 0.18;
   background-image:
-    linear-gradient(rgba(201, 154, 63, 0.22) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(201, 154, 63, 0.22) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse at center, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 72%);
   -webkit-mask-image: radial-gradient(ellipse at center, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 72%);
@@ -243,7 +241,7 @@ section.block:last-of-type {
   left: -9999px;
   top: 0;
   background: var(--gold);
-  color: #0a0a08;
+  color: #0a0a0c;
   padding: 0.5rem 1rem;
   font-family: var(--font-head);
   font-weight: 600;

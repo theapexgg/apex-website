@@ -4,6 +4,7 @@ import { usePageMeta } from '../components/Seo'
 import { SkinImg } from '../components/SkinImg'
 import { DISCORD_URL } from '../config'
 import { STAFF } from '../data/staff'
+import { preferredSkinId } from '../lib/skin'
 
 export default function Staff() {
   usePageMeta('Staff | APEX Network', 'The team behind THE APEX, plus how to reach support, report players, and appeal punishments.')
@@ -44,7 +45,7 @@ export default function Staff() {
                 >
                   <div className="staff-skin">
                     <SkinImg
-                      id={s.uuid || s.name}
+                      id={preferredSkinId(s.uuid, s.name)}
                       kind="bust"
                       alt={`${s.name} skin`}
                       width={144}

@@ -1,0 +1,14 @@
+/* Cool structural dividers — gold stays on logo, active nav, hover. */
+.site-hdr-bar::before,
+.site-hdr-nav::after,
+footer.site-footer::before,
+.champ::before,
+.realm-card::before,
+.prize-bucket::before,
+.rank-card.highlight::before,
+.podium-card::before,
+.podium-card.p1::before,
+.podium-card.p2::before,
+.podium-card.p3::before {
+  display: none !important;
+}

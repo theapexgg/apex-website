@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { formatNumber } from '../lib/format'
+import { preferredSkinId } from '../lib/skin'
 import type { TeamRow } from '../types'
 import { BoardError, TrendMark } from './Boards'
 import { SkinImg } from './SkinImg'
@@ -35,7 +36,7 @@ function RunnerFace({ team, size = 36 }: { team: TeamRow; size?: number }) {
     return (
       <SkinImg
         className="map-pack-head"
-        id={team.leaderUuid || team.leader}
+        id={preferredSkinId(team.leaderUuid, team.leader)}
         kind="face"
         size={32}
         alt=""

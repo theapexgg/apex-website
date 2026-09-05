@@ -7,17 +7,20 @@
   --red: #c23b2c;
   --green: #5fbf6e;
 
-  /* Surfaces */
-  --bg: #060504;
-  --bg-raise: #0b0906;
-  --bg-card: linear-gradient(180deg, rgba(201, 154, 63, 0.045), rgba(0, 0, 0, 0.3));
-  --line: rgba(201, 154, 63, 0.14);
-  --line-strong: rgba(201, 154, 63, 0.32);
+  /* Surfaces — cool charcoal floor, zinc cards, gold as accent only */
+  --bg: #0a0a0c;
+  --bg-raise: #161618;
+  --bg-hover: #1b1b1e;
+  --bg-card: #161618;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --line-gold: rgba(244, 207, 120, 0.22);
+  --line-gold-hot: rgba(244, 207, 120, 0.4);
 
   /* Text */
-  --text: #eae4d6;
-  --text-muted: #84806f;
-  --text-faint: #4a463c;
+  --text: #f0eee8;
+  --text-muted: #9c9b96;
+  --text-faint: #5c5b57;
 
   /* Accent type — warm bone/cream (borders & fills stay gold) */
   --accent: #e8dfc8;
@@ -53,3 +56,4 @@
     --section-gap: clamp(2.75rem, 5.5vw, 5.25rem);
   }
 }
+

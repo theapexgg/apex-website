@@ -3,6 +3,7 @@ import type { PlayerObject, SkinViewer } from 'skinview3d'
 import {
   cachedSkinUuid,
   capeTextureUrl,
+  isMojangUuid,
   isSkinUuid,
   resolveSkinUuid,
   skinTextureCandidates,
@@ -108,8 +109,7 @@ export function SkinView3D({ id, alt = '', className = '', variant = 'stage', in
     }
 
     async function boot() {
-      const known = cachedSkinUuid(raw) || (isSkinUuid(raw) ? raw : '')
-      const textureId = known || raw
+      const resolvePromise = Promise.resolve(cachedSkinUuid(raw) ?? resolveSkinUuid(raw))
 
       const { SkinViewer: Viewer, PlayerAnimation } = await import('skinview3d')
       if (cancelled) return
@@ -199,14 +199,29 @@ export function SkinView3D({ id, alt = '', className = '', variant = 'stage', in
       viewer.fov = 40
 
       let loaded = false
-      for (const url of skinTextureCandidates(textureId)) {
-        try {
-          await viewer.loadSkin(url)
-          loaded = true
-          break
-        } catch {
-          /* try next host */
+      const tryTexture = async (id: string) => {
+        if (!viewer || viewer.disposed) return false
+        for (const url of skinTextureCandidates(id)) {
+          try {
+            await viewer.loadSkin(url)
+            return true
+          } catch {
+            /* next host */
+          }
         }
+        return false
+      }
+
+      if (raw && !isSkinUuid(raw)) loaded = await tryTexture(raw)
+      else if (isMojangUuid(raw)) loaded = await tryTexture(raw)
+
+      const resolved = await resolvePromise
+      if (cancelled) {
+        viewer.dispose()
+        return
+      }
+      if (resolved && (!loaded || resolved.toLowerCase() !== raw.toLowerCase())) {
+        loaded = (await tryTexture(resolved)) || loaded
       }
 
       if (cancelled) {
@@ -251,10 +266,9 @@ export function SkinView3D({ id, alt = '', className = '', variant = 'stage', in
       applyPaused()
       setReady(true)
 
-      const uuid = known || (await resolveSkinUuid(raw))
-      if (cancelled || !viewer || viewer.disposed || !uuid) return
+      if (cancelled || !viewer || viewer.disposed || !resolved) return
       try {
-        await viewer.loadCape(capeTextureUrl(uuid))
+        await viewer.loadCape(capeTextureUrl(resolved))
       } catch {
         /* no cape — most players */
       }

@@ -10,6 +10,7 @@ import './styles/components.css'
 import './styles/pages.css'
 import './styles/clip-frame.css'
 import './styles/lab.css'
+import './styles/dividers.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
