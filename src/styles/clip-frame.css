@@ -32,6 +32,9 @@
 .staff-card,
 .article--frame,
 .pp-rail,
+.pp-tile,
+.pp-side-card,
+.pp-event-card,
 .map-realm,
 .map-prize {
   border: 0 !important;
@@ -57,6 +60,9 @@
 .award-card:hover,
 .staff-card:hover,
 .pp-rail:hover,
+.pp-tile.is-link:hover,
+.pp-side-card.is-link:hover,
+.pp-event-card:hover,
 .map-realm:hover,
 a.map-prize:hover {
   transform: translateY(-2px);

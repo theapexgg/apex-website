@@ -195,7 +195,7 @@ export class Router {
         sendJson(req, res, 404, { error: 'metric_unavailable_for_archive' })
         return
       }
-      const metric = textParam(path[2] || null, 24)
+      const metric = textParam(path[2] || null, 32)
       const limit = intParam(url.searchParams.get('limit'), 25, 1, 100)
       if (!metric) {
         sendJson(req, res, 400, { error: 'invalid_metric' })

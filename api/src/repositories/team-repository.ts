@@ -46,9 +46,13 @@ export class TeamRepository {
   }
 
   async top(limit: number): Promise<PublicClanDocument[]> {
+    return this.topBy('points', limit)
+  }
+
+  async topBy(field: 'points' | 'kills' | 'kothWins', limit: number): Promise<PublicClanDocument[]> {
     return this.collection()
-      .find({ points: { $gt: 0 } }, { projection })
-      .sort({ points: -1, name: 1 } as Sort)
+      .find({ [field]: { $gt: 0 } }, { projection })
+      .sort({ [field]: -1, name: 1 } as Sort)
       .limit(limit)
       .toArray()
   }

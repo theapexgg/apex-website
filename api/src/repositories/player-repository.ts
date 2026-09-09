@@ -193,4 +193,42 @@ export class PlayerRepository {
       .limit(limit)
       .toArray()
   }
+
+  async topByStat(statKey: string, limit: number): Promise<PublicPlayerDocument[]> {
+    const path = `stats.${statKey}`
+    return this.players()
+      .find({ [path]: { $gt: 0 } } as Filter<PublicPlayerDocument>, { projection: playerProjection })
+      .sort({ [path]: -1, nameLower: 1 } as Sort)
+      .limit(limit)
+      .toArray()
+  }
+
+  async topByKdr(
+    limit: number,
+    minKills: number,
+  ): Promise<Array<{ player: PublicPlayerDocument; kdr: number }>> {
+    const rows = await this.players()
+      .aggregate<PublicPlayerDocument & { kdr: number }>([
+        { $match: { kills: { $gte: minKills } } },
+        {
+          $addFields: {
+            kdr: {
+              $cond: [
+                { $lte: [{ $ifNull: ['$deaths', 0] }, 0] },
+                { $ifNull: ['$kills', 0] },
+                { $divide: [{ $ifNull: ['$kills', 0] }, '$deaths'] },
+              ],
+            },
+          },
+        },
+        { $sort: { kdr: -1, kills: -1, nameLower: 1 } },
+        { $limit: limit },
+        { $project: { ...playerProjection, kdr: 1 } },
+      ])
+      .toArray()
+    return rows.map((row) => ({
+      player: row,
+      kdr: typeof row.kdr === 'number' && Number.isFinite(row.kdr) ? row.kdr : 0,
+    }))
+  }
 }

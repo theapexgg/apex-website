@@ -451,7 +451,7 @@
 .site-hdr-nav-inner {
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 0 var(--pad-x);
+  padding: 0.65rem var(--pad-x);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -475,7 +475,7 @@
   letter-spacing: 0.01em;
   text-transform: none;
   color: var(--text-muted);
-  padding: 1.05rem 0.1rem 1.15rem;
+  padding: 0.62rem 0.1rem 0.68rem;
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -556,7 +556,7 @@
   position: relative;
   display: block;
   width: clamp(198px, 22vw, 268px);
-  height: 2.55rem;
+  height: 2.1rem;
   box-sizing: border-box;
   padding: 1px;
   clip-path: var(--clip-sm);
@@ -803,11 +803,17 @@
   .site-hdr-count {
     font-size: 0.82rem;
   }
+  .site-hdr-nav-inner {
+    padding: 0.7rem var(--pad-x);
+  }
   .site-hdr-nav nav a,
   .site-hdr-nav-tools a,
   .site-hdr-nav-auth {
     font-size: 0.82rem;
-    padding: 0.82rem 0.1rem 0.9rem;
+    padding: 0.48rem 0.1rem 0.52rem;
+  }
+  .hdr-search-shell {
+    height: 2rem;
   }
 }
 

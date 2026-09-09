@@ -142,9 +142,13 @@ export interface VoteRowResponse {
 export interface LeaderboardsResponse {
   updatedAt: number
   teams: TeamRowResponse[]
+  teamKills: TeamRowResponse[]
+  teamKoth: TeamRowResponse[]
   votes: VoteRowResponse[]
   kills: StatRowResponse[]
   killstreaks: StatRowResponse[]
+  /** Every player combat / event / bounty board, including kills and killstreaks. */
+  players: Record<string, StatRowResponse[]>
 }
 
 export interface VotePartyResponse {

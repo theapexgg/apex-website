@@ -10,6 +10,14 @@ import type {
 } from '../contracts.js'
 import { AsyncCache } from '../core/cache.js'
 import type { MongoDatabase } from '../database/mongo.js'
+import {
+  computeKdr,
+  emptyPlayerBoards,
+  KDR_MIN_KILLS,
+  PLAYER_FIELD_METRICS,
+  PLAYER_STAT_METRICS,
+  type PlayerBoardMetric,
+} from '../leaderboard-metrics.js'
 
 export interface SeasonsResponse {
   current: number
@@ -92,16 +100,24 @@ export class SeasonService {
     return this.cache.get(`archive:boards:${season}`, config.leaderboardCacheMs, async () => {
       const doc = await this.findArchive(season)
       if (!doc) return null
-      const teams = this.mapTeamTop(doc)
+      const teams = this.mapTeamTop(doc, (row) => numberValue(row.points))
+      const teamKills = this.mapTeamTop(doc, (row) => intValue(row.kills))
+      const teamKoth = this.mapTeamTop(doc, (row) => intValue(row.kothWins))
+      const players = this.mapArchivePlayerBoards(doc)
       const kills = this.mapStatTop(doc.playerTop?.kills)
       const killstreaks = this.mapStatTop(doc.playerTop?.bestStreak)
+      if (kills.length) players.kills = kills
+      if (killstreaks.length) players.killstreaks = killstreaks
       const votes = this.mapVotes(doc)
       return {
         updatedAt: this.archiveUpdatedAt(doc),
         teams,
+        teamKills,
+        teamKoth,
         votes,
-        kills,
-        killstreaks,
+        kills: players.kills,
+        killstreaks: players.killstreaks,
+        players,
       }
     }) as Promise<LeaderboardsResponse | null>
   }
@@ -203,25 +219,34 @@ export class SeasonService {
     return Date.now()
   }
 
-  private mapTeamTop(doc: ArchiveDoc): TeamRowResponse[] {
-    const rows = Array.isArray(doc.teamTop) && doc.teamTop.length > 0 ? doc.teamTop : doc.clans || []
-    const sorted = rows
+  private mapTeamTop(
+    doc: ArchiveDoc,
+    valueOf: (row: Record<string, unknown>) => number = (row) => numberValue(row.points),
+  ): TeamRowResponse[] {
+    const fromTop = Array.isArray(doc.teamTop) ? doc.teamTop : []
+    const fromClans = Array.isArray(doc.clans) ? doc.clans : []
+    const topHasValues = fromTop.some((row) => valueOf(row) > 0)
+    const rows = topHasValues ? fromTop : fromClans.length ? fromClans : fromTop
+    const ranked = rows
       .slice()
-      .sort((a, b) => numberValue(b.points) - numberValue(a.points))
+      .map((row) => ({ row, value: valueOf(row) }))
+      .filter((entry) => entry.value > 0)
+      .sort((a, b) => b.value - a.value || text(a.row.name).localeCompare(text(b.row.name)))
       .slice(0, 10)
-    return sorted.map((row, index) => {
+    return ranked.map((entry, index) => {
+      const row = entry.row
       const name = text(row.name) || 'Unknown'
       const tag = text(row.tag) || name
       const memberCount = intValue(row.memberCount) || (Array.isArray(row.members) ? row.members.length : 0)
       const leader = text(row.leaderName)
       const leaderUuid = text(row.leaderUuid)
       return {
-        rank: intValue(row.rank) || index + 1,
+        rank: index + 1,
         name,
         tag,
         members: memberCount,
         maxMembers: intValue(row.maxMembers) || 8,
-        points: Math.round(numberValue(row.points)),
+        points: Math.round(entry.value),
         trend: 'flat' as const,
         ...(leader ? { leader } : {}),
         ...(leaderUuid ? { leaderUuid } : {}),
@@ -233,6 +258,66 @@ export class SeasonService {
           : [],
       }
     })
+  }
+
+  private mapArchivePlayerBoards(doc: ArchiveDoc): Record<PlayerBoardMetric, StatRowResponse[]> {
+    const boards = emptyPlayerBoards<StatRowResponse>()
+    const players = Array.isArray(doc.players) ? doc.players : []
+    if (!players.length) return boards
+
+    const fieldPick = {
+      kills: (row: Record<string, unknown>) => intValue(row.kills),
+      killstreaks: (row: Record<string, unknown>) => intValue(row.bestStreak),
+      assists: (row: Record<string, unknown>) => intValue(row.assists),
+      targets: (row: Record<string, unknown>) => intValue(row.targetKills),
+      duels: (row: Record<string, unknown>) => intValue(row.duelWins),
+      bounties: (row: Record<string, unknown>) => numberValue(row.totalBountyEarned),
+      claims: (row: Record<string, unknown>) => intValue(row.bountiesClaimedCount),
+      wanted: (row: Record<string, unknown>) => numberValue(row.bounty),
+    } as const
+    for (const metric of Object.keys(PLAYER_FIELD_METRICS) as Array<keyof typeof PLAYER_FIELD_METRICS>) {
+      boards[metric] = this.rankArchivePlayers(players, fieldPick[metric])
+    }
+    boards.kdr = this.rankArchivePlayers(players, (row) => {
+      const kills = intValue(row.kills)
+      if (kills < KDR_MIN_KILLS) return 0
+      return computeKdr(kills, intValue(row.deaths))
+    })
+    for (const metric of PLAYER_STAT_METRICS) {
+      boards[metric] = this.rankArchivePlayers(players, (row) => this.archiveStat(row, metric))
+    }
+    return boards
+  }
+
+  private rankArchivePlayers(
+    players: Array<Record<string, unknown>>,
+    valueOf: (row: Record<string, unknown>) => number,
+  ): StatRowResponse[] {
+    return players
+      .map((row) => ({
+        name: text(row.name) || 'Unknown',
+        uuid: text(row.uuid),
+        value: valueOf(row),
+      }))
+      .filter((row) => row.value > 0 && row.name !== 'Unknown')
+      .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name))
+      .slice(0, 10)
+      .map((row, index) => ({
+        rank: index + 1,
+        name: row.name,
+        uuid: row.uuid,
+        value: row.value,
+        trend: 'flat' as const,
+      }))
+  }
+
+  private archiveStat(row: Record<string, unknown>, key: string): number {
+    const stats = row.stats
+    if (stats && typeof stats === 'object') {
+      const nested = intValue((stats as Record<string, unknown>)[key])
+      if (nested > 0) return nested
+    }
+    return intValue(row[key])
   }
 
   private mapStatTop(rows: Array<Record<string, unknown>> | undefined): StatRowResponse[] {

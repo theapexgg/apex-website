@@ -39,9 +39,12 @@ export interface StatRow {
 export interface Leaderboards {
   updatedAt: number
   teams: TeamRow[]
+  teamKills?: TeamRow[]
+  teamKoth?: TeamRow[]
   votes: VoteRow[]
   kills: StatRow[]
   killstreaks: StatRow[]
+  players?: Record<string, StatRow[]>
 }
 
 export interface PlayerSummary {

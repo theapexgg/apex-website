@@ -33,7 +33,7 @@ export default function Players() {
           <div className="players-cta">
             <div>
               <div className="players-cta-label">Full rankings</div>
-              <p className="players-cta-copy">Team Top, kills, killstreaks, and monthly voters live on the boards.</p>
+              <p className="players-cta-copy">Team Top, combat, events, bounties, and monthly voters live on the boards.</p>
             </div>
             <div className="players-cta-actions">
               <Link className="btn btn-gold" to="/leaderboards">

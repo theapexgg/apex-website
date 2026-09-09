@@ -14,12 +14,91 @@ import { getPlayer, getSeasons } from '../lib/api'
 import { saveAwardPrefs } from '../lib/auth'
 import { displayClanRole, formatKdr, formatMonthYear, formatNumber, formatPlaytime, formatTimeAgo } from '../lib/format'
 import { preferredSkinId } from '../lib/skin'
-import { buildModeBreakdown, type ModeBreakdown } from '../lib/player-stats'
+import { buildModeBreakdown } from '../lib/player-stats'
 import { useAsync } from '../lib/useAsync'
 import type { PlayerProfile } from '../types'
 
 function formatPercent(value: number): string {
   return `${value.toFixed(value >= 10 ? 1 : 2)}%`
+}
+
+function boardHref(board: string, season: number, isLive: boolean): string {
+  const qs = new URLSearchParams()
+  if (!isLive) qs.set('season', String(season))
+  if (board !== 'kills') qs.set('board', board)
+  const query = qs.toString()
+  return query ? `/leaderboards?${query}` : '/leaderboards'
+}
+
+function StatTile({
+  label,
+  value,
+  note,
+  rank,
+  href,
+}: {
+  label: string
+  value: string
+  note?: string
+  rank?: number
+  href?: string
+}) {
+  const body = (
+    <>
+      <div className="pp-tile-head">
+        <span className="pp-tile-label">{label}</span>
+        {rank ? <span className="pp-tile-rank">#{rank}</span> : null}
+      </div>
+      <div className="pp-tile-value">{value}</div>
+      {note ? <div className="pp-tile-note">{note}</div> : null}
+    </>
+  )
+  if (href) {
+    return (
+      <Link className="pp-tile is-link" to={href}>
+        {body}
+      </Link>
+    )
+  }
+  return <div className="pp-tile">{body}</div>
+}
+
+function SideCard({
+  kicker,
+  title,
+  value,
+  note,
+  fill,
+  href,
+}: {
+  kicker: string
+  title: string
+  value: string
+  note: string
+  fill?: number
+  href?: string
+}) {
+  const inner = (
+    <>
+      <div className="pp-side-kicker">{kicker}</div>
+      <div className="pp-side-title">{title}</div>
+      <div className="pp-side-value">{value}</div>
+      {fill != null ? (
+        <div className="pp-side-track" aria-hidden="true">
+          <span style={{ width: `${Math.max(4, Math.min(100, fill))}%` }} />
+        </div>
+      ) : null}
+      <div className="pp-side-note">{note}</div>
+    </>
+  )
+  if (href) {
+    return (
+      <Link className="pp-side-card is-link" to={href}>
+        {inner}
+      </Link>
+    )
+  }
+  return <div className="pp-side-card">{inner}</div>
 }
 
 function presenceServerLabel(server?: string): string {
@@ -54,45 +133,6 @@ function ProfileLoading({ name }: { name: string }) {
   )
 }
 
-function MetricRail({
-  label,
-  value,
-  note,
-  accent,
-}: {
-  label: string
-  value: string
-  note?: string
-  accent?: boolean
-}) {
-  return (
-    <div className={`pp-rail${accent ? ' accent' : ''}`}>
-      <div className="pp-rail-label">{label}</div>
-      <div className="pp-rail-value">{value}</div>
-      {note ? <div className="pp-rail-note">{note}</div> : null}
-    </div>
-  )
-}
-
-function ModeBars({ modes }: { modes: ModeBreakdown[] }) {
-  const max = Math.max(...modes.map((m) => m.score), 1)
-  return (
-    <ul className="pp-mode-list">
-      {modes.map((mode, i) => (
-        <li key={mode.id} className="pp-mode-row" style={{ '--i': i } as CSSProperties}>
-          <div className="pp-mode-meta">
-            <span>{mode.label}</span>
-            <b>{mode.detail}</b>
-          </div>
-          <div className="pp-mode-track" aria-hidden="true">
-            <span className="pp-mode-fill" style={{ width: `${Math.max(6, (mode.score / max) * 100)}%` }} />
-          </div>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; isLive: boolean }) {
   const { me, refresh } = useAuth()
   const [awards, setAwards] = useState(p.awards)
@@ -122,24 +162,27 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
   const modes = buildModeBreakdown(p.modeStats)
   const seasonQs = !isLive ? `?season=${season}` : ''
   const staff = findStaff(p.name)
-
-  const hasExtended =
-    p.duels.wins > 0 ||
-    p.duels.losses > 0 ||
-    p.profile.xp > 0 ||
-    p.bounties.current > 0 ||
-    p.bounties.totalEarned > 0 ||
-    p.bounties.claimed > 0
+  const fightTotal = p.kills + p.deaths
+  const killShare = fightTotal > 0 ? Math.round((p.kills / fightTotal) * 100) : 50
+  const duelTotal = p.duels.wins + p.duels.losses
+  const hasDuels = duelTotal > 0
+  const hasHunt = p.bounties.current > 0 || p.bounties.totalEarned > 0 || p.bounties.claimed > 0
+  const xpNext = p.profile.xpForNextLevel ?? 0
+  const xpInto = p.profile.xpIntoLevel ?? 0
+  const xpFill = xpNext > 0 ? (xpInto / xpNext) * 100 : undefined
+  const hasLevel = p.profile.xp > 0 || (p.profile.level != null && p.profile.level > 0)
+  const sideCount = Number(hasDuels) + Number(hasHunt) + Number(hasLevel)
+  const modeMax = Math.max(...modes.map((m) => m.score), 1)
 
   const ranks = (
     [
-      p.ranks.kills && { n: p.ranks.kills, label: 'Kills' },
-      p.ranks.killstreaks && { n: p.ranks.killstreaks, label: 'Streaks' },
-      p.ranks.votes && { n: p.ranks.votes, label: 'Votes' },
-      p.ranks.assists && { n: p.ranks.assists, label: 'Assists' },
-      p.ranks.duels && { n: p.ranks.duels, label: 'Duels' },
+      p.ranks.kills && { n: p.ranks.kills, label: 'Kills', board: 'kills' },
+      p.ranks.killstreaks && { n: p.ranks.killstreaks, label: 'Streaks', board: 'killstreaks' },
+      p.ranks.votes && { n: p.ranks.votes, label: 'Votes', board: 'votes' },
+      p.ranks.assists && { n: p.ranks.assists, label: 'Assists', board: 'assists' },
+      p.ranks.duels && { n: p.ranks.duels, label: 'Duels', board: 'duels' },
     ] as const
-  ).filter(Boolean) as { n: number; label: string }[]
+  ).filter(Boolean) as { n: number; label: string; board: string }[]
 
   return (
     <div className="pp">
@@ -199,10 +242,15 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
             {ranks.length > 0 && (
               <div className="pp-ranks" aria-label="Season ranks">
                 {ranks.map((r) => (
-                  <div className="pp-rank" key={r.label}>
+                  <Link
+                    className="pp-rank"
+                    to={boardHref(r.board, season, isLive)}
+                    key={r.label}
+                    title={`Open ${r.label} leaderboard`}
+                  >
                     <b>#{r.n}</b>
                     <span>{r.label}</span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}
@@ -219,38 +267,102 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
               <div className="section-eyebrow">Combat</div>
               <div className="section-title">Season Record</div>
             </div>
+            <Link className="tp-text-link" to={boardHref('kills', season, isLive)}>
+              Boards →
+            </Link>
           </div>
-          <div className="pp-rails accent">
-            <MetricRail label="Kills" value={formatNumber(p.kills)} accent />
-            <MetricRail label="Deaths" value={formatNumber(p.deaths)} />
-            <MetricRail label="Assists" value={formatNumber(p.assists)} />
-            <MetricRail label="KDR" value={formatKdr(p.kdr)} accent />
-            <MetricRail label="Best Streak" value={String(p.bestStreak)} />
-            <MetricRail label="Current Streak" value={String(p.streak)} />
-            <MetricRail label="Target Kills" value={String(p.targetKills)} note="Bounty eliminations" />
-            <MetricRail label="Votes" value={String(p.monthlyVotes)} note="This month" />
+
+          <div className="tp-pressure" aria-label="Kill pressure">
+            <div className="tp-pressure-top">
+              <span>Kill pressure</span>
+              <b>
+                {formatNumber(p.kills)} <i>/</i> {formatNumber(p.deaths)}
+              </b>
+            </div>
+            <div className="tp-pressure-track" aria-hidden="true">
+              <span style={{ width: `${killShare}%` }} />
+            </div>
+            <div className="tp-pressure-labels">
+              <span>{killShare}% kills</span>
+              <span>{100 - killShare}% deaths</span>
+            </div>
+          </div>
+
+          <div className="pp-tile-grid">
+            <StatTile
+              label="Assists"
+              value={formatNumber(p.assists)}
+              rank={p.ranks.assists}
+              href={boardHref('assists', season, isLive)}
+            />
+            <StatTile
+              label="Targets"
+              value={formatNumber(p.targetKills)}
+              note="Bounty eliminations"
+              href={boardHref('targets', season, isLive)}
+            />
+            <StatTile
+              label="Votes"
+              value={formatNumber(p.monthlyVotes)}
+              note="This month"
+              rank={p.ranks.votes}
+              href={boardHref('votes', season, isLive)}
+            />
+            <StatTile label="Deaths" value={formatNumber(p.deaths)} />
           </div>
         </Reveal>
       </section>
 
-      {hasExtended && (
+      {sideCount > 0 && (
         <section className="block">
           <Reveal className="section-inner">
             <div className="section-head">
               <div>
-                <div className="section-eyebrow">Player Data</div>
-                <div className="section-title">Progression & Duels</div>
+                <div className="section-eyebrow">Arena</div>
+                <div className="section-title">Duels &amp; Hunt</div>
               </div>
             </div>
-            <div className="pp-rails pp-rails-tight">
-              <MetricRail label="Duel Wins" value={formatNumber(p.duels.wins)} />
-              <MetricRail label="Duel Losses" value={formatNumber(p.duels.losses)} />
-              <MetricRail label="Duel Win Rate" value={formatPercent(p.duels.winRate)} accent />
-              <MetricRail label="Level" value={p.profile.level != null ? String(p.profile.level) : '—'} />
-              <MetricRail label="XP" value={formatNumber(p.profile.xp)} />
-              <MetricRail label="Current Bounty" value={formatNumber(Math.round(p.bounties.current))} />
-              <MetricRail label="Bounty Earned" value={formatNumber(Math.round(p.bounties.totalEarned))} />
-              <MetricRail label="Bounties Claimed" value={formatNumber(p.bounties.claimed)} />
+            <div className={`pp-side-grid cols-${sideCount}`}>
+              {hasDuels && (
+                <SideCard
+                  kicker="Duels"
+                  title="Win rate"
+                  value={formatPercent(p.duels.winRate)}
+                  note={`${formatNumber(p.duels.wins)}–${formatNumber(p.duels.losses)} · ${duelTotal} fights`}
+                  fill={p.duels.winRate}
+                  href={boardHref('duels', season, isLive)}
+                />
+              )}
+              {hasHunt && (
+                <SideCard
+                  kicker="Wanted"
+                  title={p.bounties.current > 0 ? 'On head' : p.bounties.totalEarned > 0 ? 'Earned' : 'Claims'}
+                  value={formatNumber(
+                    Math.round(
+                      p.bounties.current > 0
+                        ? p.bounties.current
+                        : p.bounties.totalEarned > 0
+                          ? p.bounties.totalEarned
+                          : p.bounties.claimed,
+                    ),
+                  )}
+                  note={`${formatNumber(Math.round(p.bounties.totalEarned))} earned · ${formatNumber(p.bounties.claimed)} claimed`}
+                  href={boardHref('wanted', season, isLive)}
+                />
+              )}
+              {hasLevel && (
+                <SideCard
+                  kicker="Network"
+                  title={p.profile.level != null ? `Level ${p.profile.level}` : 'XP'}
+                  value={formatNumber(p.profile.xp)}
+                  note={
+                    xpNext > 0
+                      ? `${formatNumber(xpInto)} / ${formatNumber(xpNext)} into next`
+                      : 'Profile XP'
+                  }
+                  fill={xpFill}
+                />
+              )}
             </div>
           </Reveal>
         </section>
@@ -264,8 +376,40 @@ function ProfileBody({ p, season, isLive }: { p: PlayerProfile; season: number; 
                 <div className="section-eyebrow">Events</div>
                 <div className="section-title">Minigames</div>
               </div>
+              <Link className="tp-text-link" to={boardHref('ffa_kills', season, isLive)}>
+                Event boards →
+              </Link>
             </div>
-            <ModeBars modes={modes} />
+            <ul className="pp-event-grid">
+              {modes.map((mode, i) => {
+                const primaryIsKills = mode.kills > 0
+                const primary = primaryIsKills ? mode.kills : mode.wins
+                const unit = primaryIsKills ? (mode.kills === 1 ? 'kill' : 'kills') : mode.wins === 1 ? 'win' : 'wins'
+                const extra = [
+                  primaryIsKills && mode.wins > 0 ? `${formatNumber(mode.wins)} ${mode.wins === 1 ? 'win' : 'wins'}` : null,
+                  mode.deaths > 0 ? `${formatNumber(mode.deaths)} ${mode.deaths === 1 ? 'death' : 'deaths'}` : null,
+                  !primaryIsKills && mode.kills > 0 ? `${formatNumber(mode.kills)} ${mode.kills === 1 ? 'kill' : 'kills'}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+                return (
+                  <li key={mode.id} style={{ '--i': i } as CSSProperties}>
+                    <Link className="pp-event-card" to={boardHref(mode.board, season, isLive)}>
+                      <div className="pp-event-top">
+                        <span>{mode.label}</span>
+                        <b>
+                          {formatNumber(primary)} <i>{unit}</i>
+                        </b>
+                      </div>
+                      <div className="pp-event-track" aria-hidden="true">
+                        <span style={{ width: `${Math.max(8, (mode.score / modeMax) * 100)}%` }} />
+                      </div>
+                      {extra ? <div className="pp-event-detail">{extra}</div> : null}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
           </Reveal>
         </section>
       )}

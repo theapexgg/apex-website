@@ -9,6 +9,8 @@ export type ModeBreakdown = {
   /** Relative activity for the bar (not raw kill spam). */
   score: number
   detail: string
+  /** Leaderboard metric for the mode's main brag stat. */
+  board: string
 }
 
 type ModeDef = {
@@ -17,18 +19,19 @@ type ModeDef = {
   kills?: string
   deaths?: string
   wins?: string
+  board: string
 }
 
 /** Event / minigame modes. Excludes fish, tokens, generic counters. */
 const MINIGAME_MODES: ModeDef[] = [
-  { id: 'ffa', label: 'FFA', kills: 'ffa_kills', deaths: 'ffa_deaths', wins: 'ffa_wins' },
-  { id: 'tdm', label: 'TDM', kills: 'tdm_kills', deaths: 'tdm_deaths', wins: 'tdm_wins' },
-  { id: 'oitc', label: 'OITC', kills: 'oitc_kills', deaths: 'oitc_deaths', wins: 'oitc_wins' },
-  { id: 'sumo', label: 'Sumo', wins: 'sumo_wins' },
-  { id: 'spleef', label: 'Spleef', deaths: 'spleef_deaths', wins: 'spleef_wins' },
-  { id: 'lms', label: 'LMS', wins: 'lms_wins' },
-  { id: 'blockparty', label: 'Block Party', wins: 'blockparty_wins' },
-  { id: 'parkour', label: 'Parkour', wins: 'parkour_wins' },
+  { id: 'ffa', label: 'FFA', kills: 'ffa_kills', deaths: 'ffa_deaths', wins: 'ffa_wins', board: 'ffa_kills' },
+  { id: 'tdm', label: 'TDM', kills: 'tdm_kills', deaths: 'tdm_deaths', wins: 'tdm_wins', board: 'tdm_kills' },
+  { id: 'oitc', label: 'OITC', kills: 'oitc_kills', deaths: 'oitc_deaths', wins: 'oitc_wins', board: 'oitc_kills' },
+  { id: 'sumo', label: 'Sumo', wins: 'sumo_wins', board: 'sumo_wins' },
+  { id: 'spleef', label: 'Spleef', deaths: 'spleef_deaths', wins: 'spleef_wins', board: 'spleef_wins' },
+  { id: 'lms', label: 'LMS', wins: 'lms_wins', board: 'lms_wins' },
+  { id: 'blockparty', label: 'Block Party', wins: 'blockparty_wins', board: 'blockparty_wins' },
+  { id: 'parkour', label: 'Parkour', wins: 'parkour_wins', board: 'parkour_wins' },
 ]
 
 function n(stats: Record<string, number>, key?: string): number {
@@ -67,6 +70,7 @@ export function buildModeBreakdown(modeStats: Record<string, number>): ModeBreak
       wins,
       score,
       detail: formatDetail(kills, deaths, wins),
+      board: kills > 0 ? def.board : def.wins || def.board,
     })
   }
 

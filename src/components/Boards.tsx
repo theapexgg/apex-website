@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { IS_LIVE_DATA, LEADERBOARD_REFRESH_MS, VOTE_REWARDS } from '../config'
-import { formatNumber } from '../lib/format'
+import { formatKdr, formatNumber } from '../lib/format'
 import { rememberSkinUuid, preferredSkinId } from '../lib/skin'
 import type { StatRow, TeamRow, Trend, VoteRow } from '../types'
 import { SkinImg } from './SkinImg'
@@ -94,6 +94,11 @@ export function TrendMark({ trend, className = '' }: { trend: Trend; className?:
   )
 }
 
+function formatBoardValue(value: number, format?: 'number' | 'kdr'): string {
+  if (format === 'kdr') return formatKdr(value)
+  return formatNumber(Number.isInteger(value) ? value : Math.round(value))
+}
+
 /** #1 spotlight with a full-body render — the podium treatment for player boards. */
 function PlayerChampion({
   name,
@@ -104,6 +109,7 @@ function PlayerChampion({
   badge,
   trend,
   seasonQs = '',
+  format = 'number',
 }: {
   name: string
   uuid?: string
@@ -114,6 +120,7 @@ function PlayerChampion({
   badge?: string
   trend?: Trend
   seasonQs?: string
+  format?: 'number' | 'kdr'
 }) {
   return (
     <Link className="champ" to={`/players/${encodeURIComponent(name)}${seasonQs}`}>
@@ -134,7 +141,7 @@ function PlayerChampion({
         </div>
       </div>
       <div className="champ-value">
-        {formatNumber(value)}
+        {formatBoardValue(value, format)}
         <span>{unit}</span>
       </div>
     </Link>
@@ -142,7 +149,17 @@ function PlayerChampion({
 }
 
 /** #1 spotlight for the team board — full-body leader skin when known, tag emblem otherwise. */
-function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: string }) {
+function TeamChampion({
+  team,
+  seasonQs = '',
+  unit = 'Points',
+  championLabel = 'Most Points',
+}: {
+  team: TeamRow
+  seasonQs?: string
+  unit?: string
+  championLabel?: string
+}) {
   return (
     <Link className="champ champ--team" to={`/teams/${encodeURIComponent(team.tag)}${seasonQs}`}>
       <span className="champ-num" aria-hidden="true">
@@ -157,7 +174,7 @@ function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: strin
       </div>
       <div className="champ-id">
         <div className="champ-eyebrow">
-          <span className="champ-medal">#1</span> Most Points
+          <span className="champ-medal">#1</span> {championLabel}
           <TrendMark trend={team.trend} className="trend-lg" />
         </div>
         <div className="champ-name">{team.name}</div>
@@ -168,7 +185,7 @@ function TeamChampion({ team, seasonQs = '' }: { team: TeamRow; seasonQs?: strin
       <div className="champ-side">
         <div className="champ-value">
           {formatNumber(team.points)}
-          <span>Points</span>
+          <span>{unit}</span>
         </div>
       </div>
     </Link>
@@ -180,12 +197,16 @@ export function TeamBoard({
   spotlight = true,
   maxValue,
   seasonQs = '',
+  unit = 'Points',
+  championLabel = 'Most Points',
 }: {
   teams: TeamRow[]
   spotlight?: boolean
   /** Value the relative bars are scaled against — pass rank #1's points when rows are pre-sliced. */
   maxValue?: number
   seasonQs?: string
+  unit?: string
+  championLabel?: string
 }) {
   if (teams.length === 0) return <BoardError message="No teams ranked yet" />
   const first = teams[0]
@@ -194,7 +215,9 @@ export function TeamBoard({
   const max = maxValue ?? first.points
   return (
     <div>
-      {useSpotlight && <TeamChampion team={first} seasonQs={seasonQs} />}
+      {useSpotlight && (
+        <TeamChampion team={first} seasonQs={seasonQs} unit={unit} championLabel={championLabel} />
+      )}
       {rows.map((t) => (
         <Link
           className={`board-row has-avatar${rankClass(t.rank)}`}
@@ -243,7 +266,7 @@ export function TeamBoard({
           </div>
           <div className="board-value">
             {formatNumber(t.points)}
-            <span>Points</span>
+            <span>{unit}</span>
           </div>
         </Link>
       ))}
@@ -321,12 +344,16 @@ export function StatBoard({
   spotlight = true,
   maxValue,
   seasonQs = '',
+  championLabel,
+  format = 'number',
 }: {
   rows: StatRow[]
   unit: string
   spotlight?: boolean
   maxValue?: number
   seasonQs?: string
+  championLabel?: string
+  format?: 'number' | 'kdr'
 }) {
   if (rows.length === 0) return <BoardError message="No stats recorded yet" />
   for (const row of rows) rememberSkinUuid(row.name, row.uuid)
@@ -334,6 +361,7 @@ export function StatBoard({
   const useSpotlight = spotlight && first.rank === 1
   const list = useSpotlight ? rows.slice(1) : rows
   const max = maxValue ?? first.value
+  const label = championLabel || (unit === 'Best Streak' ? 'Most Streak' : `Most ${unit}`)
   return (
     <div>
       {useSpotlight && (
@@ -342,9 +370,10 @@ export function StatBoard({
           uuid={first.uuid}
           value={first.value}
           unit={unit}
-          label={unit === 'Best Streak' ? 'Most Streak' : `Most ${unit}`}
+          label={label}
           trend={first.trend ?? 'flat'}
           seasonQs={seasonQs}
+          format={format}
         />
       )}
       {list.map((r) => (
@@ -370,7 +399,7 @@ export function StatBoard({
           />
           <div className="board-name">{r.name}</div>
           <div className="board-value">
-            {formatNumber(r.value)}
+            {formatBoardValue(r.value, format)}
             <span>{unit}</span>
           </div>
         </Link>
